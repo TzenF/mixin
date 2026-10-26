@@ -232,8 +232,9 @@
                   />
                 }
               </p>
-              @if (t.kind === 'warn' && playlist.source_provider === null && row.nextTrackId) {
+              @if (t.kind !== 'unknown' && playlist.source_provider === null && row.nextTrackId) {
                 <app-bridge-finder
+                  [compatible]="t.kind === 'ok'"
                   [playlistId]="playlist.id"
                   [fromId]="row.item.track.id"
                   [toId]="row.nextTrackId"

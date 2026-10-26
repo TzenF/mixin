@@ -327,11 +327,14 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'undo').length).toBe(0);
   });
 
-  it('propose un pont seulement sur l’enchaînement ⚠, et recharge après l’insertion', async () => {
+  it('propose un pont sur chaque enchaînement (discret s’il passe), et recharge après l’insertion', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
-    expect(all(fixture, 'find-bridge').length).toBe(1);
+    expect(all(fixture, 'find-bridge').map((b) => b.textContent?.trim())).toEqual([
+      '+ Pont',
+      'Trouver un pont',
+    ]);
 
-    all(fixture, 'find-bridge')[0].click();
+    all(fixture, 'find-bridge')[1].click();
     const search = http.expectOne((r) => r.url === '/api/tracks/t2/bridges/t3');
     search.flush([
       {

@@ -66,6 +66,15 @@ def test_bridges_between_two_tracks(
     assert set(_names(everything, test_prefix)) == {"P1", "P2", "AUTRE"}
 
 
+def test_bridges_between_two_compatible_tracks(
+    logged_in_client: TestClient, bridge_tracks: dict[str, uuid.UUID], test_prefix: str
+) -> None:
+    # A -> P1 passe déjà (tonalité voisine) : on peut quand même glisser P2 entre les deux
+    a, p1 = bridge_tracks["A"], bridge_tracks["P1"]
+    body = logged_in_client.get(f"/tracks/{a}/bridges/{p1}", params={"limit": 50}).json()
+    assert _names(body, test_prefix) == ["P2"]  # relative, puis diagonale
+
+
 def test_bridges_unknown_track(logged_in_client: TestClient, bridge_tracks: dict[str, uuid.UUID]) -> None:
     a = bridge_tracks["A"]
     assert logged_in_client.get(f"/tracks/{a}/bridges/{uuid.uuid4()}").status_code == 404
