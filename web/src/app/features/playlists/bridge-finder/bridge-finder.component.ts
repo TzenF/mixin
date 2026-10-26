@@ -19,7 +19,10 @@ type PathState =
   | { kind: 'ready'; paths: SetPath[] }
   | { kind: 'error'; message: string };
 
-/** « Trouver un pont » : sur un enchaînement refusé A → B, propose un morceau (ou un chemin) à insérer entre les deux. */
+/**
+ * « Trouver un pont » : propose un morceau à insérer entre A et B. Sur un enchaînement refusé, propose aussi un chemin
+ * quand aucun pont n'existe ; sur un enchaînement qui passe déjà, simple petit bouton « + Pont », sans chemin.
+ */
 @Component({
   selector: 'app-bridge-finder',
   imports: [DecimalPipe, PlayButtonComponent],
@@ -35,6 +38,8 @@ export class BridgeFinderComponent {
   readonly toId = input.required<string>();
   /** Place du morceau B dans la playlist : le pont y est inséré, B descend d'une place. */
   readonly position = input.required<number>();
+  /** Vrai si A → B passe déjà : bouton discret, et pas de recherche de chemin. */
+  readonly compatible = input(false);
   /** Morceaux déjà dans la playlist (signalés, pas cachés). */
   readonly playlistTrackIds = input<ReadonlySet<string>>(new Set());
   /** Émis après l'insertion d'un pont : la playlist est à recharger. */

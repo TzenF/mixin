@@ -14,6 +14,11 @@
   border: t.$border-width solid var(--color-border);
 }
 
+// Sur un enchaînement qui passe déjà : petit bouton, pour ne pas charger chaque ligne.
+.add-bridge {
+  @include m.icon-button;
+}
+
 .toggle {
   display: flex;
   align-items: center;

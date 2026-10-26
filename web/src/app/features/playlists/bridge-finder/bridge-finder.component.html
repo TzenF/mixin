@@ -1,6 +1,18 @@
-<button type="button" class="secondary" (click)="toggle()" data-testid="find-bridge">
-  {{ state().kind === 'closed' ? 'Trouver un pont' : 'Fermer' }}
-</button>
+@if (compatible()) {
+  <button
+    type="button"
+    class="add-bridge"
+    (click)="toggle()"
+    title="Insérer un morceau entre les deux, même si l'enchaînement passe déjà"
+    data-testid="find-bridge"
+  >
+    {{ state().kind === 'closed' ? '+ Pont' : 'Fermer' }}
+  </button>
+} @else {
+  <button type="button" class="secondary" (click)="toggle()" data-testid="find-bridge">
+    {{ state().kind === 'closed' ? 'Trouver un pont' : 'Fermer' }}
+  </button>
+}
 
 @if (state().kind !== 'closed') {
   <div class="panel" data-testid="bridges">
@@ -27,7 +39,7 @@
           <p class="hint" data-testid="no-bridge">
             Aucun morceau ne fait le pont{{ everywhere() ? '' : ' parmi tes morceaux' }}.
           </p>
-          @switch (pathState().kind) {
+          @switch (compatible() ? 'off' : pathState().kind) {
             @case ('idle') {
               <button
                 type="button"

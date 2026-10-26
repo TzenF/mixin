@@ -64,6 +64,7 @@ describe('BridgeFinderComponent', () => {
   /** Affiche le bouton pour l'enchaînement a → b (b à la place 2 de la playlist « set »). */
   async function render(
     inPlaylist: string[] = [],
+    compatible = false,
   ): Promise<ComponentFixture<BridgeFinderComponent>> {
     TestBed.configureTestingModule({
       imports: [BridgeFinderComponent],
@@ -80,6 +81,7 @@ describe('BridgeFinderComponent', () => {
     fixture.componentRef.setInput('toId', 'b');
     fixture.componentRef.setInput('position', 2);
     fixture.componentRef.setInput('playlistTrackIds', new Set(inPlaylist));
+    fixture.componentRef.setInput('compatible', compatible);
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -162,6 +164,15 @@ describe('BridgeFinderComponent', () => {
     ]);
 
     expect(inserted).toHaveBeenCalledTimes(1);
+  });
+
+  it('sur un enchaînement qui passe déjà : petit bouton, ponts proposés, mais pas de chemin', async () => {
+    const fixture = await render([], true);
+    expect(all(fixture, 'find-bridge')[0].textContent?.trim()).toBe('+ Pont');
+
+    await open(fixture, []);
+    expect(all(fixture, 'no-bridge').length).toBe(1);
+    expect(all(fixture, 'find-path').length).toBe(0);
   });
 
   it('dit quand il n’y a aucun chemin', async () => {
