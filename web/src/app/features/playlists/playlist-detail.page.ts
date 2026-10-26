@@ -17,6 +17,7 @@ import {
   PlaylistDetail,
   PlaylistItem,
   PlaylistService,
+  UndoAction,
 } from '../../core/api/playlist.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 import { FileDownloadService } from '../../core/file-download.service';
@@ -36,6 +37,14 @@ import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-b
 import { formatClock, playedDuration } from '../../shared/duration';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistTextFormat, playlistFileName, playlistText } from '../../shared/playlist-text';
+
+/** Texte du bouton « Annuler » selon ce qu'il défait. */
+const UNDO_LABELS: Record<UndoAction, string> = {
+  add: "↶ Annuler l'ajout",
+  reorder: '↶ Annuler le nouvel ordre',
+  remove: '↶ Annuler le retrait',
+  undo: '↷ Rétablir',
+};
 
 type State =
   | { kind: 'loading' }
@@ -110,6 +119,14 @@ export class PlaylistDetailPage {
       start += duration;
       return row;
     });
+  });
+
+  /** Texte du bouton « Annuler », ou null s'il n'y a rien à annuler (ou playlist importée). */
+  protected readonly undoLabel = computed(() => {
+    const playlist = this.playlist();
+    return playlist?.source_provider === null && playlist.undo
+      ? UNDO_LABELS[playlist.undo.action]
+      : null;
   });
 
   /** Morceaux de la playlist (un pont déjà présent est signalé). */
@@ -252,6 +269,21 @@ export class PlaylistDetailPage {
         this.refreshCurrentPlaylist();
       },
       error: (err: HttpErrorResponse) => this.fail(err, 'Impossible de retirer ce morceau.'),
+    });
+  }
+
+  /** Annule la dernière modification des morceaux, ou la rétablit. */
+  protected undo(): void {
+    this.actionError.set(null);
+    this.service.undo(this.playlistId).subscribe({
+      next: () => {
+        this.reload();
+        this.refreshCurrentPlaylist();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.fail(err, "Impossible d'annuler.");
+        this.reload();
+      },
     });
   }
 

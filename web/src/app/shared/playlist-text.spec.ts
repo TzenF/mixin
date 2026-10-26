@@ -35,6 +35,7 @@ const SET: PlaylistDetail = {
   slot_minutes: null,
   played_percent: 100,
   spotify_export: null,
+  undo: null,
   items: [
     { item_id: 1, position: 0, track: TRACK, transition_to_next: GOOD, my_rating: null },
     {

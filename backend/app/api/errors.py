@@ -12,6 +12,7 @@ from app.adapters.token_cipher import TokenCipherError
 from app.domain.music_provider import MusicProviderError, PlaylistNotFoundError
 from app.services.explore import ExploreSourceMissingError, InvalidSourceError
 from app.services.playlist_editor import (
+    NothingToUndoError,
     OrderMismatchError,
     PlaylistMissingError,
     PlaylistReadOnlyError,
@@ -51,8 +52,8 @@ async def _not_found(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_404_NOT_FOUND)
 
 
-async def _read_only(request: Request, exc: Exception) -> JSONResponse:
-    """Réponse 409 : playlist importée, à dupliquer pour la modifier."""
+async def _conflict(request: Request, exc: Exception) -> JSONResponse:
+    """Réponse 409 : playlist importée (à dupliquer pour la modifier), ou rien à annuler."""
     return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_409_CONFLICT)
 
 
@@ -87,7 +88,8 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(TokenCipherError, _cipher_error)
     app.add_exception_handler(PlaylistMissingError, _not_found)
     app.add_exception_handler(TrackMissingError, _not_found)
-    app.add_exception_handler(PlaylistReadOnlyError, _read_only)
+    app.add_exception_handler(PlaylistReadOnlyError, _conflict)
+    app.add_exception_handler(NothingToUndoError, _conflict)
     app.add_exception_handler(OrderMismatchError, _stale_order)
     app.add_exception_handler(PreviewUnavailableError, _no_preview)
     app.add_exception_handler(ExploreSourceMissingError, _not_found)

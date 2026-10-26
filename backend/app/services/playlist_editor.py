@@ -29,6 +29,10 @@ class OrderMismatchError(Exception):
     """Le nouvel ordre ne contient pas exactement les éléments actuels (page périmée : recharger)."""
 
 
+class NothingToUndoError(Exception):
+    """Aucune modification de la playlist n'est à annuler."""
+
+
 # Position au-delà de toute playlist : le morceau est placé en fin (insert_items s'arrête à la fin).
 END_OF_PLAYLIST = 2_147_483_647
 
@@ -77,6 +81,7 @@ class PlaylistEditor:
                 if not await tracks.exists(track_id):
                     raise TrackMissingError("Morceau inconnu")
             await repo.lock(playlist_id)
+            await repo.save_undo(playlist_id, "add")
             return await repo.insert_items(playlist_id, track_ids, position)
 
     async def reorder(self, owner_id: UUID, playlist_id: UUID, item_ids: list[int]) -> None:
@@ -88,6 +93,9 @@ class PlaylistEditor:
             current = await repo.item_ids(playlist_id)
             if len(item_ids) != len(current) or set(item_ids) != set(current):
                 raise OrderMismatchError("La playlist a changé entre-temps : recharge-la")
+            if item_ids == current:
+                return  # même ordre : rien à enregistrer, ni à annuler
+            await repo.save_undo(playlist_id, "reorder")
             await repo.reorder(playlist_id, item_ids)
 
     async def remove_item(self, owner_id: UUID, playlist_id: UUID, item_id: int) -> None:
@@ -100,9 +108,19 @@ class PlaylistEditor:
             repo = PlaylistRepository(tx)
             await editable_playlist(repo, owner_id, playlist_id)
             await repo.lock(playlist_id)
+            await repo.save_undo(playlist_id, "remove")
             wanted = set(item_ids)
             if await repo.remove_items(playlist_id, list(wanted)) != len(wanted):
                 raise TrackMissingError("Ce morceau n'est pas dans la playlist")
+
+    async def undo(self, owner_id: UUID, playlist_id: UUID) -> None:
+        """Annule la dernière modification des morceaux ; annuler deux fois la rétablit."""
+        async with self._db.transaction() as tx:
+            repo = PlaylistRepository(tx)
+            await editable_playlist(repo, owner_id, playlist_id)
+            await repo.lock(playlist_id)
+            if not await repo.undo(playlist_id):
+                raise NothingToUndoError("Rien à annuler")
 
     async def copy(self, owner_id: UUID, playlist_id: UUID) -> PlaylistRow:
         """Duplique une de mes playlists (importée ou non) en une playlist modifiable, « X (copie) »."""

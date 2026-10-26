@@ -56,6 +56,7 @@ const PLAYLIST: PlaylistDetail = {
   slot_minutes: null,
   played_percent: 100,
   spotify_export: null,
+  undo: null,
   items: [
     { item_id: 1, position: 0, track: TRACK, transition_to_next: GOOD, my_rating: null },
     {
@@ -174,6 +175,7 @@ describe('PlaylistDetailPage', () => {
     expect(transitions[1].classList).toContain('warn');
     expect(all(fixture, 'summary')[0].textContent).toContain('1 enchaînement ⚠');
     expect(all(fixture, 'imported').length).toBe(0);
+    expect(all(fixture, 'undo').length).toBe(0); // rien à annuler
   });
 
   it('signale une playlist importée et ouvre les suggestions d’un morceau', async () => {
@@ -297,6 +299,32 @@ describe('PlaylistDetailPage', () => {
     await fixture.whenStable();
 
     expect(titles(fixture)).toEqual(['Losing It', 'Trop rapide']);
+  });
+
+  it('annule la dernière modification, puis propose de la rétablir', async () => {
+    const fixture = await render((req) =>
+      req.flush({ ...PLAYLIST, undo: { action: 'remove', saved_at: '2026-10-26T10:00:00Z' } }),
+    );
+    expect(all(fixture, 'undo')[0].textContent).toContain('Annuler le retrait');
+
+    all(fixture, 'undo')[0].click();
+    const req = http.expectOne('/api/playlists/set/undo');
+    expect(req.request.method).toBe('POST');
+    req.flush(null, { status: 204, statusText: '' });
+    http
+      .expectOne('/api/playlists/set')
+      .flush({ ...PLAYLIST, undo: { action: 'undo', saved_at: '2026-10-26T10:01:00Z' } });
+    await fixture.whenStable();
+
+    expect(all(fixture, 'undo')[0].textContent).toContain('Rétablir');
+  });
+
+  it("n'affiche pas « Annuler » sur une importée", async () => {
+    const undo = { action: 'add' as const, saved_at: '2026-10-26T10:00:00Z' };
+    const fixture = await render((req) =>
+      req.flush({ ...PLAYLIST, source_provider: 'spotify', undo }),
+    );
+    expect(all(fixture, 'undo').length).toBe(0);
   });
 
   it('propose un pont seulement sur l’enchaînement ⚠, et recharge après l’insertion', async () => {
