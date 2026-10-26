@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spike 03 : enchaînement calé</title>
+<style>
+  :root { --fg: #1a1a2e; --muted: #5c5c70; --line: #d0d0dc; --bg: #fff; --accent: #1d4ed8; --bad: #b91c1c; }
+  body { margin: 0 auto; max-width: 860px; padding: 16px; font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+  section { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button { height: 32px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--bg); color: var(--accent); font: inherit; cursor: pointer; }
+  button.on { background: var(--accent); color: var(--bg); }
+  button:disabled { opacity: .5; cursor: default; }
+  .reveal { display: none; border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
+  .revealed .reveal { display: block; }
+  .bad { color: var(--bad); }
+  textarea { width: 100%; height: 160px; font: 12px monospace; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<h1>Enchaînement calé ou simple fondu ?</h1>
+<p>Pour chaque paire, écoute les deux versions (dans un ordre tiré au hasard), puis réponds <strong>avant</strong>
+  de cliquer sur « Révéler ». Une version est le fondu actuel de l'application, l'autre est calée sur le tempo et les
+  temps. Après la révélation : décale B d'un temps si les temps forts ne tombent pas ensemble, et écoute les clics
+  pour vérifier que les temps détectés sont justes.</p>
+<p id="status" class="muted">Chargement des extraits…</p>
+<div id="pairs"></div>
+<section>
+  <h2>Résultats</h2>
+  <p class="muted">À copier et à me renvoyer à la fin.</p>
+  <textarea id="results" readonly></textarea>
+</section>
+<script>
+'use strict';
+/** Déroulé du fondu actuel (web/src/app/core/audio-player.service.ts : TRANSITION). */
+const FADE = { tailSeconds: 10, fadeSeconds: 4, nextSeconds: 12 };
+/**
+ * Version calée (v3) : Web Audio, extraits déjà décodés, départs posés à l'échantillon près sur l'horloge audio.
+ * B change de vitesse comme un disque (la hauteur bouge avec : +1 % ≈ +17 centièmes de demi-ton) ; fondu sur 8 temps.
+ * La v1 et la v2 passaient par <audio> : position annoncée fausse d'environ 160 ms, temps jamais ensemble.
+ */
+const SYNC = { fadeBeats: 8, firstBeatAfter: 0.2, afterSeconds: 8, startDelay: 0.15 };
+const STORE_KEY = 'spike03-answers-v3'; // v3 : calage en Web Audio, réponses à refaire
+
+const audioBlobs = {};   // id → URL locale d'un Blob (mémoire du navigateur seulement)
+const buffers = {};      // id → AudioBuffer, pour la version calée et les clics
+let ctx = null;
+let playing = null;      // { stop() }
+let data = null;
+const answers = load();
+
+/** Lit les réponses gardées dans ce navigateur (vide si le stockage est bloqué). */
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+}
+
+/** Garde les réponses et met à jour la zone de résultats. */
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch { /* stockage bloqué : tant pis */ }
+  document.getElementById('results').value = JSON.stringify(answers, null, 1);
+}
+
+/** Contexte audio (créé au premier clic : les navigateurs l'exigent). */
+function audioContext() {
+  ctx = ctx || new AudioContext();
+  return ctx;
+}
+
+/** Arrête ce qui joue. */
+function stop() {
+  if (playing) { playing.stop(); playing = null; }
+}
+
+/** Nouvel élément audio sur l'extrait de ce morceau (fondu actuel, lu comme dans l'application). */
+function audioFor(id) {
+  return new Audio(audioBlobs[id]);
+}
+
+/** Démarre une boucle (requestAnimationFrame) et renvoie de quoi l'arrêter avec les éléments audio. */
+function run(elements, step) {
+  let alive = true;
+  const frame = () => { if (alive && step() !== false) requestAnimationFrame(frame); else stopAll(); };
+  const stopAll = () => { alive = false; elements.forEach((e) => { e.pause(); e.removeAttribute('src'); }); };
+  requestAnimationFrame(frame);
+  return { stop: stopAll };
+}
+
+/** Fondu actuel : 10 dernières s de A, fondu de 4 s, B depuis 0 pendant 12 s. */
+function playFade(pair, done) {
+  const a = audioFor(pair.a), b = audioFor(pair.b);
+  const durA = data.tracks[pair.a].rhythm.duration;
+  b.volume = 0;
+  a.currentTime = Math.max(0, durA - FADE.tailSeconds);
+  a.play();
+  let bStarted = false;
+  return run([a, b], () => {
+    const fadeStart = durA - FADE.fadeSeconds;
+    const t = a.ended ? durA : a.currentTime;
+    if (t >= fadeStart && !bStarted) { bStarted = true; b.currentTime = 0; b.play(); }
+    const fade = bStarted ? Math.min(1, Math.max(0, (t - fadeStart) / FADE.fadeSeconds)) : 0;
+    a.volume = 1 - fade; b.volume = fade;
+    if (fade >= 1 && !a.paused) a.pause();
+    if (bStarted && b.currentTime >= FADE.nextSeconds) { done(null); return false; }
+  });
+}
+
+/** Écart de hauteur en centièmes de demi-ton quand on lit à cette vitesse. */
+function cents(rate) {
+  return Math.round(1200 * Math.log2(rate));
+}
+
+/**
+ * Version calée : B lu à la vitesse qui le met au tempo de A, son temps n° `offset` (après le premier) posé exactement
+ * sur un temps de A, fondu linéaire sur 8 temps, comme le fondu actuel mais calé.
+ */
+function playSynced(pair, offset, done) {
+  const A = data.tracks[pair.a].rhythm, B = data.tracks[pair.b].rhythm;
+  const rate = A.bpm / B.bpm;
+  const kEnd = A.ticks.length - 2, kStart = kEnd - SYNC.fadeBeats;
+  const tA = A.ticks[kStart], tAEnd = A.ticks[kEnd];
+  const j0 = B.ticks.findIndex((t) => t >= SYNC.firstBeatAfter);
+  const tB = B.ticks[Math.max(0, j0 + offset)];
+  const fadeSeconds = tAEnd - tA;
+  const c = audioContext();
+  const startA = Math.max(0, tA - (FADE.tailSeconds - FADE.fadeSeconds));
+  const now = c.currentTime + SYNC.startDelay;
+  const whenB = now + (tA - startA);          // instant (horloge audio) où le temps tA de A sonne
+  const a = c.createBufferSource(), b = c.createBufferSource();
+  const gainA = c.createGain(), gainB = c.createGain();
+  a.buffer = buffers[pair.a];
+  b.buffer = buffers[pair.b];
+  b.playbackRate.value = rate;
+  a.connect(gainA).connect(c.destination);
+  b.connect(gainB).connect(c.destination);
+  gainA.gain.setValueAtTime(1, whenB);
+  gainA.gain.linearRampToValueAtTime(0, whenB + fadeSeconds);
+  gainB.gain.setValueAtTime(0, whenB);
+  gainB.gain.linearRampToValueAtTime(1, whenB + fadeSeconds);
+  a.start(now, startA);
+  a.stop(whenB + fadeSeconds);
+  b.start(whenB, tB);                          // le temps tB de B sonne en même temps que tA
+  const end = whenB + fadeSeconds + SYNC.afterSeconds;
+  b.stop(end);
+  const timer = setTimeout(() => done({ rate: +rate.toFixed(4), cents: cents(rate) }), (end - c.currentTime) * 1000);
+  return {
+    stop: () => {
+      clearTimeout(timer);
+      for (const source of [a, b]) { try { source.stop(); } catch { /* déjà arrêtée */ } }
+    },
+  };
+}
+
+/** Joue 12 s d'un extrait avec un clic sur chaque temps détecté (horloge audio : clics exacts). */
+function playClicks(id) {
+  const c = audioContext();
+  const src = c.createBufferSource();
+  src.buffer = buffers[id];
+  src.connect(c.destination);
+  const start = c.currentTime + 0.1, length = 12;
+  src.start(start, 0, length);
+  const oscs = data.tracks[id].rhythm.ticks.filter((t) => t < length).map((t) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 1500;
+    g.gain.setValueAtTime(0.6, start + t);
+    g.gain.exponentialRampToValueAtTime(0.001, start + t + 0.04);
+    o.connect(g).connect(c.destination);
+    o.start(start + t); o.stop(start + t + 0.05);
+    return o;
+  });
+  return { stop: () => { src.stop(); oscs.forEach((o) => { try { o.stop(); } catch { /* déjà fini */ } }); } };
+}
+
+/** Crée un bouton. */
+function button(label, onClick) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = label;
+  el.addEventListener('click', onClick);
+  return el;
+}
+
+/** Groupe de boutons à choix unique, relié à answers[key][field]. */
+function choice(key, field, options) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const buttons = options.map(([value, label]) => {
+    const el = button(label, () => {
+      answers[key][field] = value;
+      buttons.forEach((x) => x.classList.toggle('on', x === el));
+      save();
+    });
+    el.classList.toggle('on', answers[key][field] === value);
+    return el;
+  });
+  row.append(...buttons);
+  return row;
+}
+
+/** Affiche une paire : deux versions à l'aveugle, questions, puis révélation et réglages. */
+function renderPair(pair, index) {
+  const key = `${index + 1}`;
+  const A = data.tracks[pair.a], B = data.tracks[pair.b];
+  const syncedFirst = answers[key]?.synced_is ? answers[key].synced_is === 1 : Math.random() < 0.5;
+  answers[key] = answers[key] || { pair: `${A.title} → ${B.title}`, category: pair.category, offset: 0 };
+  answers[key].synced_is = syncedFirst ? 1 : 2;
+  const section = document.createElement('section');
+  const play = (synced) => {
+    stop();
+    const done = (stats) => {
+      playing = null;
+      if (stats) { answers[key].measured = stats; save(); }
+    };
+    playing = synced ? playSynced(pair, answers[key].offset, done) : playFade(pair, done);
+  };
+  const confidenceA = A.rhythm.confidence, confidenceB = B.rhythm.confidence;
+  const shiftCents = cents(A.rhythm.bpm / B.rhythm.bpm);
+  section.innerHTML = `<h2>${key}. ${A.title} → ${B.title}</h2>
+    <p class="muted">${A.artists ?? ''} → ${B.artists ?? ''} · ${A.bpm} → ${B.bpm} BPM
+      (${pair.bpm_change > 0 ? '+' : ''}${pair.bpm_change.toFixed(1)} %) · ${A.camelot} → ${B.camelot}</p>`;
+  section.append(
+    Object.assign(document.createElement('div'), { className: 'row' }),
+  );
+  section.lastChild.append(
+    button('▶ Version 1', () => play(syncedFirst)),
+    button('▶ Version 2', () => play(!syncedFirst)),
+    button('■ Stop', stop),
+  );
+  section.append(
+    Object.assign(document.createElement('p'), { textContent: 'La plus agréable :' }),
+    choice(key, 'better', [[1, 'Version 1'], [2, 'Version 2'], [0, 'Pareil']]),
+    Object.assign(document.createElement('p'), { textContent: 'Avec laquelle tu juges le mieux si les tonalités vont ensemble ?' }),
+    choice(key, 'key_easier', [[1, 'Version 1'], [2, 'Version 2'], [0, 'Pareil']]),
+    Object.assign(document.createElement('p'), { textContent: 'Écho ou batteries qui se chevauchent ?' }),
+    choice(key, 'echo', [[0, 'Aucune'], [1, 'Version 1'], [2, 'Version 2'], [3, 'Les deux']]),
+  );
+  const reveal = document.createElement('div');
+  reveal.className = 'reveal';
+  const offsetLabel = document.createElement('span');
+  const showOffset = () => { offsetLabel.textContent = `Temps de départ de B : ${answers[key].offset >= 0 ? '+' : ''}${answers[key].offset}`; };
+  showOffset();
+  const shift = (d) => { answers[key].offset += d; showOffset(); save(); play(true); };
+  reveal.innerHTML = `<p>La version calée était la <strong>version ${answers[key].synced_is}</strong>.
+    Confiance du rythme (Essentia, 0 à 5,3) : A ${confidenceA}, B ${confidenceB}
+    ${Math.min(confidenceA, confidenceB) < 1.5 ? '<span class="bad">(faible)</span>' : ''}.
+    B lu ${shiftCents > 0 ? 'plus aigu' : 'plus grave'} de ${Math.abs(shiftCents)} centièmes de demi-ton
+    ${Math.abs(shiftCents) > 35 ? '<span class="bad">(au-delà de la limite prévue de 2 %)</span>' : ''}.</p>`;
+  const tools = document.createElement('div');
+  tools.className = 'row';
+  tools.append(button('▶ Calée', () => play(true)), button('−1 temps', () => shift(-1)), offsetLabel,
+    button('+1 temps', () => shift(1)), button('■ Stop', stop));
+  const clicks = document.createElement('div');
+  clicks.className = 'row';
+  clicks.append(button('▶ Clics sur A', () => { stop(); playing = playClicks(pair.a); }),
+    button('▶ Clics sur B', () => { stop(); playing = playClicks(pair.b); }));
+  reveal.append(tools,
+    Object.assign(document.createElement('p'), { textContent: 'Dans la version calée, B sonne faux (trop aigu ou trop grave) ?' }),
+    choice(key, 'pitch_off', [[false, 'Non'], [true, 'Oui']]),
+    Object.assign(document.createElement('p'), { textContent: 'Avec le bon décalage, les temps forts tombent ensemble ?' }),
+    choice(key, 'aligned_after_offset', [[true, 'Oui'], [false, 'Non']]),
+    clicks,
+  );
+  section.append(reveal, button('Révéler', () => { section.classList.add('revealed'); answers[key].revealed = true; save(); }));
+  if (answers[key].revealed) section.classList.add('revealed');
+  document.getElementById('pairs').append(section);
+}
+
+/** Charge les chiffres, puis chaque extrait en mémoire (les URL expirent 15 min après analyse.py). */
+async function main() {
+  const status = document.getElementById('status');
+  try {
+    data = await (await fetch('data.json', { cache: 'no-store' })).json();
+  } catch {
+    status.innerHTML = '<span class="bad">data.json vide ou illisible : relance ecouter.sh.</span>';
+    return;
+  }
+  const ids = Object.keys(data.tracks);
+  let loaded = 0;
+  const decoder = new OfflineAudioContext(1, 1, 44100);
+  try {
+    await Promise.all(ids.map(async (id) => {
+      const response = await fetch(data.tracks[id].preview_url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      audioBlobs[id] = URL.createObjectURL(blob);
+      buffers[id] = await decoder.decodeAudioData(await blob.arrayBuffer());
+      status.textContent = `Chargement des extraits… ${++loaded} / ${ids.length}`;
+    }));
+  } catch (err) {
+    status.innerHTML = `<span class="bad">Extraits illisibles (${err.message}) : les liens ont sans doute expiré,
+      relance analyse.py puis recharge la page.</span>`;
+    return;
+  }
+  status.textContent = `${ids.length} extraits chargés. Casque conseillé.`;
+  data.pairs.forEach(renderPair);
+  save();
+}
+
+main();
+</script>
+</body>
+</html>
