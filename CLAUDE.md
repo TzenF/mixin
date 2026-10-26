@@ -85,6 +85,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Sessions de connexion | `app/services/sessions.py` → `SessionService` (dépôt : `SessionRepository`) |
 | Playlists en base | `app/adapters/playlist_repository.py` → `PlaylistRepository` (dont `list_for_owner`, `get_for_owner`, `items_with_transitions`) ; routes `GET /playlists`, `GET /playlists/{id}` |
 | Modifier mes playlists (créer, renommer, ajouter, réordonner, retirer, dupliquer, supprimer) | `app/services/playlist_editor.py` → `PlaylistEditor` (importée = lecture seule → 409 ; pas à moi → 404 ; ordre périmé → 422, via `api/errors.py`). Écritures : verrou `PlaylistRepository.lock` dans une transaction ; réglages (nom, créneau, part jouée) : `update(changes)` → `PlaylistRepository.update` (colonnes d'une liste fermée), `PATCH /playlists/{id}` (champ absent = inchangé) ; `remove_items` (tout ou rien, `POST /playlists/{id}/items/remove`) ; `add_track(…, position)` insère à une place (`POST /playlists/{id}/items` avec `position`), `insert_tracks` plusieurs d'un coup, tout ou rien (`POST /playlists/{id}/items/batch`) ; tout passe par `PlaylistRepository.insert_items` |
+| Annuler / rétablir la dernière modification d'une playlist | table `playlist_undo` (migration 010, une ligne par playlist) ; `PlaylistRepository.save_undo` (appelé par chaque écriture de `PlaylistEditor`), `.undo`, `.undo_info` ; `PlaylistEditor.undo` ; route `POST /playlists/{id}/undo` (409 si rien) ; champ `undo` du détail ; `PlaylistService.undo`, bouton dans la page de détail |
 | Journal des imports | `app/adapters/import_job_repository.py` → `ImportJobRepository` |
 | Appel HTTP vers une API externe | `app/adapters/http_retry.py` → `request_with_retry` (gère les 429 / `Retry-After`) |
 | Chiffrer un jeton avant stockage | `app/adapters/token_cipher.py` → `TokenCipher` (clé `TOKEN_ENCRYPTION_KEY`) |
@@ -113,7 +114,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Géométrie de la roue de Camelot (front) | `web/src/app/shared/camelot-geometry.ts` → `CAMELOT_KEYS`, `ringOf`, `wheelPoint` (roue des playlists et carte de chaleur) |
 | Proposer un ordre pour une playlist | `app/domain/reorder.py` → `best_order`, `order_quality` ; `services/playlist_reorder.py` → `PlaylistReorderer` ; route `GET /playlists/{id}/order/proposal` (appliquer = `PUT /playlists/{id}/order`) ; front `PlaylistService.proposeOrder`, composant `features/playlists/order-proposal/` |
 | Plusieurs morceaux par identifiant (valeurs vues par moi) | `TrackRepository.by_ids(user, ids)` |
-| Morceau pont entre A et B | SQL `bridge_tracks(user, a, b, tolerance, limit)` (score = le plus faible des deux enchaînements), via `TrackRepository.bridges` ; route `GET /tracks/{a}/bridges/{b}` ; front `CatalogService.bridges`, composant `features/playlists/bridge-finder/` |
+| Morceau pont entre A et B | SQL `bridge_tracks(user, a, b, tolerance, limit)` (score = le plus faible des deux enchaînements), via `TrackRepository.bridges` ; route `GET /tracks/{a}/bridges/{b}` ; front `CatalogService.bridges`, composant `features/playlists/bridge-finder/` (sur chaque enchaînement analysé ; `[compatible]` : petit bouton « + Pont », sans recherche de chemin) |
 | SQL partagé du dépôt des morceaux | `track_repository.py` → `_ARTISTS_SQL` (artistes dans l'ordre), `_MINE_SQL` (« mes morceaux » = mes playlists + mes favoris), `_FAVORITE_SQL`, `_FAVORITES_ONLY_SQL` |
 | Favoris | `TrackRepository.set_favorite` ; routes `PUT` / `DELETE /tracks/{id}/favorite` ; champ `favorite` et filtre `favorites=true` (catalogue, suggestions) |
 | Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (validée) ; jeton `$font-size-xs` |
@@ -221,6 +222,9 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
 
 - **psycopg + fonctions SQL** : caster les paramètres (`%(x)s::uuid`, `::numeric`, `::integer`), sinon
   PostgreSQL ne trouve pas la fonction.
+- **Toute nouvelle écriture des morceaux d'une playlist** passe par `PlaylistEditor` et appelle
+  `PlaylistRepository.save_undo` sous le verrou, avant d'écrire : sinon « Annuler » remet un état plus ancien et
+  défait deux modifications d'un coup, sans prévenir.
 - **Choisir des morceaux à retirer** : retirer un bout de set ne coûte qu'un enchaînement, un algorithme glouton
   retire alors toujours l'ouverture et la fin (vu le 18/10/2026) → les bouts sont protégés. Un enchaînement
   inconnu (morceau non analysé) compte comme un enchaînement moyen, pas 0 : sinon les morceaux pas encore
@@ -389,7 +393,10 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
    bleu) et histogramme des BPM (tranches de 2) ; chaque case ou tranche ouvre le catalogue filtré (tous les
    morceaux). Mesuré : les 24 tonalités sont présentes (3 à 45 morceaux) → la carte montre surtout les tonalités
    pauvres (les majeures). BPM pris tels quels (½ / ×2 non ramenés) : plages vides signalées entre 90 et 160 seulement.
-3. **Annuler la dernière modification d'une playlist** (ordre appliqué, pont, chemin, « Insérer ici »).
+3. ~~**Annuler la dernière modification d'une playlist**~~ : fait (26/10/2026). Tout ce qui touche aux morceaux
+   (ajout, pont, chemin, « Insérer ici », ordre proposé, glisser-déposer, retraits), pas les réglages. Un seul
+   niveau, gardé côté serveur (survit au rechargement) ; annuler une seconde fois rétablit. Ne touche pas Spotify :
+   réexporter après. Rendu dans le navigateur pas encore vérifié.
 4. **Compteur sur l'accueil** : « N nouveaux morceaux de l'Explorer rentrent dans ton set en cours »
    (`playlist_fit`).
 
