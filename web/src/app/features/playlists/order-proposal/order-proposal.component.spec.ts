@@ -42,6 +42,7 @@ const PLAYLIST: PlaylistDetail = {
   slot_minutes: null,
   played_percent: 100,
   spotify_export: null,
+  undo: null,
   items: [
     {
       item_id: 1,

@@ -6,6 +6,8 @@ from dataclasses import dataclass, fields
 from datetime import datetime
 from uuid import UUID
 
+from psycopg.types.json import Jsonb
+
 from app.adapters.db import Queryable
 from app.adapters.rating_repository import RATING_JOIN_SQL, RatingRow
 from app.adapters.track_repository import TRACK_COLUMNS_SQL, CatalogRow, TransitionRow
@@ -22,6 +24,14 @@ class PlaylistRow:
     updated_at: datetime
     slot_minutes: int | None = None  # créneau visé (None : pas de créneau)
     played_percent: int = 100  # part de chaque morceau jouée en mixant
+
+
+@dataclass(frozen=True, slots=True)
+class UndoRow:
+    """Dernière modification annulable d'une playlist : 'add', 'reorder', 'remove' ou 'undo' (à rétablir)."""
+
+    action: str
+    saved_at: datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,6 +224,49 @@ class PlaylistRepository:
                SELECT %(target)s, track_id, position FROM playlist_item WHERE playlist_id = %(source)s""",
             {"source": source_id, "target": target_id},
         )
+
+    async def save_undo(self, playlist_id: UUID, action: str) -> None:
+        """Garde les morceaux tels qu'ils sont, pour annuler la modification `action` qui va suivre."""
+        await self._db.fetch_one(
+            """INSERT INTO playlist_undo (playlist_id, action, items)
+               SELECT %(id)s, %(action)s,
+                      coalesce(jsonb_agg(jsonb_build_object('id', id, 'track_id', track_id,
+                                                            'position', position, 'added_at', added_at)
+                                         ORDER BY position), '[]'::jsonb)
+               FROM playlist_item WHERE playlist_id = %(id)s
+               ON CONFLICT (playlist_id) DO UPDATE
+                   SET action = EXCLUDED.action, items = EXCLUDED.items, saved_at = now()""",
+            {"id": playlist_id, "action": action},
+        )
+
+    async def undo_info(self, playlist_id: UUID) -> UndoRow | None:
+        """La dernière modification annulable de la playlist, ou None."""
+        row = await self._db.fetch_one(
+            "SELECT action, saved_at FROM playlist_undo WHERE playlist_id = %(id)s", {"id": playlist_id}
+        )
+        return UndoRow(**row) if row else None
+
+    async def undo(self, playlist_id: UUID) -> bool:
+        """Remet les morceaux gardés (mêmes éléments) et garde l'état annulé à la place ; False si rien.
+
+        À appeler sous `lock`.
+        """
+        row = await self._db.fetch_one(
+            "SELECT items FROM playlist_undo WHERE playlist_id = %(id)s", {"id": playlist_id}
+        )
+        if row is None:
+            return False
+        await self.save_undo(playlist_id, "undo")
+        await self._db.fetch_one("DELETE FROM playlist_item WHERE playlist_id = %(id)s", {"id": playlist_id})
+        await self._db.fetch_one(
+            """INSERT INTO playlist_item (id, playlist_id, track_id, position, added_at)
+               SELECT x.id, %(id)s, x.track_id, x.position, x.added_at
+               FROM jsonb_to_recordset(%(items)s) AS x(id bigint, track_id uuid, position integer,
+                                                       added_at timestamptz)""",
+            {"id": playlist_id, "items": Jsonb(row["items"])},
+        )
+        await self._touch(playlist_id)
+        return True
 
     async def delete(self, playlist_id: UUID) -> None:
         """Supprime la playlist et ses éléments (les morceaux restent dans le catalogue)."""

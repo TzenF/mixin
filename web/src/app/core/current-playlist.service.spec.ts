@@ -21,6 +21,7 @@ function detail(id: string, trackIds: string[]): PlaylistDetail {
     ...MINE,
     id,
     spotify_export: null,
+    undo: null,
     items: trackIds.map((trackId, position) => ({
       item_id: position,
       position,

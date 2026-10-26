@@ -513,3 +513,60 @@ def test_detail_shows_favorites(
     logged_in_client.put(f"/tracks/{b}/favorite")
     items = _detail(logged_in_client, playlists["mine"])["items"]
     assert [i["track"]["favorite"] for i in items] == [False, True, False, False, False]
+
+
+def test_undo_then_redo_each_change(
+    logged_in_client: TestClient, playlists: dict[str, str], test_prefix: str
+) -> None:
+    mine = playlists["mine"]
+    url = f"/playlists/{mine}/undo"
+    before = _detail(logged_in_client, mine)
+    ids = [i["item_id"] for i in before["items"]]  # A B C D E
+    assert before["undo"] is None
+    assert logged_in_client.post(url).status_code == 409  # rien à annuler
+
+    changes = [
+        ("reorder", lambda: logged_in_client.put(f"/playlists/{mine}/order", json={"item_ids": ids[::-1]})),
+        (
+            "remove",
+            lambda: logged_in_client.post(f"/playlists/{mine}/items/remove", json={"item_ids": ids[1:3]}),
+        ),
+        ("remove", lambda: logged_in_client.delete(f"/playlists/{mine}/items/{ids[0]}")),
+        (
+            "add",
+            lambda: logged_in_client.post(
+                f"/playlists/{mine}/items", json={"track_id": _track_id(test_prefix, "C"), "position": 1}
+            ),
+        ),
+    ]
+    for action, change in changes:
+        assert change().status_code < 300
+        changed = _detail(logged_in_client, mine)
+        assert changed["undo"]["action"] == action
+
+        assert logged_in_client.post(url).status_code == 204
+        undone = _detail(logged_in_client, mine)
+        assert [(i["item_id"], i["position"]) for i in undone["items"]] == [(i, n) for n, i in enumerate(ids)]
+        assert undone["undo"]["action"] == "undo"
+
+        assert logged_in_client.post(url).status_code == 204  # annuler l'annulation : rétablit
+        redone = _detail(logged_in_client, mine)
+        assert [i["item_id"] for i in redone["items"]] == [i["item_id"] for i in changed["items"]]
+        assert logged_in_client.post(url).status_code == 204  # et on revient au départ pour la suite
+    assert _titles_and_positions(logged_in_client, mine, test_prefix)[0] == ("A", 0)
+
+
+def test_undo_ignores_same_order_and_is_reserved(
+    logged_in_client: TestClient, playlists: dict[str, str]
+) -> None:
+    mine = playlists["mine"]
+    ids = [i["item_id"] for i in _detail(logged_in_client, mine)["items"]]
+    assert logged_in_client.put(f"/playlists/{mine}/order", json={"item_ids": ids}).status_code == 204
+    assert _detail(logged_in_client, mine)["undo"] is None  # même ordre : rien à annuler
+
+    assert logged_in_client.post(f"/playlists/{playlists['imported']}/undo").status_code == 409
+    assert logged_in_client.post(f"/playlists/{playlists['other']}/undo").status_code == 404
+
+
+def test_undo_requires_a_session(client: TestClient) -> None:
+    assert client.post(f"/playlists/{uuid.uuid4()}/undo").status_code == 401

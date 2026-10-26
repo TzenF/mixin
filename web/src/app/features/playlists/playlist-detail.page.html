@@ -41,6 +41,11 @@
     }
 
     <p class="actions">
+      @if (undoLabel(); as label) {
+        <button type="button" class="secondary" (click)="undo()" data-testid="undo">
+          {{ label }}
+        </button>
+      }
       @if (playlist.source_provider === null) {
         @if (!renaming()) {
           <button type="button" class="secondary" (click)="renaming.set(true)" data-testid="rename">

@@ -34,6 +34,7 @@ function playlist(slot: number | null, percent = 100): PlaylistDetail {
     slot_minutes: slot,
     played_percent: percent,
     spotify_export: null,
+    undo: null,
     items: ['A', 'B', 'C', 'D', 'E'].map((t, i) => ({
       item_id: i + 1,
       position: i,

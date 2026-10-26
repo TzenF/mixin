@@ -68,11 +68,19 @@ class SpotifyExport(BaseModel):
     exported_at: datetime
 
 
+class UndoOut(BaseModel):
+    """Dernière modification annulable : 'add', 'reorder', 'remove', ou 'undo' (annuler = rétablir)."""
+
+    action: str
+    saved_at: datetime
+
+
 class PlaylistDetail(PlaylistSummary):
-    """Une playlist avec ses morceaux dans l'ordre ; spotify_export null = jamais exportée."""
+    """Une playlist et ses morceaux ; spotify_export null = jamais exportée, undo null = rien à annuler."""
 
     items: list[PlaylistItem]
     spotify_export: SpotifyExport | None
+    undo: UndoOut | None
 
 
 @router.get("")
@@ -94,6 +102,7 @@ async def get_playlist(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Playlist inconnue")
     items = await playlists.items_with_transitions(user_id, playlist_id, DEFAULT_BPM_TOLERANCE)
     export = await playlists.get_export(playlist_id, spotify.name)
+    undo = await playlists.undo_info(playlist_id)
     return PlaylistDetail(
         **asdict(playlist),
         items=[PlaylistItem(**asdict(i)) for i in items],
@@ -104,6 +113,7 @@ async def get_playlist(
             if export
             else None
         ),
+        undo=UndoOut(**asdict(undo)) if undo else None,
     )
 
 
@@ -299,6 +309,13 @@ async def reorder_playlist(
 ) -> Response:
     """Change l'ordre des morceaux ; 422 si la liste ne correspond plus au contenu (page à recharger)."""
     await editor.reorder(user_id, playlist_id, body.item_ids)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{playlist_id}/undo", status_code=status.HTTP_204_NO_CONTENT)
+async def undo_last_change(playlist_id: UUID, editor: Editor, user_id: CurrentUser) -> Response:
+    """Annule la dernière modification des morceaux (rétablit si c'était une annulation) ; 409 si rien."""
+    await editor.undo(user_id, playlist_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

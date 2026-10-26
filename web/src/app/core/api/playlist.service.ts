@@ -76,10 +76,20 @@ export interface SpotifyExport {
   exported_at: string;
 }
 
-/** Une playlist avec ses morceaux dans l'ordre ; spotify_export null = jamais exportée. */
+/** Ce que défait « Annuler » : un ajout, un nouvel ordre, un retrait, ou une annulation (= rétablir). */
+export type UndoAction = 'add' | 'reorder' | 'remove' | 'undo';
+
+/** Dernière modification annulable d'une playlist. */
+export interface PlaylistUndo {
+  action: UndoAction;
+  saved_at: string;
+}
+
+/** Une playlist avec ses morceaux dans l'ordre ; spotify_export null = jamais exportée, undo null = rien. */
 export interface PlaylistDetail extends PlaylistSummary {
   items: PlaylistItem[];
   spotify_export: SpotifyExport | null;
+  undo: PlaylistUndo | null;
 }
 
 /** Bilan d'un export : created = nouvelle playlist chez Spotify (sinon : mise à jour de la précédente). */
@@ -198,6 +208,11 @@ export class PlaylistService {
     return this.http.delete<void>(
       `/api/playlists/${encodeURIComponent(playlistId)}/items/${itemId}`,
     );
+  }
+
+  /** Annule la dernière modification des morceaux (rétablit si c'était une annulation) ; 409 si rien. */
+  undo(playlistId: string): Observable<void> {
+    return this.http.post<void>(`/api/playlists/${encodeURIComponent(playlistId)}/undo`, null);
   }
 
   /** Exporte la playlist vers Spotify (privée) ou met à jour l'export précédent ; 409 si elle est importée. */
