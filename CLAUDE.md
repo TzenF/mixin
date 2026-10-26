@@ -400,10 +400,12 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
 
 Idée suivante (proposée le 26/10/2026, inspirée du « Mix » de Spotify ; plan validé avant de coder) :
 **Enchaînement calé sur le tempo** à l'écoute. Aujourd'hui « Écouter l'enchaînement » fait un simple fondu, sans
-caler les tempos. D'abord un spike sur quelques paires : B accéléré ou ralenti (`playbackRate`, hauteur gardée) et
-calé sur le premier temps (position gardée en chiffres, réanalyse de tous les morceaux), fondu en Web Audio (filtre,
-volume). On ne continue que si ça s'entend mieux. Ensuite, peut-être : styles de transition (fondu, filtre), puis
-l'écoute du set entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vrai mix), coupure
+caler les tempos. Spike 03 fait (26/10/2026, `spikes/README.md`) : tonalité mieux jugée avec la version calée sur
+6 paires sur 6, temps ensemble 5 sur 6. **En Web Audio seulement** (le lecteur `<audio>` annonce une position fausse
+d'environ 160 ms) ; vitesse façon vinyle (la hauteur bouge), donc **calé seulement si l'écart de tempo ≤ 2 %**,
+sinon le fondu actuel. Suite (plan à valider) : garder les temps détectés par Essentia, réanalyser, puis
+« Écouter l'enchaînement » calé. Ensuite, peut-être : styles de transition (fondu, filtre), puis l'écoute du set
+entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vrai mix), coupure
 sèche sur iOS, rien ne part vers Spotify ni rekordbox (le vrai mix se fait dans rekordbox). Hors sujet : régler et
 enregistrer des courbes d'égaliseur par transition.
 

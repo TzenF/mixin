@@ -31,3 +31,41 @@ sur « Von dutch » face à la transcription humaine.
 - Tonalité stockée avec **source et confiance** ; corrections manuelles et import rekordbox prioritaires.
 - Bouton « inverser majeur/mineur » : corrige l'erreur la plus fréquente en un clic.
 - Essentia n'a **pas de version Linux ARM** : le worker doit tourner sur x86_64.
+
+## 03 — Enchaînement calé sur le tempo (26 octobre 2026)
+
+Question : un enchaînement calé (tempo et temps) s'entend-il mieux que le fondu actuel de « Écouter l'enchaînement » ?
+6 paires de mes morceaux, écoute à l'aveugle (ordre tiré au hasard), une seule auditrice. Extraits analysés puis
+supprimés ; la page (`03-beatmatch/index.html`) garde les extraits en mémoire du navigateur seulement.
+
+**Vérifications préalables** :
+- extrait écouté = extrait analysé : 1 identifiant Deezer différent sur 80 morceaux, fichier identique au bit près ;
+- temps détectés par Essentia (`RhythmExtractor2013`, `ticks`) : clics justes à l'oreille sur les 12 extraits ;
+  confiance du rythme entre 1,0 et 4,0 (Rude Boy la plus faible, 1,04).
+
+**Échec de l'option `<audio>`** (lecteur du navigateur, `playbackRate` avec `preservesPitch`) :
+- corriger la vitesse à chaque image (60 fois par seconde) rend le son saccadé : chaque changement relance l'étirement ;
+- à vitesse fixe, plus de saccade, mais la position annoncée (`currentTime`) est fausse : écart mesuré constant
+  d'environ 160 ms (≈ un tiers de temps), temps forts jamais ensemble sur 4 paires sur 6, même en décalant d'un temps.
+
+**Option retenue : Web Audio** (`AudioBufferSourceNode`, départs posés sur l'horloge audio, vitesse façon vinyle :
+la hauteur bouge avec la vitesse, +1 % ≈ +17 centièmes de demi-ton) :
+
+| Paire | Écart de tempo | Hauteur | Préférée | Tonalité mieux jugée | Temps ensemble | Sonne faux |
+|---|---|---|---|---|---|---|
+| MONACO 1990 → Fire Fire | +0,6 % | 12 c | calée | calée | oui | non |
+| Memories → Boss Final | −0,3 % | 5 c | fondu | calée | oui | non |
+| Garçon → Flashing Lights | −4,7 % | 84 c | calée | calée | oui | **oui** |
+| Hit 'Em → Rude Boy | +2,9 % | 50 c | calée | calée | oui | **oui** |
+| Pilé → Bad Angel (diagonale) | −1,3 % | 22 c | fondu | calée | **non** | non |
+| Good Feeling → SEQUÊNCIA (refusée) | +0,9 % | 15 c | calée | calée | oui | non |
+
+- **Tonalité mieux jugée avec la version calée : 6 sur 6** ; préférée 4 sur 6 ; aucun écho ; temps ensemble 5 sur 6,
+  sans avoir besoin de décaler B d'un temps.
+- Hauteur : jugée fausse seulement au-delà de 50 centièmes (2,9 %) ; juste jusqu'à 22 (1,3 %). Limite retenue :
+  **2 %** (35 centièmes), non mesurée entre 1,3 et 2,9 %.
+- Pilé → Bad Angel : temps pas ensemble, cause non trouvée (premier temps de la mesure ? temps détecté décalé ?).
+
+**Décision** : on continue, en Web Audio, vitesse façon vinyle, seulement si l'écart de tempo est d'au plus 2 % ;
+au-delà, le fondu actuel. Limites : 6 paires et une seule oreille ; premier temps de la mesure inconnu ; extraits pris
+au milieu des morceaux (ce n'est pas le vrai mix).
