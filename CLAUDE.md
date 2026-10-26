@@ -397,8 +397,18 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
    (ajout, pont, chemin, « Insérer ici », ordre proposé, glisser-déposer, retraits), pas les réglages. Un seul
    niveau, gardé côté serveur (survit au rechargement) ; annuler une seconde fois rétablit. Ne touche pas Spotify :
    réexporter après. Rendu dans le navigateur pas encore vérifié.
-4. **Compteur sur l'accueil** : « N nouveaux morceaux de l'Explorer rentrent dans ton set en cours »
-   (`playlist_fit`).
+
+Idée suivante (proposée le 26/10/2026, inspirée du « Mix » de Spotify ; plan validé avant de coder) :
+**Enchaînement calé sur le tempo** à l'écoute. Aujourd'hui « Écouter l'enchaînement » fait un simple fondu, sans
+caler les tempos. D'abord un spike sur quelques paires : B accéléré ou ralenti (`playbackRate`, hauteur gardée) et
+calé sur le premier temps (position gardée en chiffres, réanalyse de tous les morceaux), fondu en Web Audio (filtre,
+volume). On ne continue que si ça s'entend mieux. Ensuite, peut-être : styles de transition (fondu, filtre), puis
+l'écoute du set entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vrai mix), coupure
+sèche sur iOS, rien ne part vers Spotify ni rekordbox (le vrai mix se fait dans rekordbox). Hors sujet : régler et
+enregistrer des courbes d'égaliseur par transition.
+
+Écartée (26/10/2026) : compteur sur l'accueil « N nouveaux morceaux rentrent dans ton set en cours » (« nouveau »
+= pas à moi : le chiffre aurait peu bougé ; l'Explorer filtré fait déjà le travail).
 
 Écartées (18/10/2026) : points de mix intro / outro (impossible avec 30 s d'extrait) ; « mode cabine » (le mix se
 fait dans rekordbox). À décider : journal « déjà joué », version extended (recherche Spotify limitée à 10
