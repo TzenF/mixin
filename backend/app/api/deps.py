@@ -6,6 +6,7 @@ from uuid import UUID
 import httpx
 from fastapi import Cookie, Depends, HTTPException, Request, status
 
+from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.db import Database
 from app.adapters.deezer_client import DeezerClient
 from app.adapters.explore_repository import ExploreRepository
@@ -135,11 +136,12 @@ def get_playlist_exporter(
 
 
 def get_preview_service(
+    db: Annotated[Database, Depends(get_db)],
     tracks: Annotated[TrackRepository, Depends(get_track_repository)],
     client: Annotated[httpx.AsyncClient, Depends(get_http_client)],
 ) -> PreviewService:
-    """Fournit le service qui trouve l'URL de l'extrait Deezer d'un morceau."""
-    return PreviewService(tracks, DeezerClient(client))
+    """Fournit le service qui trouve l'URL de l'extrait Deezer d'un morceau (et ses temps)."""
+    return PreviewService(tracks, AnalysisRepository(db), DeezerClient(client))
 
 
 def get_rating_repository(db: Annotated[Database, Depends(get_db)]) -> RatingRepository:

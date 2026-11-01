@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 
+from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.db import Database
 from app.adapters.deezer_client import DeezerTrack, DeezerUnavailableError
 from app.adapters.track_repository import TrackRepository
 from app.domain.audio_features import AudioFeatures
 from app.domain.camelot import CamelotKey
-from app.services.track_analysis import TrackAnalyzer, enqueue_pending
+from app.services.track_analysis import TrackAnalyzer, enqueue_missing_beats, enqueue_pending
 from tests.conftest import requires_services
 
 pytestmark = [pytest.mark.anyio, requires_services]
@@ -91,6 +92,18 @@ async def test_analysis_saves_features_and_deletes_the_preview(db: Database, tes
     ]
     assert await TrackRepository(db).find_by_external_id("deezer", f"{test_prefix}-dz") == track_id
     assert not essentia.seen[0].exists()  # on ne garde jamais l'audio
+
+
+async def test_analysis_keeps_the_beats_of_the_measured_preview(db: Database, test_prefix: str) -> None:
+    track_id = await _track(db, test_prefix)
+    with_beats = AudioFeatures(bpm=124.0, key=CamelotKey(6, "A"), key_confidence=0.9, beats=(0.4528, 0.9288))
+    deezer = FakeDeezer({test_prefix: DeezerTrack(f"{test_prefix}-dz", "https://cdn/x.mp3")})
+
+    await TrackAnalyzer(db, deezer, FakeEssentia(with_beats)).analyze(track_id)
+
+    analyses = AnalysisRepository(db)
+    assert await analyses.beats(track_id, f"{test_prefix}-dz") == pytest.approx([0.4528, 0.9288])
+    assert await analyses.beats(track_id, "autre-extrait") is None
 
 
 async def test_reanalysis_replaces_the_essentia_value(db: Database, test_prefix: str) -> None:
@@ -175,3 +188,19 @@ async def test_enqueue_pending_only_queues_pending_tracks(db: Database, test_pre
     assert mine == [str(first), str(second)]
     assert (queued, already) == (len(queue.queued), 0)
     assert await enqueue_pending(TrackRepository(db), queue) == (0, len(queue.queued))
+
+
+async def test_enqueue_missing_beats_only_queues_analysed_tracks_without_beats(
+    db: Database, test_prefix: str
+) -> None:
+    old, measured, pending = [await _track(db, f"{test_prefix}{i}") for i in range(3)]
+    with_beats = AudioFeatures(bpm=124.0, key=CamelotKey(6, "A"), key_confidence=0.9, beats=(0.5,))
+    deezer = FakeDeezer({f"{test_prefix}{i}": DeezerTrack("1", "https://cdn/x.mp3") for i in range(2)})
+    assert await TrackAnalyzer(db, deezer, FakeEssentia(FEATURES)).analyze(old) == "done"  # sans temps
+    assert await TrackAnalyzer(db, deezer, FakeEssentia(with_beats)).analyze(measured) == "done"
+    queue = FakeQueue()
+
+    await enqueue_missing_beats(AnalysisRepository(db), queue)
+
+    # Seuls les morceaux du test comptent (la base de dev en contient d'autres sans temps).
+    assert [t for t in queue.queued if t in {str(old), str(measured), str(pending)}] == [str(old)]

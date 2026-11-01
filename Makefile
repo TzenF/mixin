@@ -2,7 +2,7 @@
 export DOCKER_BUILDKIT := 0
 COMPOSE := docker compose
 
-.PHONY: up down logs test test-back test-front lint reset-db psql analyze-pending
+.PHONY: up down logs test test-back test-front lint reset-db psql analyze-pending analyze-beats
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -34,3 +34,6 @@ psql:          ## Ouvre un terminal SQL sur la base
 
 analyze-pending: ## Met en file d'analyse les morceaux en attente (pending)
 	$(COMPOSE) exec api python -m app.worker.enqueue_pending
+
+analyze-beats: ## Réanalyse les morceaux analysés sans leurs temps (migration 011)
+	$(COMPOSE) exec api python -m app.worker.enqueue_missing_beats
