@@ -93,7 +93,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Lire Spotify, y créer / remplacer une playlist | `app/adapters/spotify_provider.py` → `SpotifyProvider` (`create_playlist`, `replace_playlist_items`, `playlist_url`, `find_track_by_isrc`) |
 | Exporter une playlist vers Spotify | `app/services/playlist_export.py` → `PlaylistExporter` (lien gardé dans `playlist_export` ; morceau sans identifiant Spotify cherché par ISRC, identifiant gardé dans `track_external_id`) ; route `POST /playlists/{id}/export/spotify` |
 | Importer une playlist | `app/services/playlist_import.py` → `PlaylistImporter` |
-| Lancer une analyse | `app/adapters/queue.py` → `TaskQueue.enqueue_analysis` (déjà dédoublonné) |
+| Lancer une analyse | `app/adapters/queue.py` → `TaskQueue.enqueue_analysis` (déjà dédoublonné) ; morceau `not_requested` (source manuelle de l'Explorer) : `services/analysis_request.py` → `AnalysisRequester.request(ids)` (passe en `pending` puis met en file ; après le commit), bouton « Analyser » = `POST /tracks/{id}/analysis` ; aussi déclenché par l'import Spotify, une source automatique, l'ajout en playlist (`PlaylistEditor.insert_tracks`) et en favori |
 | Analyser un morceau (exécuté par le worker) | `app/services/track_analysis.py` → `TrackAnalyzer` |
 | Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` ; morceaux analysés sans leurs temps : `make analyze-beats` → `enqueue_missing_beats` |
 | Savoir si on est en production | `Settings.is_production` (`ENVIRONMENT`) |
@@ -117,7 +117,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Morceau pont entre A et B | SQL `bridge_tracks(user, a, b, tolerance, limit)` (score = le plus faible des deux enchaînements), via `TrackRepository.bridges` ; route `GET /tracks/{a}/bridges/{b}` ; front `CatalogService.bridges`, composant `features/playlists/bridge-finder/` (sur chaque enchaînement analysé ; `[compatible]` : petit bouton « + Pont », sans recherche de chemin) |
 | SQL partagé du dépôt des morceaux | `track_repository.py` → `_ARTISTS_SQL` (artistes dans l'ordre), `_MINE_SQL` (« mes morceaux » = mes playlists + mes favoris), `_FAVORITE_SQL`, `_FAVORITES_ONLY_SQL` |
 | Favoris | `TrackRepository.set_favorite` ; routes `PUT` / `DELETE /tracks/{id}/favorite` ; champ `favorite` et filtre `favorites=true` (catalogue, suggestions) |
-| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (validée) ; jeton `$font-size-xs` |
+| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `checkbox-label` (case à cocher et libellé sur une ligne), `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (validée) ; jeton `$font-size-xs` |
 | Message d'erreur d'API (front) | `web/src/app/core/api/api-error.ts` → `apiErrorMessage` |
 | Session côté front | `web/src/app/core/api/auth.service.ts` → `AuthService`, `SPOTIFY_LOGIN_URL` |
 | Menu principal | `web/src/app/app.ts` → `NAV_LINKS` (ajouter une page ici et dans `app.routes.ts`) |
@@ -135,8 +135,8 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Bouton « + Ajouter », barre « Playlist en cours » | `web/src/app/shared/add-to-playlist/`, `web/src/app/shared/current-playlist-bar/` |
 | Libellés et texte d'un enchaînement, écart de BPM signé (front) | `web/src/app/shared/key-moves.ts` → `KEY_MOVE_LABELS`, `formatBpmChange`, `describeTransition` |
 | Playlist en texte (TXT détaillé ou tracklist) | `web/src/app/shared/playlist-text.ts` → `playlistText`, `playlistFileName` (généré côté front : pas de route API) |
-| Explorer : sources (tops, éditoriales Deezer) | `app/adapters/explore_repository.py` → `ExploreRepository` ; `services/explore.py` → `ExploreSync` (tâche worker `sync_explore_source`, cron quotidien 5 h UTC) ; routes `GET /explore/sources`, `POST /explore/sources/{id}/refresh` ; ajout par lien `ExploreSync.add_source` (`POST /explore/sources`, refus 422 `InvalidSourceError`) ; retrait de mes sources `ExploreRepository.remove` (`DELETE /explore/sources/{id}`) ; morceaux d'une source = `GET /tracks?source=…&scope=all&sort=rank` |
-| Enregistrer des morceaux venus d'un service (ISRC, puis identifiant) | `services/track_import.py` → `save_provider_tracks` (import Spotify et Explorer) |
+| Explorer : sources (tops, éditoriales Deezer) | `app/adapters/explore_repository.py` → `ExploreRepository` ; `services/explore.py` → `ExploreSync` (tâche worker `sync_explore_source`, cron quotidien 5 h UTC) ; routes `GET /explore/sources`, `POST /explore/sources/{id}/refresh` ; ajout par lien `ExploreSync.add_source` (`POST /explore/sources`, refus 422 `InvalidSourceError`) ; retrait de mes sources `ExploreRepository.remove` (`DELETE /explore/sources/{id}`) ; analyse automatique ou sur demande par source (`explore_source.auto_analyze`, migration 012 : Top France et Top Worldwide sur demande ; `ExploreSync.set_auto_analyze`, `PATCH /explore/sources/{id}`, réglage partagé) ; morceaux d'une source = `GET /tracks?source=…&scope=all&sort=rank` |
+| Enregistrer des morceaux venus d'un service (ISRC, puis identifiant) | `services/track_import.py` → `save_provider_tracks` (import Spotify et Explorer ; crée en `not_requested` : l'appelant demande l'analyse) |
 | Lire une playlist publique Deezer | `DeezerClient.playlist` (dont `public`), `.playlist_tracks` (ISRC, extrait, artiste principal) |
 | Lien de playlist Deezer collé (site, app, ID seul) | `app/domain/deezer_link.py` → `playlist_id_from_link`, `is_short_link` ; lien de l'app : `DeezerClient.resolve_short_link` |
 | Liste de morceaux filtrable (front) | `web/src/app/shared/track-browser/` (`mode="catalog"` ou `"explore"`, `[source]`) : utilisée par le Catalogue et l'Explorer |
@@ -297,6 +297,9 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
   recopiés en parallèle, donnaient un `DeadlockDetected`. Elles passent **devant** les analyses dans la file
   (`TaskQueue.enqueue_explore_sync` : heure prévue 6 h dans le passé ; jamais un jour ou plus, Redis refuse).
 - **Progression d'analyse = morceaux `pending`**, pas « non `done` » : un morceau sans extrait ne sera jamais analysé.
+- **Un morceau créé par un service est `not_requested`** (sans analyse, caché du catalogue hors vue de sa source) :
+  tout nouveau chemin qui en fait « un morceau à moi » doit appeler `AnalysisRequester.request` après le commit.
+  La migration 012 a effacé l'analyse Essentia des morceaux qui ne venaient que des tops (163, le 01/11/2026).
 - **Formulaire avec nos propres messages d'erreur** : ajouter `novalidate`, sinon un `<input type="number" max>`
   bloque l'envoi (validation native du navigateur) avant notre contrôle.
 - **Fixtures `client` et `logged_in_client` = le même objet** (la seconde ajoute le cookie à la première) : pour
@@ -366,6 +369,9 @@ V2, dans l'ordre (une étape à la fois, plan validé avant de coder) :
    au-delà de 2 000 titres, pas d'autre limite) : faite le 18/10/2026, vérifiée dans le navigateur avec un lien
    du site. Livraison 3 (export Spotify des morceaux venus de Deezer, identifiant retrouvé par ISRC à l'export) :
    faite le 18/10/2026 ; vrai export pas encore vérifié. Un morceau introuvable est recherché à chaque export.
+   Analyse sur demande (01/11/2026) : case « Analyser automatiquement » par source ; Top France et Top Worldwide
+   seulement consultables (titres, extrait), bouton « Analyser » pour les faire entrer au catalogue. Rendu dans le
+   navigateur pas encore vérifié.
 
 Prochaines idées (proposées le 18/10/2026, dans l'ordre conseillé ; une à la fois, plan validé avant de coder) :
 1. ~~**Morceau pont**~~ : fait (18/10/2026). Sur un enchaînement refusé A → B d'une playlist, « Trouver un pont »
