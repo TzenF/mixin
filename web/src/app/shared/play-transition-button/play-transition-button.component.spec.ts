@@ -41,6 +41,28 @@ describe('PlayTransitionButtonComponent', () => {
     expect(button(fixture).title).toContain("ce n'est pas la vraie fin de A ni le vrai début de B");
   });
 
+  it('annonce le calage avant l’écoute, puis dit s’il est calé ou en fondu', async () => {
+    const fixture = await render();
+    expect(button(fixture).title).toContain(
+      'Calé sur le tempo si les deux tempos sont à moins de 2 %',
+    );
+    const mode = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="transition-mode"]')
+        ?.textContent;
+
+    button(fixture).click();
+    player.transitionMode.set('synced');
+    fixture.detectChanges();
+    expect([
+      mode(),
+      button(fixture).title.startsWith('Calé sur le tempo : le premier temps'),
+    ]).toEqual(['calé', true]);
+
+    player.transitionMode.set('fade');
+    fixture.detectChanges();
+    expect([mode(), button(fixture).title.startsWith('Fondu simple')]).toEqual(['fondu', true]);
+  });
+
   it('affiche l’erreur de A ou de B', async () => {
     const fixture = await render();
     player.error.set({ trackId: 'b', message: "Pas d'extrait", final: true });
