@@ -13,6 +13,9 @@
 @if (isCurrent()) {
   <span class="progress" [style.width.%]="progress() * 100"></span>
 }
+@if (mode(); as m) {
+  <span class="mode" data-testid="transition-mode">{{ m === 'synced' ? 'calé' : 'fondu' }}</span>
+}
 @if (error(); as e) {
   <span class="error-text" data-testid="transition-error">{{ e.message }}</span>
 }

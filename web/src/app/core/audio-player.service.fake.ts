@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { PlayError, PlayerState, Playing } from './audio-player.service';
+import { PlayError, PlayerState, Playing, TransitionMode } from './audio-player.service';
 
 /**
  * Faux AudioPlayerService pour les tests des composants et des pages : aucun son, aucune requête.
@@ -12,6 +12,7 @@ export class FakeAudioPlayerService {
   readonly progress = signal(0);
   readonly error = signal<PlayError | null>(null);
   readonly lastFinished = signal<{ fromId: string; toId: string } | null>(null);
+  readonly transitionMode = signal<TransitionMode | null>(null);
   /** Appels reçus, dans l'ordre (« toggle:a », « transition:a>b »). */
   readonly calls: string[] = [];
 
