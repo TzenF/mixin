@@ -301,3 +301,69 @@ def test_add_and_remove_a_source_through_the_api(
     assert logged_in_client.delete(f"/explore/sources/{added['id']}").status_code == 404
     ids = {s["id"] for s in logged_in_client.get("/explore/sources").json()}
     assert added["id"] not in ids and source in ids
+
+
+def _statuses(prefix: str) -> dict[str, str]:
+    """État d'analyse des morceaux du test, par titre sans préfixe."""
+    with psycopg.connect(get_settings().database_url) as conn:
+        rows = conn.execute(
+            "SELECT title, analysis_status::text FROM track WHERE title LIKE %s", (f"{prefix} %",)
+        ).fetchall()
+    return {title.split(" ", 1)[1]: status for title, status in rows}
+
+
+@pytest.mark.anyio
+async def test_manual_source_lists_its_tracks_without_analysing_them(
+    db: Database, source: str, test_prefix: str
+) -> None:
+    with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
+        conn.execute("UPDATE explore_source SET auto_analyze = false WHERE id = %s", (source,))
+    queue = FakeQueue()
+    sync = ExploreSync(db, FakeDeezer([_track(test_prefix, 1), _track(test_prefix, 2)]), queue)
+
+    result = await sync.sync(uuid.UUID(source))
+
+    assert (result.total, result.new, queue.queued) == (2, 2, [])
+    assert _statuses(test_prefix) == {"titre 1": "not_requested", "titre 2": "not_requested"}
+
+    await sync.set_auto_analyze(uuid.UUID(source), True)  # devenue automatique : on rattrape
+    assert len(queue.queued) == 2
+    assert set(_statuses(test_prefix).values()) == {"pending"}
+    with pytest.raises(ExploreSourceMissingError):
+        await sync.set_auto_analyze(uuid.uuid4(), True)
+
+
+def test_unanalysed_tracks_stay_in_their_source_until_analysis_is_requested(
+    logged_in_client: TestClient, source: str, test_prefix: str
+) -> None:
+    with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
+        row = conn.execute(
+            "INSERT INTO track (title, analysis_status) VALUES (%s, 'not_requested') RETURNING id",
+            (f"{test_prefix} top",),
+        ).fetchone()
+        assert row is not None
+        track_id = row[0]
+        conn.execute(
+            "INSERT INTO explore_item (source_id, track_id, position) VALUES (%s, %s, 0)", (source, track_id)
+        )
+
+    def titles(**params: str) -> list[str]:
+        """Titres renvoyés par le catalogue pour ces filtres (morceaux du test seulement)."""
+        body = logged_in_client.get("/tracks", params={"scope": "all", "q": test_prefix, **params}).json()
+        return [i["title"] for i in body["items"]]
+
+    assert titles() == []  # hors du catalogue
+    assert titles(source=source) == [f"{test_prefix} top"]  # mais visible dans sa source
+    mine = {s["id"]: s for s in logged_in_client.get("/explore/sources").json()}[source]
+    assert (mine["not_requested_count"], mine["auto_analyze"]) == (1, True)
+
+    resp = logged_in_client.patch(f"/explore/sources/{source}", json={"auto_analyze": False})
+    assert resp.status_code == 200 and resp.json()["auto_analyze"] is False
+    assert (
+        logged_in_client.patch(f"/explore/sources/{uuid.uuid4()}", json={"auto_analyze": False}).status_code
+        == 404
+    )
+
+    assert logged_in_client.post(f"/tracks/{track_id}/analysis").status_code == 202  # bouton « Analyser »
+    assert _statuses(test_prefix) == {"top": "pending"}
+    assert titles() == [f"{test_prefix} top"]  # entré au catalogue

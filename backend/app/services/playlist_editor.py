@@ -11,6 +11,7 @@ from uuid import UUID
 from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistRepository, PlaylistRow
 from app.adapters.track_repository import TrackRepository
+from app.services.analysis_request import AnalysisQueue, AnalysisRequester
 
 
 class PlaylistMissingError(Exception):
@@ -40,8 +41,9 @@ END_OF_PLAYLIST = 2_147_483_647
 class PlaylistEditor:
     """Crée, renomme, remplit, duplique et supprime les playlists d'un utilisateur."""
 
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, queue: AnalysisQueue) -> None:
         self._db = db
+        self._requester = AnalysisRequester(db, queue)
 
     async def create(self, owner_id: UUID, name: str) -> PlaylistRow:
         """Crée une playlist vide."""
@@ -72,7 +74,11 @@ class PlaylistEditor:
     async def insert_tracks(
         self, owner_id: UUID, playlist_id: UUID, track_ids: list[UUID], position: int
     ) -> list[tuple[int, int]]:
-        """Insère ces morceaux, dans l'ordre, à `position` (tout ou rien) ; renvoie (élément, place)."""
+        """Insère ces morceaux, dans l'ordre, à `position` (tout ou rien) ; renvoie (élément, place).
+
+        Un morceau pas encore analysé (top de l'Explorer) part en analyse : sans valeurs, ses enchaînements
+        resteraient inconnus.
+        """
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
             await editable_playlist(repo, owner_id, playlist_id)
@@ -82,7 +88,9 @@ class PlaylistEditor:
                     raise TrackMissingError("Morceau inconnu")
             await repo.lock(playlist_id)
             await repo.save_undo(playlist_id, "add")
-            return await repo.insert_items(playlist_id, track_ids, position)
+            added = await repo.insert_items(playlist_id, track_ids, position)
+        await self._requester.request(list(dict.fromkeys(track_ids)))  # après la validation
+        return added
 
     async def reorder(self, owner_id: UUID, playlist_id: UUID, item_ids: list[int]) -> None:
         """Remplace l'ordre des morceaux ; la liste doit contenir exactement les éléments actuels."""

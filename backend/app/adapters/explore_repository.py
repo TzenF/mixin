@@ -24,16 +24,20 @@ class ExploreSourceRow:
     track_count: int
     analysed_count: int  # BPM et tonalité connus
     pending_count: int  # encore en attente d'analyse (un morceau sans extrait n'y est plus)
+    not_requested_count: int  # analyse pas demandée (source manuelle)
+    auto_analyze: bool  # analyse ses morceaux à chaque synchronisation
 
 
 _SOURCE_SQL = """
 SELECT s.id, s.provider::text AS provider, s.external_id, s.title, s.curator, s.added_by,
-       s.last_synced_at, s.last_error,
+       s.last_synced_at, s.last_error, s.auto_analyze,
        (SELECT count(*) FROM explore_item ei WHERE ei.source_id = s.id)::integer AS track_count,
        (SELECT count(*) FROM explore_item ei JOIN track t ON t.id = ei.track_id
          WHERE ei.source_id = s.id AND t.analysis_status = 'done')::integer AS analysed_count,
        (SELECT count(*) FROM explore_item ei JOIN track t ON t.id = ei.track_id
-         WHERE ei.source_id = s.id AND t.analysis_status = 'pending')::integer AS pending_count
+         WHERE ei.source_id = s.id AND t.analysis_status = 'pending')::integer AS pending_count,
+       (SELECT count(*) FROM explore_item ei JOIN track t ON t.id = ei.track_id
+         WHERE ei.source_id = s.id AND t.analysis_status = 'not_requested')::integer AS not_requested_count
 FROM explore_source s
 """
 
@@ -102,6 +106,20 @@ class ExploreRepository:
             {"id": source_id, "user": user_id},
         )
         return row is not None
+
+    async def set_auto_analyze(self, source_id: UUID, auto_analyze: bool) -> None:
+        """Rend la source automatique (ses morceaux sont analysés) ou manuelle (analyse au clic)."""
+        await self._db.fetch_one(
+            "UPDATE explore_source SET auto_analyze = %(auto)s WHERE id = %(id)s",
+            {"id": source_id, "auto": auto_analyze},
+        )
+
+    async def track_ids(self, source_id: UUID) -> list[UUID]:
+        """Morceaux de la source, dans l'ordre du classement."""
+        rows = await self._db.fetch_all(
+            "SELECT track_id FROM explore_item WHERE source_id = %(id)s ORDER BY position", {"id": source_id}
+        )
+        return [r["track_id"] for r in rows]
 
     async def lock_sync(self) -> None:
         """Une seule synchronisation à la fois jusqu'à la fin de la transaction.

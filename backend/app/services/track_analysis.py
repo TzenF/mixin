@@ -18,7 +18,7 @@ from app.adapters.db import Database
 from app.adapters.deezer_client import DeezerTrack, DeezerUnavailableError
 from app.adapters.track_repository import TrackRepository
 from app.domain.audio_features import AudioFeatures
-from app.services.playlist_import import AnalysisQueue
+from app.services.analysis_request import AnalysisQueue
 
 log = logging.getLogger(__name__)
 

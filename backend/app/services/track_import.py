@@ -1,7 +1,8 @@
 """Enregistrement des morceaux venus d'un service musical : partagé par l'import de playlists et l'Explorer.
 
 Un morceau est retrouvé par ISRC (clé de correspondance entre plateformes), sinon par son identifiant chez le
-service ; sinon il est créé (analyse en attente) avec ses artistes. L'identifiant chez le service est ajouté.
+service ; sinon il est créé avec ses artistes, **sans analyse** (not_requested) : c'est à l'appelant de la
+demander (`AnalysisRequester`), après la validation. L'identifiant chez le service est ajouté.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ async def save_provider_tracks(
             continue
         track_id = await _find(repo, provider, track.isrc, track.external_id)
         if track_id is None:
-            track_id = await repo.create(track.title, track.duration_ms, track.isrc)
+            track_id = await repo.create(track.title, track.duration_ms, track.isrc, "not_requested")
             await repo.set_artists(track_id, track.artists)
             new.append(track_id)
         await repo.add_external_id(track_id, provider, track.external_id)

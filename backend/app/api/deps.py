@@ -19,6 +19,7 @@ from app.adapters.spotify_provider import SpotifyProvider
 from app.adapters.token_cipher import TokenCipher
 from app.adapters.track_repository import TrackRepository
 from app.config import Settings
+from app.services.analysis_request import AnalysisRequester
 from app.services.explore import ExploreSync
 from app.services.playlist_editor import PlaylistEditor
 from app.services.playlist_export import PlaylistExporter
@@ -122,9 +123,18 @@ def get_set_cutter(db: Annotated[Database, Depends(get_db)]) -> SetCutter:
     return SetCutter(db)
 
 
-def get_playlist_editor(db: Annotated[Database, Depends(get_db)]) -> PlaylistEditor:
+def get_playlist_editor(
+    db: Annotated[Database, Depends(get_db)], queue: Annotated[TaskQueue, Depends(get_queue)]
+) -> PlaylistEditor:
     """Fournit le service de modification des playlists."""
-    return PlaylistEditor(db)
+    return PlaylistEditor(db, queue)
+
+
+def get_analysis_requester(
+    db: Annotated[Database, Depends(get_db)], queue: Annotated[TaskQueue, Depends(get_queue)]
+) -> AnalysisRequester:
+    """Fournit le service qui demande l'analyse des morceaux pas encore analysés."""
+    return AnalysisRequester(db, queue)
 
 
 def get_playlist_exporter(

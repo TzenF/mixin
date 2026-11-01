@@ -1,12 +1,13 @@
 """Cas d'usage « Explorer » : copier les tops et playlists éditoriales Deezer dans le catalogue.
 
-Chaque synchronisation enregistre les morceaux (dédoublonnés par ISRC), remplace le classement de la source et
-met les nouveaux morceaux en file d'analyse. Un morceau sorti d'un top reste dans le catalogue.
+Chaque synchronisation enregistre les morceaux (dédoublonnés par ISRC) et remplace le classement de la source.
+Une source automatique (`auto_analyze`) fait analyser ses morceaux ; les autres (Top France, Top Worldwide)
+les laissent « non analysés » : écoutables, mais hors du catalogue tant qu'on ne demande pas leur analyse.
+Un morceau sorti d'un top reste en base.
 """
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
@@ -17,10 +18,8 @@ from app.adapters.explore_repository import ExploreRepository
 from app.adapters.track_repository import TrackRepository
 from app.domain.deezer_link import is_short_link, playlist_id_from_link
 from app.domain.music_provider import ProviderTrack
-from app.services.playlist_import import AnalysisQueue
+from app.services.analysis_request import AnalysisQueue, AnalysisRequester
 from app.services.track_import import save_provider_tracks
-
-log = logging.getLogger(__name__)
 
 
 class ExploreSourceMissingError(Exception):
@@ -61,7 +60,7 @@ class ExploreSync:
     def __init__(self, db: Database, deezer: PlaylistSource, queue: AnalysisQueue) -> None:
         self._db = db
         self._deezer = deezer
-        self._queue = queue
+        self._requester = AnalysisRequester(db, queue)
 
     async def add_source(self, user_id: UUID, link: str) -> UUID:
         """Ajoute la playlist Deezer du lien aux sources (ou retrouve l'existante) ; renvoie son identifiant.
@@ -111,10 +110,18 @@ class ExploreSync:
             await repo.mark_failed(source_id, f"Enregistrement impossible : {e.__class__.__name__}")
             raise
 
-        # Après la validation : sinon le worker pourrait chercher un morceau pas encore visible.
-        for track_id in new:
-            try:
-                await self._queue.enqueue_analysis(str(track_id))
-            except Exception:
-                log.exception("Mise en file impossible pour %s", track_id)
+        if source.auto_analyze:
+            await self._requester.request(unique)  # après la validation
         return SyncResult(total=len(unique), new=len(new))
+
+    async def set_auto_analyze(self, source_id: UUID, auto_analyze: bool) -> None:
+        """Rend la source automatique ou manuelle ; automatique : ses morceaux non analysés sont analysés.
+
+        Repasser en manuel ne retire rien du catalogue.
+        """
+        repo = ExploreRepository(self._db)
+        if await repo.get(source_id) is None:
+            raise ExploreSourceMissingError("Source inconnue")
+        await repo.set_auto_analyze(source_id, auto_analyze)
+        if auto_analyze:
+            await self._requester.request(await repo.track_ids(source_id))

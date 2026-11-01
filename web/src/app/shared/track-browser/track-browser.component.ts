@@ -39,6 +39,7 @@ const STATUS_LABELS: Record<AnalysisStatus, string> = {
   done: 'Analysé',
   no_preview: "Pas d'extrait",
   failed: 'Échec',
+  not_requested: 'Non analysé',
 };
 const STATUSES = Object.keys(STATUS_LABELS) as AnalysisStatus[];
 const SORTS: readonly CatalogSort[] = ['title', 'bpm', 'key', 'rank'];
@@ -277,6 +278,18 @@ export class TrackBrowserComponent implements OnInit {
         } else {
           this.correctionError.set(apiErrorMessage(err, 'La correction a échoué.'));
         }
+      },
+    });
+  }
+
+  /** Demande l'analyse d'un morceau non analysé (Explorer) : sa ligne passe « En attente ». */
+  protected requestAnalysis(track: CatalogTrack): void {
+    this.correctionError.set(null);
+    this.updateTrack(track.id, { analysis_status: 'pending' });
+    this.catalog.requestAnalysis(track.id).subscribe({
+      error: (err: HttpErrorResponse) => {
+        this.updateTrack(track.id, { analysis_status: 'not_requested' });
+        this.correctionError.set(apiErrorMessage(err, "Impossible de demander l'analyse."));
       },
     });
   }

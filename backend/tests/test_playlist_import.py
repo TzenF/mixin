@@ -8,6 +8,7 @@ import pytest
 
 from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistRepository
+from app.adapters.track_repository import TrackRepository
 from app.config import get_settings
 from app.domain.music_provider import MusicProviderError, ProviderPlaylist, ProviderTrack
 from app.services.playlist_import import PlaylistImporter
@@ -198,3 +199,16 @@ async def test_failed_import_is_recorded_and_writes_nothing(
     )
     assert _count("SELECT count(*) FROM playlist WHERE owner_id = %(u)s", {"u": user_id}) == 0
     assert queue.enqueued == []
+
+
+async def test_import_analyses_a_track_of_a_top_that_was_not_analysed(
+    db: Database, user_id: uuid.UUID, test_prefix: str
+) -> None:
+    top = await TrackRepository(db).create(f"{test_prefix} top", None, f"{test_prefix}0001", "not_requested")
+    importer, queue = _importer(db, ProviderPlaylist("pl1", "vib", 1, [_track(test_prefix, 1)]))
+
+    result = await importer.import_playlist(user_id, "jeton", "pl1")
+
+    assert (result.stats.new, result.stats.known, result.stats.queued) == (0, 1, 1)
+    assert queue.enqueued == [str(top)]  # même ISRC : c'est le morceau du top, désormais à moi
+    assert _count("SELECT count(*) FROM track WHERE id = %(id)s AND analysis_status = 'pending'", {"id": top})

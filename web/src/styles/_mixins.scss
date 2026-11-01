@@ -181,6 +181,14 @@
   }
 }
 
+/// Case à cocher et son libellé sur une ligne.
+@mixin checkbox-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: t.$space-2;
+}
+
 /// Barre de filtres : libellés au-dessus de leur champ, `.toggle` pour une case à cocher sur une ligne.
 @mixin filter-bar {
   display: flex;
@@ -197,9 +205,7 @@
   }
 
   .toggle {
-    flex-direction: row;
-    align-items: center;
-    gap: t.$space-2;
+    @include checkbox-label;
     height: t.$control-height;
   }
 

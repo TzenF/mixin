@@ -1,14 +1,13 @@
 """Cas d'usage « importer une playlist » : copie une playlist d'un service musical dans notre base.
 
-Les morceaux sont dédoublonnés par ISRC puis par identifiant externe ; seuls les nouveaux sont mis en file
-d'analyse. Réimporter la même playlist met à jour la playlist déjà importée, sans dupliquer de morceau.
+Les morceaux sont dédoublonnés par ISRC puis par identifiant externe ; ceux qui n'étaient pas encore analysés
+(nouveaux, ou venus d'un top de l'Explorer) sont mis en file d'analyse. Réimporter la même playlist met à
+jour la playlist déjà importée, sans dupliquer de morceau.
 """
 
 from __future__ import annotations
 
-import logging
 from dataclasses import asdict, dataclass
-from typing import Protocol
 from uuid import UUID
 
 from app.adapters.db import Database, Queryable
@@ -16,17 +15,8 @@ from app.adapters.import_job_repository import ImportJobRepository
 from app.adapters.playlist_repository import PlaylistRepository
 from app.adapters.track_repository import TrackRepository
 from app.domain.music_provider import MusicProvider, ProviderTrack
+from app.services.analysis_request import AnalysisQueue, AnalysisRequester
 from app.services.track_import import save_provider_tracks
-
-log = logging.getLogger(__name__)
-
-
-class AnalysisQueue(Protocol):
-    """Ce dont l'import a besoin de la file de tâches."""
-
-    async def enqueue_analysis(self, track_id: str) -> str | None:
-        """Met l'analyse d'un morceau en file."""
-        ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +47,7 @@ class PlaylistImporter:
     def __init__(self, db: Database, provider: MusicProvider, queue: AnalysisQueue) -> None:
         self._db = db
         self._provider = provider
-        self._queue = queue
+        self._requester = AnalysisRequester(db, queue)
 
     async def import_playlist(self, user_id: UUID, access_token: str, playlist_id: str) -> ImportResult:
         """Importe la playlist ; l'import est noté dans import_job, réussi ou non."""
@@ -81,7 +71,7 @@ class PlaylistImporter:
             new=len(new_ids),
             known=len(track_ids) - len(new_ids),
             skipped=len(source.tracks) - len(track_ids),
-            queued=await self._enqueue(new_ids),
+            queued=await self._requester.request(track_ids),
         )
         await jobs.finish(
             job_id,
@@ -104,15 +94,3 @@ class PlaylistImporter:
     async def _save_tracks(self, tx: Queryable, tracks: list[ProviderTrack]) -> tuple[list[UUID], list[UUID]]:
         """Enregistre les morceaux lisibles ; renvoie leurs identifiants (en ordre), puis les nouveaux."""
         return await save_provider_tracks(TrackRepository(tx), self._provider.name, tracks)
-
-    async def _enqueue(self, track_ids: list[UUID]) -> int:
-        """Met les nouveaux morceaux en file d'analyse ; renvoie combien l'ont été."""
-        queued = 0
-        for track_id in track_ids:
-            try:
-                await self._queue.enqueue_analysis(str(track_id))
-                queued += 1
-            except Exception:
-                # L'import est déjà validé : le morceau reste « pending » et pourra être relancé.
-                log.exception("Mise en file impossible pour %s", track_id)
-        return queued

@@ -13,6 +13,7 @@ from app.adapters.playlist_repository import PlaylistItemRow, PlaylistRepository
 from app.adapters.queue import TaskQueue
 from app.adapters.track_repository import CatalogFilters, CatalogSort, TrackRepository
 from app.api.deps import (
+    get_analysis_requester,
     get_current_user_id,
     get_db,
     get_playlist_repository,
@@ -22,6 +23,7 @@ from app.api.deps import (
 )
 from app.api.transitions import RatingOut, Transition
 from app.domain.camelot import CamelotKey
+from app.services.analysis_request import AnalysisRequester
 from app.services.placement import PlacementFinder
 from app.services.preview import PreviewService
 from app.services.set_path import PathFinder
@@ -38,7 +40,7 @@ router = APIRouter(prefix="/tracks", tags=["tracks"])
 
 Tracks = Annotated[TrackRepository, Depends(get_track_repository)]
 CurrentUser = Annotated[UUID, Depends(get_current_user_id)]
-AnalysisStatus = Literal["pending", "done", "no_preview", "failed"]
+AnalysisStatus = Literal["pending", "done", "no_preview", "failed", "not_requested"]
 # Écart de BPM accepté par défaut entre deux morceaux (±6 %), comme la fonction SQL suggest_tracks.
 DEFAULT_BPM_TOLERANCE = 0.06
 
@@ -373,8 +375,9 @@ async def request_analysis(
     queue: Annotated[TaskQueue, Depends(get_queue)],
     _user_id: CurrentUser,
 ) -> AnalysisRequested:
-    """Demande l'analyse audio d'un morceau ; elle sera faite par le worker."""
+    """Demande l'analyse audio d'un morceau (« non analysé » passe en attente) ; faite par le worker."""
     await _ensure_exists(tracks, track_id)
+    await tracks.request_analysis([track_id])
     return AnalysisRequested(job_id=await queue.enqueue_analysis(str(track_id)))
 
 
@@ -402,10 +405,16 @@ async def flip_key_mode(
 
 
 @router.put("/{track_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
-async def add_favorite(track_id: UUID, tracks: Tracks, user_id: CurrentUser) -> Response:
-    """Met le morceau dans mes favoris (sans effet s'il y est déjà) ; 404 s'il n'existe pas."""
+async def add_favorite(
+    track_id: UUID,
+    tracks: Tracks,
+    user_id: CurrentUser,
+    requester: Annotated[AnalysisRequester, Depends(get_analysis_requester)],
+) -> Response:
+    """Met le morceau dans mes favoris (et le fait analyser s'il ne l'est pas) ; 404 s'il n'existe pas."""
     await _ensure_exists(tracks, track_id)
     await tracks.set_favorite(user_id, track_id, favorite=True)
+    await requester.request([track_id])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

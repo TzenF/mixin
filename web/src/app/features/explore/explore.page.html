@@ -2,8 +2,10 @@
   <h1>Explorer</h1>
   <p class="hint">
     Des morceaux à découvrir dans les tops et les playlists éditoriales de Deezer, mis à jour chaque
-    jour. Un morceau « Nouveau » n'est encore ni dans tes playlists ni dans tes favoris. Une
-    playlist ajoutée ici apparaît dans l'Explorer de tout le monde.
+    jour. Un morceau « Nouveau » n'est encore ni dans tes playlists ni dans tes favoris. Dans une
+    source « sur demande », un morceau n'est analysé (et n'entre au catalogue) que si tu cliques «
+    Analyser », l'ajoutes à une playlist ou le mets en favori. Une playlist ajoutée ici apparaît
+    dans l'Explorer de tout le monde.
   </p>
 
   @switch (state().kind) {
@@ -59,6 +61,9 @@
               @if (source.pending_count > 0) {
                 · {{ source.pending_count }} en cours d'analyse
               }
+              @if (source.not_requested_count > 0) {
+                · {{ source.not_requested_count }} non analysés
+              }
             }
           </span>
         </button>
@@ -73,6 +78,16 @@
             · mis à jour le {{ source.last_synced_at | date: "dd/MM 'à' HH:mm" }}
           }
         </span>
+        <label class="auto" title="Réglage partagé avec tout le monde">
+          <input
+            #auto
+            type="checkbox"
+            [checked]="source.auto_analyze"
+            (change)="setAutoAnalyze(source, auto.checked)"
+            data-testid="auto-analyze"
+          />
+          Analyser automatiquement
+        </label>
         <button type="button" class="secondary" (click)="refresh(source)" data-testid="refresh">
           Actualiser
         </button>

@@ -31,6 +31,8 @@ class ExploreSource(BaseModel):
     track_count: int
     analysed_count: int
     pending_count: int
+    not_requested_count: int
+    auto_analyze: bool
     last_synced_at: datetime | None
     last_error: str | None
     removable: bool
@@ -40,6 +42,12 @@ class NewSource(BaseModel):
     """Lien d'une playlist Deezer : site, lien court de l'app (link.deezer.com) ou identifiant seul."""
 
     link: str = Field(min_length=1, max_length=500)
+
+
+class SourceSettings(BaseModel):
+    """Réglage partagé d'une source : analyser ses morceaux automatiquement, ou au clic."""
+
+    auto_analyze: bool
 
 
 class RefreshQueued(BaseModel):
@@ -57,6 +65,8 @@ def _out(source: ExploreSourceRow, user_id: UUID) -> ExploreSource:
         track_count=source.track_count,
         analysed_count=source.analysed_count,
         pending_count=source.pending_count,
+        not_requested_count=source.not_requested_count,
+        auto_analyze=source.auto_analyze,
         last_synced_at=source.last_synced_at,
         last_error=source.last_error,
         removable=source.added_by == user_id,
@@ -92,6 +102,21 @@ async def remove_source(source_id: UUID, sources: Sources, user_id: CurrentUser)
     if not await sources.remove(source_id, user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Source inconnue")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.patch("/sources/{source_id}")
+async def update_source(
+    source_id: UUID,
+    body: SourceSettings,
+    explore: Annotated[ExploreSync, Depends(get_explore_sync)],
+    sources: Sources,
+    user_id: CurrentUser,
+) -> ExploreSource:
+    """Analyse automatique ou au clic, pour tous ; automatique : ses morceaux non analysés partent."""
+    await explore.set_auto_analyze(source_id, body.auto_analyze)
+    source = await sources.get(source_id)
+    assert source is not None
+    return _out(source, user_id)
 
 
 @router.post("/sources/{source_id}/refresh", status_code=status.HTTP_202_ACCEPTED)

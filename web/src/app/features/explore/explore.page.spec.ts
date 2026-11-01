@@ -21,6 +21,8 @@ const TOP: ExploreSource = {
   track_count: 100,
   analysed_count: 97,
   pending_count: 0,
+  not_requested_count: 0,
+  auto_analyze: true,
   last_synced_at: '2026-10-17T05:00:00Z',
   last_error: null,
   removable: false,
@@ -171,6 +173,38 @@ describe('ExplorePage', () => {
     fixture.detectChanges();
 
     expect(all(fixture, 'notice')[0].textContent).toContain('Mise à jour demandée');
+  });
+
+  it('source sur demande : bouton « Analyser » sur un morceau, case pour passer en automatique', async () => {
+    setup();
+    const manual = { ...TOP, auto_analyze: false, analysed_count: 0, not_requested_count: 100 };
+    const unanalysed = {
+      ...TRACK,
+      bpm: null,
+      camelot: null,
+      analysis_status: 'not_requested' as const,
+    };
+    const fixture = await render([manual, TECHNO], [unanalysed]);
+    expect(all(fixture, 'source')[0].textContent).toContain('100 non analysés');
+    expect(all(fixture, 'status-badge').length).toBe(0);
+
+    all(fixture, 'request-analysis')[0].click();
+    const req = http.expectOne('/api/tracks/t1/analysis');
+    expect(req.request.method).toBe('POST');
+    req.flush({ job_id: 'analyze:t1' });
+    fixture.detectChanges();
+    expect(all(fixture, 'status-badge')[0].textContent?.trim()).toBe('En attente');
+
+    const box = all(fixture, 'auto-analyze')[0] as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    const patch = http.expectOne('/api/explore/sources/top');
+    expect([patch.request.method, patch.request.body]).toEqual(['PATCH', { auto_analyze: true }]);
+    patch.flush({ ...manual, auto_analyze: true, pending_count: 99, not_requested_count: 0 });
+    fixture.detectChanges();
+    expect(all(fixture, 'notice')[0].textContent).toContain('Analyse automatique');
+    expect(all(fixture, 'source')[0].textContent).toContain("99 en cours d'analyse");
   });
 
   it('relit les compteurs tant que des analyses sont en cours', async () => {
