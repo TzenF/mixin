@@ -95,10 +95,10 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Importer une playlist | `app/services/playlist_import.py` → `PlaylistImporter` |
 | Lancer une analyse | `app/adapters/queue.py` → `TaskQueue.enqueue_analysis` (déjà dédoublonné) |
 | Analyser un morceau (exécuté par le worker) | `app/services/track_analysis.py` → `TrackAnalyzer` |
-| Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` |
+| Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` ; morceaux analysés sans leurs temps : `make analyze-beats` → `enqueue_missing_beats` |
 | Savoir si on est en production | `Settings.is_production` (`ENVIRONMENT`) |
 | Extrait Deezer par ISRC | `app/adapters/deezer_client.py` → `DeezerClient` (`DeezerUnavailableError` = réessayer plus tard) |
-| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` |
+| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : `.beats(track, deezer_id)`, `.done_without_beats` |
 | Corriger un morceau pour moi (BPM, tonalité, annuler) | `services/track_correction.py` → `correct` (`CorrectionChanges`), `flip_mode` ; `AnalysisRepository.personal_correction`, `.save_personal_correction`, `.effective_key` ; route `PATCH /tracks/{id}/correction` (champ absent = inchangé, `null` = annuler) |
 | Test d'une route qui exige une session | fixture `logged_in_client` (`tests/conftest.py`) |
 | Dépendances de route | `app/api/deps.py` → `get_db`, `get_queue`, `get_track_repository`, `get_current_user_id` (exige une session) |
@@ -125,7 +125,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Playlists côté front | `web/src/app/core/api/playlist.service.ts` → `PlaylistService` |
 | Playlist « en cours » (front) | `web/src/app/core/current-playlist.service.ts` → `CurrentPlaylistService` (`add(trackId, position?)`) ; pour les tests des pages : `FakeCurrentPlaylistService` (`current-playlist.service.fake.ts`) |
 | Bouton ★ / ☆ (front) | `web/src/app/shared/favorite-button/` |
-| URL d'un extrait Deezer (à l'écoute, jamais stockée) | `services/preview.py` → `PreviewService` ; route `GET /tracks/{id}/preview` (`no-store`, 404 avec `reason`, 503 si Deezer flanche) ; `DeezerClient.get_track`, `preview_expiry` |
+| URL d'un extrait Deezer (à l'écoute, jamais stockée) | `services/preview.py` → `PreviewService` ; route `GET /tracks/{id}/preview` (`no-store`, 404 avec `reason`, 503 si Deezer flanche ; `beats` = temps mesurés sur ce même extrait, sinon null) ; `DeezerClient.get_track`, `preview_expiry` |
 | Lecture des extraits (front, un seul son à la fois) | `web/src/app/core/audio-player.service.ts` → `AudioPlayerService` (`toggle`, `toggleTransition`, `AUDIO_FACTORY`) ; pour les tests : `FakeAudioPlayerService` |
 | Notes des transitions (1 à 5, commentaire) | `app/adapters/rating_repository.py` → `RatingRepository`, `RATING_JOIN_SQL` (ma note dans les playlists et les suggestions : `my_rating`) ; routes `PUT` / `DELETE /transitions/{a}/{b}/rating`, `GET /transitions/ratings/count` |
 | Noter un enchaînement (front) | `web/src/app/core/api/rating.service.ts` → `RatingService` ; composant `web/src/app/shared/transition-rating/` (mis en avant après l'écoute : `AudioPlayerService.lastFinished`) |
@@ -158,6 +158,7 @@ make lint        # ruff check + ruff format --check (dont docstrings)
 make logs | make down | make psql
 make reset-db    # efface la base et rejoue les migrations
 make analyze-pending  # met en file d'analyse les morceaux restés « pending » (sans doublon)
+make analyze-beats    # réanalyse les morceaux analysés sans leurs temps (migration 011)
 ```
 
 Un test backend seul : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`
@@ -264,6 +265,9 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
 - **arq dédoublonne aussi sur le résultat gardé** : avec un `_job_id` fixe, une tâche terminée bloque une
   nouvelle mise en file tant que son résultat existe. D'où `keep_result = 0` ; le statut est dans
   `track.analysis_status`.
+- **Machine en veille plus d'un jour** : arq fait expirer les tâches en file depuis plus d'un jour, et la tâche en
+  cours est coupée au réveil (durée comptée en heures). Relancer `make analyze-pending` ou `make analyze-beats` (vu le
+  29/10/2026 pendant la réanalyse des temps). Au réveil, le cron de l'Explorer peut aussi tourner plusieurs fois.
 - **Les tests utilisent la base Redis 15** (forcée dans `tests/conftest.py`) : le worker de dev, sur la
   base 0, n'exécute pas leurs tâches.
 - **Écart de BPM : `bpm_diff` (absolu, sert au score) ≠ `bpm_change` (signé en %, sert à l'affichage)**. Un
