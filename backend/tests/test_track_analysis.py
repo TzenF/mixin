@@ -102,8 +102,9 @@ async def test_analysis_keeps_the_beats_of_the_measured_preview(db: Database, te
     await TrackAnalyzer(db, deezer, FakeEssentia(with_beats)).analyze(track_id)
 
     analyses = AnalysisRepository(db)
-    assert await analyses.beats(track_id, f"{test_prefix}-dz") == pytest.approx([0.4528, 0.9288])
-    assert await analyses.beats(track_id, "autre-extrait") is None
+    grid = await analyses.beat_grid(track_id, f"{test_prefix}-dz")
+    assert grid is not None and (grid.bpm, grid.beats) == (124.0, pytest.approx((0.4528, 0.9288)))
+    assert await analyses.beat_grid(track_id, "autre-extrait") is None
 
 
 async def test_reanalysis_replaces_the_essentia_value(db: Database, test_prefix: str) -> None:
