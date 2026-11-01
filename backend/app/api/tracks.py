@@ -416,15 +416,19 @@ async def remove_favorite(track_id: UUID, tracks: Tracks, user_id: CurrentUser) 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-class PreviewOut(BaseModel):
-    """URL de l'extrait Deezer, à lire tout de suite ; expires_at null = inconnue ; beats null = pas de temps.
+class BeatGridOut(BaseModel):
+    """Temps de l'extrait (s) et BPM mesuré par Essentia sur ce même extrait, pour caler un enchaînement."""
 
-    beats : position de chaque temps dans cet extrait, en secondes (pour caler un enchaînement sur le tempo).
-    """
+    bpm: float
+    beats: list[float]
+
+
+class PreviewOut(BaseModel):
+    """URL de l'extrait Deezer à lire tout de suite ; null = expiration inconnue, pas de temps (beat_grid)."""
 
     url: str
     expires_at: datetime | None
-    beats: list[float] | None
+    beat_grid: BeatGridOut | None
 
 
 @router.get("/{track_id}/preview")
@@ -440,4 +444,9 @@ async def track_preview(
     preview = await previews.preview(track_id)
     # L'URL va expirer : le navigateur ne doit pas garder cette réponse.
     response.headers["Cache-Control"] = "no-store"
-    return PreviewOut(url=preview.url, expires_at=preview.expires_at, beats=preview.beats)
+    grid = preview.beat_grid
+    return PreviewOut(
+        url=preview.url,
+        expires_at=preview.expires_at,
+        beat_grid=BeatGridOut(bpm=grid.bpm, beats=list(grid.beats)) if grid else None,
+    )

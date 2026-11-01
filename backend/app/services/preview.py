@@ -18,6 +18,7 @@ from uuid import UUID
 from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.deezer_client import DeezerTrack, preview_expiry
 from app.adapters.track_repository import TrackRepository
+from app.domain.audio_features import BeatGrid
 
 PreviewMissingReason = Literal["no_isrc", "unknown_on_deezer", "no_preview"]
 
@@ -50,11 +51,11 @@ class PreviewSource(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class Preview:
-    """URL d'extrait à lire tout de suite ; None = expiration inconnue (expires_at), pas de temps (beats)."""
+    """URL d'extrait à lire tout de suite ; None = expiration inconnue, pas de temps (beat_grid)."""
 
     url: str
     expires_at: datetime | None
-    beats: list[float] | None = None
+    beat_grid: BeatGrid | None = None
 
 
 class PreviewService:
@@ -81,5 +82,5 @@ class PreviewService:
         if found.preview_url is None or urlsplit(found.preview_url).scheme != "https":
             raise PreviewUnavailableError("no_preview")
         # Temps seulement s'ils ont été mesurés sur ce même extrait (sinon ils tomberaient à côté).
-        beats = await self._analyses.beats(track_id, found.deezer_id) if deezer_id is not None else None
-        return Preview(url=found.preview_url, expires_at=preview_expiry(found.preview_url), beats=beats)
+        grid = await self._analyses.beat_grid(track_id, found.deezer_id) if deezer_id is not None else None
+        return Preview(url=found.preview_url, expires_at=preview_expiry(found.preview_url), beat_grid=grid)

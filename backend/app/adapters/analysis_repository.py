@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from app.adapters.db import Queryable
-from app.domain.audio_features import AudioFeatures
+from app.domain.audio_features import AudioFeatures, BeatGrid
 from app.domain.camelot import CamelotKey
 
 # La cible du ON CONFLICT reprend exactement l'expression de l'index track_analysis_one_per_scope.
@@ -84,14 +84,16 @@ class AnalysisRepository:
             },
         )
 
-    async def beats(self, track_id: UUID, deezer_id: str) -> list[float] | None:
-        """Temps mesurés par Essentia sur cet extrait Deezer, ou None (pas mesurés, ou autre extrait)."""
+    async def beat_grid(self, track_id: UUID, deezer_id: str) -> BeatGrid | None:
+        """Temps et BPM mesurés par Essentia sur cet extrait Deezer (None : absents ou d'un autre extrait)."""
         row = await self._db.fetch_one(
-            """SELECT beats FROM track_analysis
+            """SELECT bpm::float AS bpm, beats FROM track_analysis
                WHERE track_id = %(track_id)s AND source = 'essentia' AND beats_deezer_id = %(deezer_id)s""",
             {"track_id": track_id, "deezer_id": deezer_id},
         )
-        return [float(b) for b in row["beats"]] if row and row["beats"] else None
+        if not row or not row["beats"] or row["bpm"] is None:
+            return None
+        return BeatGrid(bpm=row["bpm"], beats=tuple(float(b) for b in row["beats"]))
 
     async def done_without_beats(self) -> list[UUID]:
         """Morceaux analysés dont les temps n'ont pas encore été mesurés (analysés avant la migration 011)."""

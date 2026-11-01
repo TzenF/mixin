@@ -99,16 +99,16 @@ async def test_beats_only_for_the_preview_they_were_measured_on(
 ) -> None:
     dz = f"{test_prefix}-dz"
     deezer = FakeDeezer(by_id={dz: DeezerTrack(dz, URL)})
-    assert (await _service(db, deezer).preview(tracks["analysed"])).beats is None  # pas encore mesurés
+    assert (await _service(db, deezer).preview(tracks["analysed"])).beat_grid is None  # pas encore mesurés
 
     beats = AudioFeatures(bpm=124.0, key=CamelotKey(6, "A"), key_confidence=0.9, beats=(0.4528, 0.9288))
     await AnalysisRepository(db).save_essentia(tracks["analysed"], beats, "fake-1", dz)
-    assert (await _service(db, deezer).preview(tracks["analysed"])).beats == pytest.approx([0.4528, 0.9288])
+    grid = (await _service(db, deezer).preview(tracks["analysed"])).beat_grid
+    assert grid is not None
+    assert (grid.bpm, grid.beats) == (124.0, pytest.approx((0.4528, 0.9288)))
 
     await AnalysisRepository(db).save_essentia(tracks["analysed"], beats, "fake-1", "autre-extrait")
-    assert (
-        await _service(db, deezer).preview(tracks["analysed"])
-    ).beats is None  # mesurés sur un autre fichier
+    assert (await _service(db, deezer).preview(tracks["analysed"])).beat_grid is None  # autre fichier
 
 
 @pytest.mark.anyio
@@ -167,7 +167,7 @@ def test_route_returns_a_fresh_url_never_cached(
     assert resp.status_code == 200
     assert resp.json()["url"] == URL
     assert resp.json()["expires_at"].startswith("2026-")
-    assert resp.json()["beats"] is None
+    assert resp.json()["beat_grid"] is None
     assert resp.headers["cache-control"] == "no-store"
 
 

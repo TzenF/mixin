@@ -15,3 +15,11 @@ class AudioFeatures:
     key: CamelotKey
     key_confidence: float
     beats: tuple[float, ...] = ()  # position de chaque temps dans l'extrait, en secondes
+
+
+@dataclass(frozen=True, slots=True)
+class BeatGrid:
+    """Temps d'un extrait et BPM mesuré par Essentia sur ce même extrait (jamais une correction : l'audio)."""
+
+    bpm: float
+    beats: tuple[float, ...]
