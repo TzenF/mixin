@@ -1,5 +1,7 @@
 """Cas d'usage « écouter un extrait » : trouve l'URL de l'extrait Deezer d'un morceau, au moment de l'écoute.
 
+Avec l'URL, les temps mesurés par Essentia sur ce même extrait (pour caler un enchaînement sur le tempo).
+
 Le navigateur lit l'URL directement sur le CDN de Deezer : le serveur ne télécharge, ne stocke ni ne relaie
 l'audio (règle n°5). L'URL est signée et expire après environ 15 min : elle n'est jamais enregistrée (ni en
 base, ni dans Redis) ni journalisée. Ce service ne fait aucune écriture.
@@ -13,6 +15,7 @@ from typing import Literal, Protocol
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.deezer_client import DeezerTrack, preview_expiry
 from app.adapters.track_repository import TrackRepository
 
@@ -47,17 +50,19 @@ class PreviewSource(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class Preview:
-    """URL d'extrait à lire tout de suite ; expires_at None si l'expiration est inconnue."""
+    """URL d'extrait à lire tout de suite ; None = expiration inconnue (expires_at), pas de temps (beats)."""
 
     url: str
     expires_at: datetime | None
+    beats: list[float] | None = None
 
 
 class PreviewService:
     """Fournit l'URL de l'extrait d'un morceau, redemandée à Deezer à chaque écoute."""
 
-    def __init__(self, tracks: TrackRepository, deezer: PreviewSource) -> None:
+    def __init__(self, tracks: TrackRepository, analyses: AnalysisRepository, deezer: PreviewSource) -> None:
         self._tracks = tracks
+        self._analyses = analyses
         self._deezer = deezer
 
     async def preview(self, track_id: UUID) -> Preview:
@@ -75,4 +80,6 @@ class PreviewService:
             raise PreviewUnavailableError("unknown_on_deezer")
         if found.preview_url is None or urlsplit(found.preview_url).scheme != "https":
             raise PreviewUnavailableError("no_preview")
-        return Preview(url=found.preview_url, expires_at=preview_expiry(found.preview_url))
+        # Temps seulement s'ils ont été mesurés sur ce même extrait (sinon ils tomberaient à côté).
+        beats = await self._analyses.beats(track_id, found.deezer_id) if deezer_id is not None else None
+        return Preview(url=found.preview_url, expires_at=preview_expiry(found.preview_url), beats=beats)

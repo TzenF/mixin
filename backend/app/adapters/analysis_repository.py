@@ -12,14 +12,18 @@ from app.domain.camelot import CamelotKey
 # La cible du ON CONFLICT reprend exactement l'expression de l'index track_analysis_one_per_scope.
 _SAVE_ESSENTIA_SQL = """
 INSERT INTO track_analysis
-    (track_id, source, bpm, camelot_num, camelot_letter, key_confidence, analyzer_version)
-VALUES (%(track_id)s, 'essentia', %(bpm)s, %(num)s, %(letter)s, %(confidence)s, %(version)s)
+    (track_id, source, bpm, camelot_num, camelot_letter, key_confidence, analyzer_version,
+     beats, beats_deezer_id)
+VALUES (%(track_id)s, 'essentia', %(bpm)s, %(num)s, %(letter)s, %(confidence)s, %(version)s,
+        %(beats)s::real[], %(deezer_id)s)
 ON CONFLICT (track_id, source, COALESCE(user_id, '00000000-0000-0000-0000-000000000000'))
 DO UPDATE SET bpm = EXCLUDED.bpm,
               camelot_num = EXCLUDED.camelot_num,
               camelot_letter = EXCLUDED.camelot_letter,
               key_confidence = EXCLUDED.key_confidence,
               analyzer_version = EXCLUDED.analyzer_version,
+              beats = EXCLUDED.beats,
+              beats_deezer_id = EXCLUDED.beats_deezer_id,
               created_at = now()
 """
 
@@ -59,8 +63,13 @@ class AnalysisRepository:
     def __init__(self, db: Queryable) -> None:
         self._db = db
 
-    async def save_essentia(self, track_id: UUID, features: AudioFeatures, analyzer_version: str) -> None:
-        """Enregistre la valeur Essentia du morceau (globale), en remplaçant l'éventuelle précédente."""
+    async def save_essentia(
+        self, track_id: UUID, features: AudioFeatures, analyzer_version: str, deezer_id: str
+    ) -> None:
+        """Enregistre la valeur Essentia du morceau (globale), en remplaçant l'éventuelle précédente.
+
+        `deezer_id` : extrait mesuré ; ses temps (`features.beats`) ne valent que pour ce fichier.
+        """
         await self._db.fetch_one(
             _SAVE_ESSENTIA_SQL,
             {
@@ -70,8 +79,29 @@ class AnalysisRepository:
                 "letter": features.key.letter,
                 "confidence": features.key_confidence,
                 "version": analyzer_version,
+                "beats": list(features.beats) or None,
+                "deezer_id": deezer_id if features.beats else None,
             },
         )
+
+    async def beats(self, track_id: UUID, deezer_id: str) -> list[float] | None:
+        """Temps mesurés par Essentia sur cet extrait Deezer, ou None (pas mesurés, ou autre extrait)."""
+        row = await self._db.fetch_one(
+            """SELECT beats FROM track_analysis
+               WHERE track_id = %(track_id)s AND source = 'essentia' AND beats_deezer_id = %(deezer_id)s""",
+            {"track_id": track_id, "deezer_id": deezer_id},
+        )
+        return [float(b) for b in row["beats"]] if row and row["beats"] else None
+
+    async def done_without_beats(self) -> list[UUID]:
+        """Morceaux analysés dont les temps n'ont pas encore été mesurés (analysés avant la migration 011)."""
+        rows = await self._db.fetch_all(
+            """SELECT t.id FROM track t
+               JOIN track_analysis a ON a.track_id = t.id AND a.source = 'essentia'
+               WHERE t.analysis_status = 'done' AND a.beats IS NULL
+               ORDER BY t.created_at, t.id"""
+        )
+        return [r["id"] for r in rows]
 
     async def effective_key(self, track_id: UUID, user_id: UUID) -> CamelotKey | None:
         """Tonalité affichée à cet utilisateur (voir effective_features), ou None s'il n'y en a pas."""

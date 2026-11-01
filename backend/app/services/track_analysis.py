@@ -75,7 +75,9 @@ class TrackAnalyzer:
         try:
             features = await self._measure(found.preview_url)
             async with self._db.transaction() as tx:
-                await AnalysisRepository(tx).save_essentia(track_id, features, self._analyzer.version)
+                await AnalysisRepository(tx).save_essentia(
+                    track_id, features, self._analyzer.version, found.deezer_id
+                )
                 await TrackRepository(tx).set_analysis_status(track_id, "done")
         except DeezerUnavailableError:
             raise
@@ -100,8 +102,18 @@ class TrackAnalyzer:
 
 async def enqueue_pending(tracks: TrackRepository, queue: AnalysisQueue) -> tuple[int, int]:
     """Met en file d'analyse les morceaux en attente ; renvoie (mis en file, déjà en file)."""
+    return await _enqueue(await tracks.pending_ids(), queue)
+
+
+async def enqueue_missing_beats(analyses: AnalysisRepository, queue: AnalysisQueue) -> tuple[int, int]:
+    """Remet en file les morceaux analysés sans leurs temps ; renvoie (mis en file, déjà en file)."""
+    return await _enqueue(await analyses.done_without_beats(), queue)
+
+
+async def _enqueue(track_ids: list[UUID], queue: AnalysisQueue) -> tuple[int, int]:
+    """Met ces morceaux en file d'analyse ; renvoie (mis en file, déjà en file)."""
     queued = already_queued = 0
-    for track_id in await tracks.pending_ids():
+    for track_id in track_ids:
         # La file refuse un morceau déjà en file (job_id fixe) : relancer la commande ne crée pas de doublon.
         if await queue.enqueue_analysis(str(track_id)) is None:
             already_queued += 1

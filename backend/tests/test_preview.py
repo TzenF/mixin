@@ -11,11 +11,14 @@ import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
 
+from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.db import Database
 from app.adapters.deezer_client import DeezerTrack, DeezerUnavailableError, preview_expiry
 from app.adapters.track_repository import TrackRepository
-from app.api.deps import get_preview_service, get_track_repository
+from app.api.deps import get_db, get_preview_service, get_track_repository
 from app.config import get_settings
+from app.domain.audio_features import AudioFeatures
+from app.domain.camelot import CamelotKey
 from app.services.preview import PreviewService, PreviewUnavailableError
 from tests.conftest import requires_services
 
@@ -46,6 +49,11 @@ class FakeDeezer:
         """Cherche un morceau par ISRC."""
         self.calls.append(f"isrc:{isrc}")
         return self.by_isrc.get(isrc)
+
+
+def _service(db: Database, deezer: FakeDeezer) -> PreviewService:
+    """Service d'extrait sur la vraie base et le faux Deezer."""
+    return PreviewService(TrackRepository(db), AnalysisRepository(db), deezer)
 
 
 def test_preview_expiry_is_read_from_the_signed_token() -> None:
@@ -79,10 +87,28 @@ async def test_uses_the_stored_deezer_id(
 ) -> None:
     deezer = FakeDeezer(by_id={f"{test_prefix}-dz": DeezerTrack(f"{test_prefix}-dz", URL)})
 
-    preview = await PreviewService(TrackRepository(db), deezer).preview(tracks["analysed"])
+    preview = await _service(db, deezer).preview(tracks["analysed"])
 
     assert (preview.url, preview.expires_at) == (URL, datetime.fromtimestamp(EXPIRES, UTC))
     assert deezer.calls == [f"id:{test_prefix}-dz"]  # pas de recherche par ISRC
+
+
+@pytest.mark.anyio
+async def test_beats_only_for_the_preview_they_were_measured_on(
+    db: Database, tracks: dict[str, uuid.UUID], test_prefix: str
+) -> None:
+    dz = f"{test_prefix}-dz"
+    deezer = FakeDeezer(by_id={dz: DeezerTrack(dz, URL)})
+    assert (await _service(db, deezer).preview(tracks["analysed"])).beats is None  # pas encore mesurés
+
+    beats = AudioFeatures(bpm=124.0, key=CamelotKey(6, "A"), key_confidence=0.9, beats=(0.4528, 0.9288))
+    await AnalysisRepository(db).save_essentia(tracks["analysed"], beats, "fake-1", dz)
+    assert (await _service(db, deezer).preview(tracks["analysed"])).beats == pytest.approx([0.4528, 0.9288])
+
+    await AnalysisRepository(db).save_essentia(tracks["analysed"], beats, "fake-1", "autre-extrait")
+    assert (
+        await _service(db, deezer).preview(tracks["analysed"])
+    ).beats is None  # mesurés sur un autre fichier
 
 
 @pytest.mark.anyio
@@ -91,7 +117,7 @@ async def test_not_yet_analysed_track_is_found_by_isrc_without_writing_anything(
 ) -> None:
     deezer = FakeDeezer(by_isrc={f"{test_prefix}P": DeezerTrack("123", URL)})
 
-    assert (await PreviewService(TrackRepository(db), deezer).preview(tracks["pending"])).url == URL
+    assert (await _service(db, deezer).preview(tracks["pending"])).url == URL
 
     assert (
         await TrackRepository(db).find_external_id(tracks["pending"], "deezer") is None
@@ -105,7 +131,7 @@ async def test_reasons_when_there_is_no_preview(
     async def reason(deezer: FakeDeezer, track: str) -> str:
         """Raison du refus pour ce morceau."""
         with pytest.raises(PreviewUnavailableError) as exc:
-            await PreviewService(TrackRepository(db), deezer).preview(tracks[track])
+            await _service(db, deezer).preview(tracks[track])
         return exc.value.reason
 
     dz = f"{test_prefix}-dz"
@@ -120,9 +146,12 @@ async def test_reasons_when_there_is_no_preview(
 def _with_fake_deezer(client: TestClient, deezer: FakeDeezer) -> None:
     """Remplace Deezer par un faux dans l'application de test (le dépôt reste le vrai)."""
 
-    def service(tracks: Annotated[TrackRepository, Depends(get_track_repository)]) -> PreviewService:
+    def service(
+        tracks: Annotated[TrackRepository, Depends(get_track_repository)],
+        db: Annotated[Database, Depends(get_db)],
+    ) -> PreviewService:
         """Service d'extrait branché sur le faux Deezer."""
-        return PreviewService(tracks, deezer)
+        return PreviewService(tracks, AnalysisRepository(db), deezer)
 
     client.app.dependency_overrides[get_preview_service] = service
 
@@ -138,6 +167,7 @@ def test_route_returns_a_fresh_url_never_cached(
     assert resp.status_code == 200
     assert resp.json()["url"] == URL
     assert resp.json()["expires_at"].startswith("2026-")
+    assert resp.json()["beats"] is None
     assert resp.headers["cache-control"] == "no-store"
 
 

@@ -23,17 +23,18 @@ KEY_PROFILE = "edma"
 
 
 class EssentiaAnalyzer:
-    """Mesure le BPM et la tonalité d'un fichier audio."""
+    """Mesure le BPM, la tonalité et la position des temps d'un fichier audio."""
 
     version = f"essentia-{essentia.__version__}/{KEY_PROFILE}"
 
     def analyze(self, path: Path) -> AudioFeatures:
         """Analyse le fichier (bloquant et gourmand en CPU : à appeler hors de la boucle asyncio)."""
         audio = es.MonoLoader(filename=str(path), sampleRate=SAMPLE_RATE)()
-        bpm, *_ = es.RhythmExtractor2013(method="multifeature")(audio)
+        bpm, ticks, *_ = es.RhythmExtractor2013(method="multifeature")(audio)
         key, scale, strength = es.KeyExtractor(profileType=KEY_PROFILE, sampleRate=SAMPLE_RATE)(audio)
         return AudioFeatures(
             bpm=round(float(bpm), 1),
             key=CamelotKey.parse(f"{key}{'m' if scale == 'minor' else ''}"),
             key_confidence=min(max(float(strength), 0.0), 1.0),
+            beats=tuple(round(float(t), 4) for t in ticks),
         )
