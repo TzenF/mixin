@@ -98,7 +98,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` ; morceaux analysés sans leurs temps : `make analyze-beats` → `enqueue_missing_beats` |
 | Savoir si on est en production | `Settings.is_production` (`ENVIRONMENT`) |
 | Extrait Deezer par ISRC | `app/adapters/deezer_client.py` → `DeezerClient` (`DeezerUnavailableError` = réessayer plus tard) |
-| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : `.beats(track, deezer_id)`, `.done_without_beats` |
+| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : `.beat_grid(track, deezer_id)` (temps + BPM Essentia de ce même extrait, `BeatGrid`), `.done_without_beats` |
 | Corriger un morceau pour moi (BPM, tonalité, annuler) | `services/track_correction.py` → `correct` (`CorrectionChanges`), `flip_mode` ; `AnalysisRepository.personal_correction`, `.save_personal_correction`, `.effective_key` ; route `PATCH /tracks/{id}/correction` (champ absent = inchangé, `null` = annuler) |
 | Test d'une route qui exige une session | fixture `logged_in_client` (`tests/conftest.py`) |
 | Dépendances de route | `app/api/deps.py` → `get_db`, `get_queue`, `get_track_repository`, `get_current_user_id` (exige une session) |
@@ -125,8 +125,9 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Playlists côté front | `web/src/app/core/api/playlist.service.ts` → `PlaylistService` |
 | Playlist « en cours » (front) | `web/src/app/core/current-playlist.service.ts` → `CurrentPlaylistService` (`add(trackId, position?)`) ; pour les tests des pages : `FakeCurrentPlaylistService` (`current-playlist.service.fake.ts`) |
 | Bouton ★ / ☆ (front) | `web/src/app/shared/favorite-button/` |
-| URL d'un extrait Deezer (à l'écoute, jamais stockée) | `services/preview.py` → `PreviewService` ; route `GET /tracks/{id}/preview` (`no-store`, 404 avec `reason`, 503 si Deezer flanche ; `beats` = temps mesurés sur ce même extrait, sinon null) ; `DeezerClient.get_track`, `preview_expiry` |
-| Lecture des extraits (front, un seul son à la fois) | `web/src/app/core/audio-player.service.ts` → `AudioPlayerService` (`toggle`, `toggleTransition`, `AUDIO_FACTORY`) ; pour les tests : `FakeAudioPlayerService` |
+| URL d'un extrait Deezer (à l'écoute, jamais stockée) | `services/preview.py` → `PreviewService` ; route `GET /tracks/{id}/preview` (`no-store`, 404 avec `reason`, 503 si Deezer flanche ; `beat_grid` = temps et BPM Essentia de ce même extrait, sinon null) ; `DeezerClient.get_track`, `preview_expiry` |
+| Lecture des extraits (front, un seul son à la fois) | `web/src/app/core/audio-player.service.ts` → `AudioPlayerService` (`toggle`, `toggleTransition`, `transitionMode` calé / fondu, `AUDIO_FACTORY`, `AUDIO_CONTEXT_FACTORY`, `AUDIO_LOADER`) ; pour les tests : `FakeAudioPlayerService` |
+| Calage d'un enchaînement sur le tempo (front) | `web/src/app/shared/beat-sync.ts` → `planSyncedTransition` (null au-delà de 2 % d'écart), `gridMatchesBpm`, `BEAT_SYNC` ; joué en Web Audio par `AudioPlayerService` |
 | Notes des transitions (1 à 5, commentaire) | `app/adapters/rating_repository.py` → `RatingRepository`, `RATING_JOIN_SQL` (ma note dans les playlists et les suggestions : `my_rating`) ; routes `PUT` / `DELETE /transitions/{a}/{b}/rating`, `GET /transitions/ratings/count` |
 | Noter un enchaînement (front) | `web/src/app/core/api/rating.service.ts` → `RatingService` ; composant `web/src/app/shared/transition-rating/` (mis en avant après l'écoute : `AudioPlayerService.lastFinished`) |
 | Boutons ▶ / ⏸ et « Écouter l'enchaînement » | `web/src/app/shared/play-button/`, `web/src/app/shared/play-transition-button/` (`TRANSITION_DISCLAIMER`) |
@@ -280,6 +281,10 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
   requête (non testé).
 - **Dans un test, `expect((a, b))` ne vérifie que `b`** (opérateur virgule) : comparer un tableau,
   `expect([a, b]).toEqual([…])`.
+- **Enchaînement calé : Web Audio seulement** (spike 03) : le lecteur `<audio>` annonce une position fausse d'environ
+  160 ms quand on change sa vitesse. La vitesse de B vient du **BPM Essentia de la ligne** (`beat_grid.bpm`), pas des
+  écarts entre temps : irréguliers en début d'extrait et arrondis à environ 12 ms. Une dizaine de morceaux ont un
+  temps tous les demi-temps (`gridMatchesBpm` les écarte : fondu simple).
 - **Spotify refuse les playlists des autres** (vérifié le 17/10/2026) : ses playlists éditoriales (Top 50…)
   répondent 404, une playlist publique d'un autre utilisateur 403. Découverte = **Deezer**
   (`GET /playlist/{id}/tracks` : ISRC, extrait, mais **artiste principal seulement**, sans les « feat. »).
@@ -313,8 +318,8 @@ de la base) et masque `/docs`.
 Reste à faire au déploiement : vrais mots de passe Postgres et Redis, conteneurs non-root, pas de `--reload`
 ni de `watchfiles`, aucun port de base ou de Redis publié, reverse proxy HTTPS qui sert le front et `/api` sur
 la même origine, avec rate limiting sur `/auth/spotify/login` (sans session, il écrit une clé Redis à chaque
-appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser `media-src https://cdnt-preview.dzcdn.net` pour les
-extraits), sauvegardes PostgreSQL, worker sur x86_64.
+appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser `media-src` et `connect-src https://cdnt-preview.dzcdn.net` pour les
+extraits : le fondu les lit en `<audio>`, l'enchaînement calé les télécharge par `fetch`), sauvegardes PostgreSQL, worker sur x86_64.
 
 ## Analyse audio (résultats des spikes, voir spikes/README.md)
 
@@ -403,12 +408,12 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
    réexporter après. Rendu dans le navigateur pas encore vérifié.
 
 Idée suivante (proposée le 26/10/2026, inspirée du « Mix » de Spotify ; plan validé avant de coder) :
-**Enchaînement calé sur le tempo** à l'écoute. Aujourd'hui « Écouter l'enchaînement » fait un simple fondu, sans
-caler les tempos. Spike 03 fait (26/10/2026, `spikes/README.md`) : tonalité mieux jugée avec la version calée sur
+~~**Enchaînement calé sur le tempo**~~ à l'écoute : fait (01/11/2026), rendu dans le navigateur pas encore vérifié.
+Temps gardés (migration 011, `make analyze-beats` : 1 242 morceaux en une vingtaine de minutes), « Écouter
+l'enchaînement » calé en Web Audio jusqu'à 2 % d'écart, sinon le fondu d'avant. Spike 03 fait (26/10/2026, `spikes/README.md`) : tonalité mieux jugée avec la version calée sur
 6 paires sur 6, temps ensemble 5 sur 6. **En Web Audio seulement** (le lecteur `<audio>` annonce une position fausse
 d'environ 160 ms) ; vitesse façon vinyle (la hauteur bouge), donc **calé seulement si l'écart de tempo ≤ 2 %**,
-sinon le fondu actuel. Suite (plan à valider) : garder les temps détectés par Essentia, réanalyser, puis
-« Écouter l'enchaînement » calé. Ensuite, peut-être : styles de transition (fondu, filtre), puis l'écoute du set
+sinon le fondu actuel. Ensuite, peut-être : styles de transition (fondu, filtre), puis l'écoute du set
 entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vrai mix), coupure
 sèche sur iOS, rien ne part vers Spotify ni rekordbox (le vrai mix se fait dans rekordbox). Hors sujet : régler et
 enregistrer des courbes d'égaliseur par transition.
