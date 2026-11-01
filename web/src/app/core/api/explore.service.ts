@@ -12,6 +12,10 @@ export interface ExploreSource {
   analysed_count: number;
   /** Morceaux encore en attente d'analyse (un morceau sans extrait Deezer n'y est plus). */
   pending_count: number;
+  /** Morceaux pas analysés (source manuelle) : écoutables, analysés seulement sur demande. */
+  not_requested_count: number;
+  /** Vrai : les morceaux de la source sont analysés à chaque mise à jour ; faux : sur demande. */
+  auto_analyze: boolean;
   last_synced_at: string | null;
   last_error: string | null;
   /** Vrai si c'est moi qui l'ai ajoutée (les sources par défaut ne se retirent pas). */
@@ -36,6 +40,13 @@ export class ExploreService {
   /** Retire une source que j'ai ajoutée (ses morceaux restent dans le catalogue). */
   remove(sourceId: string): Observable<void> {
     return this.http.delete<void>(`/api/explore/sources/${encodeURIComponent(sourceId)}`);
+  }
+
+  /** Analyse automatique ou sur demande (réglage partagé) ; automatique : ses morceaux non analysés partent. */
+  setAutoAnalyze(sourceId: string, autoAnalyze: boolean): Observable<ExploreSource> {
+    return this.http.patch<ExploreSource>(`/api/explore/sources/${encodeURIComponent(sourceId)}`, {
+      auto_analyze: autoAnalyze,
+    });
   }
 
   /** Met à jour la source depuis Deezer (par le worker). */

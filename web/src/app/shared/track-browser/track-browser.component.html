@@ -224,9 +224,21 @@
               </span>
             </td>
             <td>
-              <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
-                {{ statusLabels[track.analysis_status] }}
-              </span>
+              @if (track.analysis_status === 'not_requested') {
+                <button
+                  type="button"
+                  class="secondary"
+                  title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
+                  (click)="requestAnalysis(track)"
+                  data-testid="request-analysis"
+                >
+                  Analyser
+                </button>
+              } @else {
+                <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
+                  {{ statusLabels[track.analysis_status] }}
+                </span>
+              }
             </td>
             <td>
               <span class="toolbar">

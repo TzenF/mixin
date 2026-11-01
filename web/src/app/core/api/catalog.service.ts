@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import type { Transition } from './playlist.service';
 
 /** Où en est l'analyse audio d'un morceau. */
-export type AnalysisStatus = 'pending' | 'done' | 'no_preview' | 'failed';
+/** not_requested : morceau d'une source manuelle de l'Explorer, analysé seulement sur demande. */
+export type AnalysisStatus = 'pending' | 'done' | 'no_preview' | 'failed' | 'not_requested';
 
 /** Ordre du catalogue. */
 export type CatalogSort = 'title' | 'bpm' | 'key' | 'rank';
@@ -278,6 +279,14 @@ export class CatalogService {
     return this.http.patch<CatalogTrack>(
       `/api/tracks/${encodeURIComponent(trackId)}/correction`,
       changes,
+    );
+  }
+
+  /** Demande l'analyse du morceau (« non analysé » passe en attente : il entre au catalogue une fois analysé). */
+  requestAnalysis(trackId: string): Observable<{ job_id: string | null }> {
+    return this.http.post<{ job_id: string | null }>(
+      `/api/tracks/${encodeURIComponent(trackId)}/analysis`,
+      null,
     );
   }
 

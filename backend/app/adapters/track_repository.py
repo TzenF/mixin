@@ -197,6 +197,8 @@ WHERE {_MINE_SQL}
   AND (%(key_num)s::smallint IS NULL
        OR (f.camelot_num = %(key_num)s::smallint AND f.camelot_letter::text = %(key_letter)s::text))
   AND (%(status)s::analysis_status IS NULL OR t.analysis_status = %(status)s::analysis_status)
+  -- Analyse pas demandée (tops de l'Explorer) : visible seulement dans la vue de sa source.
+  AND (%(source_id)s::uuid IS NOT NULL OR t.analysis_status <> 'not_requested')
 """
 
 # Colonnes d'un CatalogRow, pour un morceau `t` joint à effective_features `f` (catalogue, playlists).
@@ -249,6 +251,17 @@ class TrackRepository:
             "UPDATE track SET analysis_status = %(status)s::analysis_status WHERE id = %(id)s",
             {"id": track_id, "status": status},
         )
+
+    async def request_analysis(self, track_ids: list[UUID]) -> list[UUID]:
+        """Passe en attente ceux de ces morceaux dont l'analyse n'était pas demandée ; renvoie ceux-là."""
+        if not track_ids:
+            return []
+        rows = await self._db.fetch_all(
+            """UPDATE track SET analysis_status = 'pending'
+               WHERE id = ANY(%(ids)s::uuid[]) AND analysis_status = 'not_requested' RETURNING id""",
+            {"ids": track_ids},
+        )
+        return [r["id"] for r in rows]
 
     async def pending_ids(self) -> list[UUID]:
         """Morceaux dont l'analyse n'a pas encore abouti (statut pending), du plus ancien au plus récent."""
@@ -440,12 +453,14 @@ class TrackRepository:
         )
         return row["track_id"] if row else None
 
-    async def create(self, title: str, duration_ms: int | None, isrc: str | None) -> UUID:
-        """Crée un morceau (analyse en attente) et renvoie son identifiant."""
+    async def create(
+        self, title: str, duration_ms: int | None, isrc: str | None, status: str = "pending"
+    ) -> UUID:
+        """Crée un morceau et renvoie son identifiant (status : pending, ou not_requested = pas d'analyse)."""
         row = await self._db.fetch_one(
-            """INSERT INTO track (title, duration_ms, isrc)
-               VALUES (%(title)s, %(duration)s, %(isrc)s) RETURNING id""",
-            {"title": title, "duration": duration_ms, "isrc": isrc},
+            """INSERT INTO track (title, duration_ms, isrc, analysis_status)
+               VALUES (%(title)s, %(duration)s, %(isrc)s, %(status)s::analysis_status) RETURNING id""",
+            {"title": title, "duration": duration_ms, "isrc": isrc, "status": status},
         )
         assert row is not None
         return row["id"]

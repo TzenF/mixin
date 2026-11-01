@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.adapters.db import Database
+from app.adapters.track_repository import TrackRepository
 from app.config import get_settings
 from app.services.playlist_editor import PlaylistEditor
 from tests.conftest import requires_services
@@ -423,11 +424,23 @@ def test_writes_require_a_session(client: TestClient) -> None:
     assert client.post(f"/playlists/{some_id}/copy").status_code == 401
 
 
+class FakeQueue:
+    """Fausse file d'analyse : note les morceaux reçus."""
+
+    def __init__(self) -> None:
+        self.queued: list[str] = []
+
+    async def enqueue_analysis(self, track_id: str) -> str | None:
+        """Note le morceau."""
+        self.queued.append(track_id)
+        return f"analyze:{track_id}"
+
+
 @pytest.mark.anyio
 async def test_simultaneous_adds_get_distinct_positions(
     db: Database, playlists: dict[str, str], test_prefix: str, user_id: uuid.UUID
 ) -> None:
-    editor = PlaylistEditor(db)
+    editor = PlaylistEditor(db, FakeQueue())
     a = uuid.UUID(_track_id(test_prefix, "A"))
     added = await asyncio.gather(
         *(editor.add_track(user_id, uuid.UUID(playlists["mine"]), a) for _ in range(5))
@@ -570,3 +583,33 @@ def test_undo_ignores_same_order_and_is_reserved(
 
 def test_undo_requires_a_session(client: TestClient) -> None:
     assert client.post(f"/playlists/{uuid.uuid4()}/undo").status_code == 401
+
+
+@pytest.mark.anyio
+async def test_adding_an_unanalysed_track_requests_its_analysis(
+    db: Database, playlists: dict[str, str], test_prefix: str, user_id: uuid.UUID
+) -> None:
+    track_id = await TrackRepository(db).create(f"{test_prefix} top", None, None, "not_requested")
+    queue = FakeQueue()
+    editor = PlaylistEditor(db, queue)
+
+    await editor.add_track(user_id, uuid.UUID(playlists["mine"]), track_id)
+    await editor.add_track(user_id, uuid.UUID(playlists["mine"]), track_id)  # déjà demandée
+
+    assert queue.queued == [str(track_id)]
+    row = await db.fetch_one(
+        "SELECT analysis_status::text AS s FROM track WHERE id = %(id)s", {"id": track_id}
+    )
+    assert row == {"s": "pending"}
+
+
+def test_a_new_favorite_is_analysed(logged_in_client: TestClient, test_prefix: str) -> None:
+    with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
+        row = conn.execute(
+            "INSERT INTO track (title, analysis_status) VALUES (%s, 'not_requested') RETURNING id",
+            (f"{test_prefix} top",),
+        ).fetchone()
+        assert row is not None
+        assert logged_in_client.put(f"/tracks/{row[0]}/favorite").status_code == 204
+        status = conn.execute("SELECT analysis_status::text FROM track WHERE id = %s", (row[0],)).fetchone()
+    assert status == ("pending",)

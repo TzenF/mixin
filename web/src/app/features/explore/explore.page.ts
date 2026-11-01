@@ -139,6 +139,27 @@ export class ExplorePage {
     });
   }
 
+  /** Rend la source automatique (ses morceaux sont analysés) ou manuelle (bouton « Analyser »). */
+  protected setAutoAnalyze(source: ExploreSource, autoAnalyze: boolean): void {
+    this.explore.setAutoAnalyze(source.id, autoAnalyze).subscribe({
+      next: (updated) => {
+        this.notice.set(
+          autoAnalyze
+            ? 'Analyse automatique : ses morceaux non analysés partent en analyse.'
+            : 'Analyse sur demande : les prochains morceaux attendront le bouton « Analyser ».',
+        );
+        this.state.update((s) =>
+          s.kind === 'ready'
+            ? { ...s, sources: s.sources.map((x) => (x.id === updated.id ? updated : x)) }
+            : s,
+        );
+        this.watchProgress(this.sources() ?? [], autoAnalyze);
+      },
+      error: (err: HttpErrorResponse) =>
+        this.notice.set(apiErrorMessage(err, 'Réglage impossible.')),
+    });
+  }
+
   /** Demande la mise à jour de la source depuis Deezer. */
   protected refresh(source: ExploreSource): void {
     this.explore.refresh(source.id).subscribe({
