@@ -217,7 +217,7 @@ Ne pas reproposer ces alternatives sans élément nouveau.
 | **Essentia** (profil `edma`) | Meilleur résultat mesuré, couverture 100 % via Deezer | ReccoBeats (59 % de couverture, tonalité 3/9) |
 | **LLM** (hors V2) | Uniquement pour **traduire une demande en filtres** ; le moteur choisit les morceaux | Laisser le LLM choisir les morceaux (enchaînements faux) |
 | **Calcul des suggestions à la volée** en SQL | Suffisant à l'échelle actuelle | Pré-calculer toutes les paires |
-| **Sessions** : jeton opaque dans un cookie `HttpOnly`, empreinte en base | Un seul back et une seule base ; déconnexion immédiate (01/11/2026) | JWT (révocation impossible sans revenir à une session), identifiant + mot de passe (pas de besoin : Spotify est la seule connexion ; coût : Argon2, réinitialisation par e-mail, limite d'essais) |
+| **Sessions** : jeton opaque dans un cookie `HttpOnly`, empreinte en base ; plusieurs façons de se connecter (Spotify, mot de passe, lien magique, démo) ouvrent la même session | Un seul back et une seule base ; déconnexion immédiate (01/11/2026, confirmé le 29/11/2026) | JWT (révocation impossible sans revenir à une session ; écarté à nouveau le 29/11/2026). Mot de passe : écarté le 01/11/2026, **retenu le 29/11/2026** (élément nouveau : d'autres personnes, sans Spotify) |
 
 ## Modèle de données (décisions à respecter)
 
@@ -453,10 +453,28 @@ enregistrer des courbes d'égaliseur par transition.
 À faire (ajouté le 29/11/2026, ordre et plan à valider avant de coder) :
 - **Vrai front, vraie identité visuelle** : remplace le thème temporaire bleu et jaune, dans les tokens et les
   mixins (pas dans les pages). Dépend de la maquette Figma.
-- **Système de compte à nous** (se détacher petit à petit de Spotify) : revient sur le choix du 01/11/2026
-  (« pas d'identifiant + mot de passe »). Élément nouveau : ne plus dépendre de Spotify pour se connecter.
-  Coûts déjà listés : Argon2, réinitialisation par e-mail, limite d'essais ; à comparer avec un lien magique par
-  e-mail ou une passkey. Les sessions (`SessionService`) et `music_account` restent valables.
+- **Système de compte à nous** (décidé le 29/11/2026 avec `/grill-me`) : pour que d'autres (amis DJ, recruteurs)
+  utilisent l'appli sans Spotify ; Spotify devient un compte associé (import, export). **Codé juste avant la mise en
+  ligne**, une étape à la fois, plan validé avant chacune :
+  1. **Démo** : « Essayer la démo » crée une **copie par visiteur** d'un compte modèle (2 ou 3 playlists choisies
+     par l'autrice, quelques notes) ; bouton « Réinitialiser » sur sa copie seulement ; copies inactives depuis
+     7 jours supprimées ; export Spotify désactivé ; aucune analyse lancée.
+  2. **Mot de passe + invitations** : inscription **sur invitation** (Essentia est lourd, robots) ; page admin
+     (rôle `admin`), une invitation par personne, par e-mail, 7 jours, usage unique (cliquer prouve l'e-mail).
+     Mot de passe ≥ 12 caractères, sans règles de composition, Argon2 (dépendance à demander) ; 5 essais ratés par
+     e-mail en 15 min et une limite par IP, comptés dans Redis. Page « Mon compte » (le compte de l'autrice y
+     reçoit e-mail et mot de passe).
+  3. **Lien magique + mot de passe oublié** : même jeton à usage unique que l'invitation (empreinte en base,
+     comme les sessions), 15 min, 3 envois par heure et par e-mail ; message identique que le compte existe ou non.
+  4. **Associer Spotify** depuis « Mon compte » ; **jamais de fusion automatique par e-mail** (rien ne garantit
+     que Spotify l'a vérifié) ; « Se connecter avec Spotify » = Spotify déjà associé, ou nouveau compte.
+  E-mails : derrière une interface interchangeable ; en dev le lien est écrit dans les logs de l'API (testable en
+  local) ; en production c'est interdit (règle n° 4) et l'API refuse de démarrer sans vrai service, choisi avec
+  l'hébergeur. Écartés pour l'instant : passkeys (a priori impossibles sur `127.0.0.1`, non vérifié), « Se
+  connecter avec Google » (remplace une dépendance par une autre), JWT.
+- **Explorer et recherche** (demandé le 29/11/2026, plus tard) : améliorer l'Explorer ; chercher un morceau un par
+  un, hors playlist ; voir les morceaux déjà analysés par les autres utilisateurs. Devient nécessaire avec les
+  comptes : un nouvel utilisateur arrive sans morceaux, l'Explorer est son seul point de départ.
 - **Tidal** : lecture de la spécification OpenAPI faite le 29/11/2026 (`tidal-music.github.io/tidal-api-reference/
   tidal-api-oas.json`, v1.10.277 ; le portail développeur, rendu en JavaScript, est illisible sans navigateur).
   API `openapi.tidal.com/v2`, JSON:API ; OAuth client credentials (catalogue) ou code + PKCE (utilisateur).
