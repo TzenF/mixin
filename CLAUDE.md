@@ -310,7 +310,10 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
 - **Pas de navigateur sur la machine de dev** (ni Chrome headless, ni Claude in Chrome) : pour regarder un
   graphique, rendre le SVG du composant en image avec `@resvg/resvg-js` installé dans le dossier temporaire
   (jamais dans le projet), le SVG étant extrait par un test temporaire supprimé ensuite.
-- Postgres et Redis ne sont publiés que sur `127.0.0.1` (mots de passe de dev, Redis sans authentification).
+- **Tous les ports sont publiés sur `127.0.0.1` seulement** (Postgres et Redis : mots de passe de dev, Redis sans
+  authentification ; front : son proxy relaie `/api`, l'ouvrir ouvrirait toute l'API). Docker écrit ses propres
+  règles iptables et **contourne ufw** : seule l'adresse dans `ports:` protège. Le `--host 0.0.0.0` d'uvicorn et
+  de `ng serve` concerne l'intérieur du conteneur : il est nécessaire, ne pas le changer.
 
 ## Mise en ligne (pas encore faite : à revoir le jour d'un déploiement)
 
