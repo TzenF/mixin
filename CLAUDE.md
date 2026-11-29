@@ -424,6 +424,24 @@ entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vr
 sèche sur iOS, rien ne part vers Spotify ni rekordbox (le vrai mix se fait dans rekordbox). Hors sujet : régler et
 enregistrer des courbes d'égaliseur par transition.
 
+À faire (ajouté le 29/11/2026, ordre et plan à valider avant de coder) :
+- **Vrai front, vraie identité visuelle** : remplace le thème temporaire bleu et jaune, dans les tokens et les
+  mixins (pas dans les pages). Dépend de la maquette Figma.
+- **Système de compte à nous** (se détacher petit à petit de Spotify) : revient sur le choix du 01/11/2026
+  (« pas d'identifiant + mot de passe »). Élément nouveau : ne plus dépendre de Spotify pour se connecter.
+  Coûts déjà listés : Argon2, réinitialisation par e-mail, limite d'essais ; à comparer avec un lien magique par
+  e-mail ou une passkey. Les sessions (`SessionService`) et `music_account` restent valables.
+- **Tidal** : voir ce que permet son API (lecture des playlists, création, ISRC, extraits, conditions
+  d'accès). **Rien de vérifié** : à étudier en spike avant toute décision, via `MusicProvider`.
+- **Outillage Claude Code** : harness (hooks, réglages, commandes du projet) et import des skills GitHub de
+  Matt Pocock. À lire avant d'importer (une skill est du texte exécuté comme consigne) et à adapter aux règles
+  de ce fichier.
+
+Plus tard (autre version, ne pas anticiper) : **reconnaissance en direct**, façon Shazam : écouter la musique
+jouée (micro) et proposer les morceaux qui s'enchaînent. Deux pistes à départager : identifier le morceau
+(empreinte audio : service externe payant, ou base d'empreintes à nous) ou mesurer seulement BPM et tonalité
+en direct. Règle n° 5 : le son du micro est analysé puis jeté, jamais stocké.
+
 Écartée (26/10/2026) : compteur sur l'accueil « N nouveaux morceaux rentrent dans ton set en cours » (« nouveau »
 = pas à moi : le chiffre aurait peu bougé ; l'Explorer filtré fait déjà le travail).
 
