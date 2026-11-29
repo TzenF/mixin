@@ -372,10 +372,10 @@ V2, dans l'ordre (une étape à la fois, plan validé avant de coder) :
    Livraison 1 (lire) : faite. Livraison 2 (ajouter / retirer une source par lien, visible par tous ; refus
    au-delà de 2 000 titres, pas d'autre limite) : faite le 18/10/2026, vérifiée dans le navigateur avec un lien
    du site. Livraison 3 (export Spotify des morceaux venus de Deezer, identifiant retrouvé par ISRC à l'export) :
-   faite le 18/10/2026 ; vrai export pas encore vérifié. Un morceau introuvable est recherché à chaque export.
+   faite le 18/10/2026 ; vrai export vérifié (29/11/2026). Un morceau introuvable est recherché à chaque export.
    Analyse sur demande (01/11/2026) : case « Analyser automatiquement » par source ; Top France et Top Worldwide
    seulement consultables (titres, extrait), bouton « Analyser » pour les faire entrer au catalogue. Rendu dans le
-   navigateur pas encore vérifié.
+   navigateur vérifié (29/11/2026).
 
 Prochaines idées (proposées le 18/10/2026, dans l'ordre conseillé ; une à la fois, plan validé avant de coder) :
 1. ~~**Morceau pont**~~ : fait (18/10/2026). Sur un enchaînement refusé A → B d'une playlist, « Trouver un pont »
@@ -389,12 +389,12 @@ Prochaines idées (proposées le 18/10/2026, dans l'ordre conseillé ; une à la
 3. ~~**Réordonner une playlist**~~ : fait (18/10/2026). « Proposer un ordre » (ouverture comprise) : le moins
    d'enchaînements refusés, puis la meilleure somme des scores ; aperçu, puis « Appliquer ». Heuristique limitée à
    5 passes (399 morceaux : 1,7 s, 330 → 3 refus ; 30 passes = 7,2 s pour le même résultat). Limite : sans
-   énergie, ne sait pas construire une montée. Parcours dans le navigateur pas encore vérifié.
+   énergie, ne sait pas construire une montée. Parcours vérifié dans le navigateur (29/11/2026).
 4. **Courbe de la playlist** : 4a ~~courbe du BPM~~ faite et vérifiée dans le navigateur (18/10/2026) : BPM
    morceau par morceau, enchaînements colorés (bleu / rouge + ⚠, couleurs passées au validateur dataviz), la
    liste en dessous sert de tableau équivalent. 4b ~~roue de Camelot~~ faite (18/10/2026), redessinée après un
    premier rendu « pâteux » : petits points, noms à côté, un trait par paire sans flèche, arcs sur un même anneau.
-   4c ~~réordonner en glissant les points de la courbe~~ : fait (03/11/2026), rendu dans le navigateur (souris, tactile) pas encore vérifié. Désactivé sur une importée et au-delà de 100 morceaux.
+   4c ~~réordonner en glissant les points de la courbe~~ : fait (03/11/2026), rendu vérifié dans le navigateur (29/11/2026). Désactivé sur une importée et au-delà de 100 morceaux.
 5. ~~**Ce qui rentre dans mon set**~~ (idée de départ : « compatibles avec mes favoris ») : fait et vérifié dans le
    navigateur (18/10/2026). Référence = **playlist en cours** : mesuré, 2 favoris seulement (58 morceaux sur 531)
    et « mes morceaux » laisse tout passer (513 sur 513), alors qu'une playlist de 22 trie la moitié (251 sur 522).
@@ -408,7 +408,7 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
    100 %) enregistrés avec la playlist ; heure de passage de chaque morceau ; « Proposer quoi retirer » (d'abord ce
    qui répare un ⚠, puis ce qui casse le moins, le plus long à égalité ; jamais l'ouverture ni le dernier
    morceau), puis « Retirer ces morceaux » (tout ou rien). Peut retirer un morceau de plus que nécessaire (choix
-   par dégâts, pas par durée). Rendu dans le navigateur pas encore vérifié.
+   par dégâts, pas par durée). Rendu vérifié dans le navigateur (29/11/2026).
 2. ~~**Carte de ma bibliothèque**~~ : fait (18/10/2026), page `/library`. Roue en carte de chaleur (5 paliers de
    bleu) et histogramme des BPM (tranches de 2) ; chaque case ou tranche ouvre le catalogue filtré (tous les
    morceaux). Mesuré : les 24 tonalités sont présentes (3 à 45 morceaux) → la carte montre surtout les tonalités
@@ -416,10 +416,10 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
 3. ~~**Annuler la dernière modification d'une playlist**~~ : fait (26/10/2026). Tout ce qui touche aux morceaux
    (ajout, pont, chemin, « Insérer ici », ordre proposé, glisser-déposer, retraits), pas les réglages. Un seul
    niveau, gardé côté serveur (survit au rechargement) ; annuler une seconde fois rétablit. Ne touche pas Spotify :
-   réexporter après. Rendu dans le navigateur pas encore vérifié.
+   réexporter après. Rendu vérifié dans le navigateur (29/11/2026).
 
 Idée suivante (proposée le 26/10/2026, inspirée du « Mix » de Spotify ; plan validé avant de coder) :
-~~**Enchaînement calé sur le tempo**~~ à l'écoute : fait (01/11/2026), rendu dans le navigateur pas encore vérifié.
+~~**Enchaînement calé sur le tempo**~~ à l'écoute : fait (01/11/2026), rendu vérifié dans le navigateur (29/11/2026).
 Temps gardés (migration 011, `make analyze-beats` : 1 242 morceaux en une vingtaine de minutes), « Écouter
 l'enchaînement » calé en Web Audio jusqu'à 2 % d'écart, sinon le fondu d'avant. Spike 03 fait (26/10/2026, `spikes/README.md`) : tonalité mieux jugée avec la version calée sur
 6 paires sur 6, temps ensemble 5 sur 6. **En Web Audio seulement** (le lecteur `<audio>` annonce une position fausse
