@@ -1,0 +1,49 @@
+# Intégration continue : mêmes conteneurs et mêmes commandes qu'en dev (Makefile).
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule l'exécution en cours.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Pas de terminal en CI ; REQUIRE_SERVICES=1 : échec (et non « ignoré ») si la base ou Redis manque.
+      EXEC_FLAGS: -T -e REQUIRE_SERVICES=1
+    steps:
+      - uses: actions/checkout@v7
+
+      # Sans le worker : Essentia est lourd, et les tests utilisent un faux Essentia.
+      - name: Démarrer la base, Redis, l'API et le front
+        run: docker compose up -d --build --wait db redis api web
+
+      - name: Lint (ruff)
+        run: make lint
+
+      - name: Tests backend
+        run: make test-back
+
+      - name: Tests front
+        run: make test-front
+
+      - name: Build du front (budgets)
+        run: make build-front
+
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Arrêter
+        if: always()
+        run: docker compose down -v
