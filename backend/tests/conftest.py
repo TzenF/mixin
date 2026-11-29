@@ -40,7 +40,13 @@ def _services_up() -> bool:
         return False
 
 
-requires_services = pytest.mark.skipif(not _services_up(), reason="PostgreSQL/Redis indisponibles")
+_SERVICES_UP = _services_up()
+
+# En CI, ignorer les tests d'intégration donnerait une CI verte qui n'a rien testé.
+if os.environ.get("REQUIRE_SERVICES") == "1" and not _SERVICES_UP:
+    raise RuntimeError("REQUIRE_SERVICES=1 mais PostgreSQL/Redis indisponibles (CI)")
+
+requires_services = pytest.mark.skipif(not _SERVICES_UP, reason="PostgreSQL/Redis indisponibles")
 
 
 @pytest.fixture

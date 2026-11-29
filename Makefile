@@ -1,8 +1,11 @@
 # Raccourcis de développement. DOCKER_BUILDKIT=0 : requis sur Chromebook (Crostini).
 export DOCKER_BUILDKIT := 0
 COMPOSE := docker compose
+# Options de `docker compose exec` ; en CI : EXEC_FLAGS="-T -e REQUIRE_SERVICES=1" (pas de terminal).
+EXEC_FLAGS ?=
+EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front lint reset-db psql analyze-pending analyze-beats
+.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -17,13 +20,16 @@ logs:          ## Affiche les logs en continu
 test: test-back test-front
 
 test-back:     ## Tests backend (unitaires + intégration sur la vraie base)
-	$(COMPOSE) exec api pytest -q
+	$(EXEC) api pytest -q
 
 test-front:    ## Tests Angular
-	$(COMPOSE) exec web npx ng test --watch=false
+	$(EXEC) web npx ng test --watch=false
+
+build-front:   ## Construit le front en production (vérifie les budgets, dont 4 ko de style par composant)
+	$(EXEC) web npx ng build
 
 lint:          ## Vérifie le style du backend
-	$(COMPOSE) exec api sh -c "ruff check . && ruff format --check ."
+	$(EXEC) api sh -c "ruff check . && ruff format --check ."
 
 reset-db:      ## Efface la base et rejoue les migrations (perte des données !)
 	$(COMPOSE) down -v

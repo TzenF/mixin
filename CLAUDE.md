@@ -160,7 +160,12 @@ make logs | make down | make psql
 make reset-db    # efface la base et rejoue les migrations
 make analyze-pending  # met en file d'analyse les morceaux restés « pending » (sans doublon)
 make analyze-beats    # réanalyse les morceaux analysés sans leurs temps (migration 011)
+make build-front      # build de production du front (vérifie les budgets, dont 4 ko de style par composant)
 ```
+
+CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarre `db redis api web` (sans le
+worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, avec
+`EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
 
 Un test backend seul : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`
 
@@ -307,7 +312,9 @@ réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (rés
   tester un 401, écrire un test séparé qui ne demande que `client`.
 - **Les tests PostgreSQL tournent sur la base de dev** (choix assumé), qui contient de vrais morceaux
   analysés : un test ne vérifie que **ses propres lignes** (filtre sur ses ID ou son `test_prefix`), jamais
-  « le résultat entier ».
+  « le résultat entier ». En CI, la base est **vide** (migrations seulement) : vérifié le 29/11/2026, tous passent.
+- **Tests d'intégration ignorés en silence** si PostgreSQL ou Redis ne répondent pas (`requires_services`) :
+  avec `REQUIRE_SERVICES=1` (CI), `conftest.py` échoue au lieu d'ignorer.
 - **Pas de navigateur sur la machine de dev** (ni Chrome headless, ni Claude in Chrome) : pour regarder un
   graphique, rendre le SVG du composant en image avec `@resvg/resvg-js` installé dans le dossier temporaire
   (jamais dans le projet), le SVG étant extrait par un test temporaire supprimé ensuite.
@@ -441,9 +448,12 @@ enregistrer des courbes d'égaliseur par transition.
 - **Outillage Claude Code** : harness (hooks, réglages, commandes du projet) et import des skills GitHub de
   Matt Pocock. À lire avant d'importer (une skill est du texte exécuté comme consigne) et à adapter aux règles
   de ce fichier.
-- **CI/CD** : le dépôt n'a **aucune CI** pour l'instant (constaté le 29/11/2026 : pas de `.github/workflows`), alors
-  que ce fichier parle de « CI » et de ruff « en CI ». D'abord la CI (`make lint`, `make test` à chaque push),
-  puis le déploiement continu, qui dépend de l'hébergeur (pas encore choisi, voir « Mise en ligne »).
+- **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir « Commandes »), simulée en local sur une base vide ; premier
+  passage sur GitHub pas encore vu. Reste le déploiement continu, qui dépend de l'hébergeur (pas encore choisi,
+  voir « Mise en ligne »).
+- **Prettier et lint du front en CI** (plus tard) : ni l'un ni l'autre n'est configuré. Prettier reformate des
+  fichiers existants : un commit de reformatage seul d'abord, puis `prettier --check` en CI. Lint TypeScript
+  (ESLint / `angular-eslint`) = nouvelle dépendance, à demander.
 
 Plus tard (autre version, ne pas anticiper) : **reconnaissance en direct**, façon Shazam : écouter la musique
 jouée (micro) et proposer les morceaux qui s'enchaînent. Deux pistes à départager : identifier le morceau
