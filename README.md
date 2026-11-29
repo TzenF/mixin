@@ -16,8 +16,8 @@ make up                   # premier lancement : quelques minutes (Essentia + dé
 
 | Service | Adresse |
 |---|---|
-| Front (Angular) | http://localhost:4200 |
-| API (documentation interactive) | http://localhost:8000/docs |
+| Front (Angular) | http://127.0.0.1:4200 |
+| API (documentation interactive) | http://127.0.0.1:8000/docs |
 | PostgreSQL | `localhost:5432` (dj / dj) — ou `make psql` |
 
 La page d'accueil affiche l'état de la base et de la file de tâches : si tout est vert, la chaîne

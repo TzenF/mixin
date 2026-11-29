@@ -49,9 +49,11 @@ services:
     volumes:
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
+    # 0.0.0.0 = toutes les interfaces DU CONTENEUR (nécessaire pour que web joigne api:8000) ; l'exposition
+    # côté machine se règle dans ports:, pas ici.
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"   # /docs en local seulement ; le front passe par le réseau interne
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -81,7 +83,8 @@ services:
       - ./web:/app
       - /app/node_modules   # garde les dépendances installées dans l'image
     ports:
-      - "${WEB_PORT:-4200}:4200"
+      # local uniquement : le proxy Angular relaie /api, ouvrir ce port ouvrirait aussi toute l'API
+      - "127.0.0.1:${WEB_PORT:-4200}:4200"
     depends_on:
       - api
 
