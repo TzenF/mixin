@@ -8,6 +8,7 @@ import { CatalogTrack } from '../../core/api/catalog.service';
 import { PlaylistDetail, Transition } from '../../core/api/playlist.service';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistDetailPage } from './playlist-detail.page';
+import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.component';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 import { FakeCurrentPlaylistService } from '../../core/current-playlist.service.fake';
 import { AudioPlayerService } from '../../core/audio-player.service';
@@ -272,6 +273,21 @@ describe('PlaylistDetailPage', () => {
     http.expectOne('/api/playlists/set').flush(PLAYLIST);
   });
 
+  it('déplace un morceau glissé sur la courbe du BPM', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    const curve = fixture.debugElement.query(By.directive(PlaylistCurveComponent))
+      .componentInstance as PlaylistCurveComponent;
+
+    curve.moved.emit({ from: 2, to: 0 });
+    fixture.detectChanges();
+    expect(titles(fixture)).toEqual(['Trop rapide', 'Losing It', 'Rock That Body']);
+
+    const req = http.expectOne('/api/playlists/set/order');
+    expect(req.request.body).toEqual({ item_ids: [3, 1, 2] });
+    req.flush(null, { status: 204, statusText: '' });
+    http.expectOne('/api/playlists/set').flush(PLAYLIST);
+  });
+
   it('recharge si la playlist a changé entre-temps (422)', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
 
@@ -391,6 +407,9 @@ describe('PlaylistDetailPage', () => {
     expect(dropList.disabled).toBe(true);
     expect(all(fixture, 'remove-item').length).toBe(0);
     expect((fixture.nativeElement as HTMLElement).querySelector('.handle')).toBeNull();
+    const curve = fixture.debugElement.query(By.directive(PlaylistCurveComponent))
+      .componentInstance as PlaylistCurveComponent;
+    expect(curve.editable()).toBe(false);
   });
 
   it('exporte vers Spotify et affiche le bilan et le lien', async () => {

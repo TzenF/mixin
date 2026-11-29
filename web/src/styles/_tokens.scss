@@ -52,6 +52,7 @@ $control-height-sm: 1.75rem; // petits boutons dans une ligne (▶, ★, ⇄, no
 $chart-stroke-width: 2px; // courbes
 $chart-hairline: 1px; // quadrillage, axes, ligne de survol
 $chart-ring-width: 2px; // anneau couleur du fond autour des points
+$chart-dash: 4px 4px; // trait d'un enchaînement pas encore recalculé (aperçu d'un déplacement)
 $chart-height: 10rem; // hauteur de la zone des barres d'un histogramme
 $chart-bar-max-width: 24px; // une barre ne remplit jamais toute sa place (méthode dataviz)
 

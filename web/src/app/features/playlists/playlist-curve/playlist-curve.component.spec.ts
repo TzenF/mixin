@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CatalogTrack } from '../../../core/api/catalog.service';
 import { PlaylistItem, Transition } from '../../../core/api/playlist.service';
-import { PlaylistCurveComponent } from './playlist-curve.component';
+import { CurveMove, PlaylistCurveComponent } from './playlist-curve.component';
 
 const GOOD: Transition = {
   key_move: 'adjacent',
@@ -87,6 +87,135 @@ describe('PlaylistCurveComponent', () => {
     const last = all(fixture, 'curve-tooltip')[0].textContent ?? '';
     expect(last).toContain('135.0 BPM');
     expect(last).not.toContain('→'); // pas d'enchaînement après le dernier
+  });
+
+  describe('déplacer un morceau', () => {
+    const ITEMS = (): PlaylistItem[] => [
+      item(1, 124, GOOD),
+      item(2, 125, TOO_FAST),
+      item(3, 135, null),
+    ];
+
+    /** Affiche une courbe modifiable et note les déplacements émis. */
+    async function renderEditable(
+      editable = true,
+    ): Promise<{ fixture: ComponentFixture<PlaylistCurveComponent>; moves: CurveMove[] }> {
+      const fixture = await render(ITEMS());
+      fixture.componentRef.setInput('editable', editable);
+      fixture.detectChanges();
+      const moves: CurveMove[] = [];
+      fixture.componentInstance.moved.subscribe((move) => moves.push(move));
+      return { fixture, moves };
+    }
+
+    /** Envoie un événement pointeur au graphique (jsdom : le SVG commence en 0, 0). */
+    function pointer(
+      fixture: ComponentFixture<PlaylistCurveComponent>,
+      type: string,
+      x: number,
+      y = 0,
+    ): void {
+      const svg = all(fixture, 'curve-svg')[0];
+      svg.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true }));
+      fixture.detectChanges();
+    }
+
+    /** Centre du point n (0 = premier). */
+    function marker(fixture: ComponentFixture<PlaylistCurveComponent>, n: number): number[] {
+      const circle = all(fixture, 'curve-marker')[n];
+      return [Number(circle.getAttribute('cx')), Number(circle.getAttribute('cy'))];
+    }
+
+    /** Classes des segments, dans l'ordre affiché. */
+    function segmentClasses(fixture: ComponentFixture<PlaylistCurveComponent>): (string | null)[] {
+      return all(fixture, 'curve-segment').map((s) => s.getAttribute('class'));
+    }
+
+    it('glisse un point vers une autre place : aperçu, puis déplacement émis', async () => {
+      const { fixture, moves } = await renderEditable();
+      const [x0, y0] = marker(fixture, 0);
+      const [x2] = marker(fixture, 2);
+
+      pointer(fixture, 'pointerdown', x0, y0);
+      pointer(fixture, 'pointermove', x2, y0);
+      // ordre provisoire 2, 3, 1 : la paire 2 → 3 garde sa qualité, 3 → 1 n'est pas encore connue
+      expect(segmentClasses(fixture)).toEqual(['segment warn', 'segment unknown preview']);
+      expect(all(fixture, 'curve-warning').length).toBe(1);
+      expect(all(fixture, 'curve-tooltip')[0].textContent).toContain('3. Titre 1');
+      expect(all(fixture, 'curve-tooltip')[0].textContent).toContain('Déplacer vers la place 3');
+
+      pointer(fixture, 'pointerup', x2, y0);
+      expect(moves).toEqual([{ from: 0, to: 2 }]);
+      expect(segmentClasses(fixture)).toEqual(['segment ok', 'segment warn']);
+    });
+
+    it('ne déplace rien sur un simple clic, un petit geste ou un retour à la même place', async () => {
+      const { fixture, moves } = await renderEditable();
+      const [x0, y0] = marker(fixture, 0);
+      const [x1] = marker(fixture, 1);
+
+      pointer(fixture, 'pointerdown', x0, y0);
+      pointer(fixture, 'pointermove', x0 + 20, y0);
+      expect(segmentClasses(fixture)).toEqual(['segment ok', 'segment warn']);
+      pointer(fixture, 'pointerup', x0 + 20, y0);
+
+      pointer(fixture, 'pointerdown', x0, y0);
+      pointer(fixture, 'pointermove', x1, y0);
+      pointer(fixture, 'pointermove', x0, y0);
+      pointer(fixture, 'pointerup', x0, y0);
+
+      expect(moves).toEqual([]);
+    });
+
+    it('ne saisit rien loin d’un point', async () => {
+      const { fixture, moves } = await renderEditable();
+      const [x0, y0] = marker(fixture, 0);
+      const [x2] = marker(fixture, 2);
+
+      pointer(fixture, 'pointerdown', x0, y0 + 60);
+      pointer(fixture, 'pointermove', x2, y0 + 60);
+      pointer(fixture, 'pointerup', x2, y0 + 60);
+
+      expect(moves).toEqual([]);
+    });
+
+    it('ne déplace rien sur une playlist en lecture seule', async () => {
+      const { fixture, moves } = await renderEditable(false);
+      const [x0, y0] = marker(fixture, 0);
+      const [x2] = marker(fixture, 2);
+
+      pointer(fixture, 'pointerdown', x0, y0);
+      pointer(fixture, 'pointermove', x2, y0);
+      pointer(fixture, 'pointerup', x2, y0);
+
+      expect(moves).toEqual([]);
+      expect(all(fixture, 'curve-help').length).toBe(0);
+    });
+
+    it('se déplace au clavier : Espace prend, les flèches déplacent, Entrée pose, Échap annule', async () => {
+      const { fixture, moves } = await renderEditable();
+      const svg = all(fixture, 'curve-svg')[0];
+      const key = (k: string): void => {
+        svg.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
+        fixture.detectChanges();
+      };
+      expect(svg.getAttribute('aria-describedby')).toBe(
+        all(fixture, 'curve-help')[0].getAttribute('id'),
+      );
+
+      svg.dispatchEvent(new FocusEvent('focus'));
+      key(' ');
+      key('ArrowRight');
+      key('Escape');
+      expect(segmentClasses(fixture)).toEqual(['segment ok', 'segment warn']);
+      expect(moves).toEqual([]);
+
+      key(' ');
+      key('ArrowRight');
+      key('ArrowRight');
+      key('Enter');
+      expect(moves).toEqual([{ from: 0, to: 2 }]);
+    });
   });
 
   it('ne dessine rien avec moins de deux morceaux analysés', async () => {

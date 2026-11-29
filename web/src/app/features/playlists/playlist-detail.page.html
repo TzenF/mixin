@@ -145,7 +145,12 @@
     }
 
     <div class="charts">
-      <app-playlist-curve class="grow" [items]="playlist.items" />
+      <app-playlist-curve
+        class="grow"
+        [items]="playlist.items"
+        [editable]="playlist.source_provider === null"
+        (moved)="moveItem($event.from, $event.to)"
+      />
       <app-camelot-wheel [items]="playlist.items" />
     </div>
 
