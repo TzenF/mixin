@@ -69,3 +69,26 @@ la hauteur bouge avec la vitesse, +1 % ≈ +17 centièmes de demi-ton) :
 **Décision** : on continue, en Web Audio, vitesse façon vinyle, seulement si l'écart de tempo est d'au plus 2 % ;
 au-delà, le fondu actuel. Limites : 6 paires et une seule oreille ; premier temps de la mesure inconnu ; extraits pris
 au milieu des morceaux (ce n'est pas le vrai mix).
+
+## 04 — Tidal : BPM et tonalité en second avis ? (29 novembre 2026)
+
+Question : la spécification OpenAPI de Tidal (v1.10.277) annonce `bpm`, `key` et `keyScale` sur chaque morceau, ce
+que ni Spotify ni Deezer ne donnent. Servent-ils de second avis sur Essentia ? Script `04-tidal/measure.py`, jeton
+de catalogue (client credentials, sans utilisateur), pays FR, lecture seule de la base, aucun audio.
+
+| Mesure | Résultat |
+|---|---|
+| Morceaux analysés avec ISRC | 2 279 |
+| Retrouvés par ISRC (20 par appel, 114 appels, aucun 429) | **2 267 (99 %)** |
+| Avec un BPM | **0** |
+| Avec une tonalité | **0** |
+
+Les champs `bpm`, `key` et `keyScale` sont **absents des réponses**, alors que la spécification les dit
+obligatoires. Elle prévient que les champs qu'un client n'a pas le droit de lire sont masqués sans erreur : ils sont
+sans doute réservés à un niveau d'accès supérieur (`PARTNER` ou interne) ou à un jeton utilisateur, **sans que la
+spécification dise lequel**. Présents : titre, durée, ISRC, `popularity`, `explicit`, et
+`availability: ["STREAM", "DJ"]`. Jeton : `scope` vide, valable 4 h, aucun en-tête de limite de débit.
+
+**Décision** : Tidal n'apporte pas de second avis avec un accès tiers ordinaire. Non testé : un jeton utilisateur
+(connexion PKCE), et les niveaux d'accès supérieurs (demande à Tidal). Le reste (playlists, rekordbox) reste à voir
+si l'on veut Tidal comme destination d'export.
