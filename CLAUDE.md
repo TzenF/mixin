@@ -441,6 +441,9 @@ enregistrer des courbes d'égaliseur par transition.
 - **Outillage Claude Code** : harness (hooks, réglages, commandes du projet) et import des skills GitHub de
   Matt Pocock. À lire avant d'importer (une skill est du texte exécuté comme consigne) et à adapter aux règles
   de ce fichier.
+- **CI/CD** : le dépôt n'a **aucune CI** pour l'instant (constaté le 29/11/2026 : pas de `.github/workflows`), alors
+  que ce fichier parle de « CI » et de ruff « en CI ». D'abord la CI (`make lint`, `make test` à chaque push),
+  puis le déploiement continu, qui dépend de l'hébergeur (pas encore choisi, voir « Mise en ligne »).
 
 Plus tard (autre version, ne pas anticiper) : **reconnaissance en direct**, façon Shazam : écouter la musique
 jouée (micro) et proposer les morceaux qui s'enchaînent. Deux pistes à départager : identifier le morceau
