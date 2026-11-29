@@ -378,11 +378,9 @@ V2, dans l'ordre (une étape à la fois, plan validé avant de coder) :
    sont les favoris) ; compteur sur la page Playlists ; rendu à soigner plus tard. Le score n'est pas modifié tant
    qu'il n'y a pas quelques dizaines de notes. Pas de photo de l'enchaînement au moment de la note : l'analyse
    recalculera les composantes avec `transition` et les valeurs actuelles (corrigées).
-3. **Énergie : mise de côté (17/10/2026)**, à reprendre plus tard. Plan du spike prêt : noter à l'aveugle (1 à 5)
-   l'énergie des 32 morceaux de « vib », puis comparer (corrélation de Spearman) sonie EBU R128, RMS, danceability,
-   taux d'attaques, centroïde spectral, complexité dynamique, un composite, et le BPM seul comme référence ; extraits
-   analysés puis supprimés. Ensuite seulement : colonne, `effective_features`, réanalyse, filtre, courbe d'énergie,
-   sens monter / tenir / redescendre. Limite : l'énergie de 30 s d'extrait n'est pas celle du morceau entier.
+3. ~~**Énergie**~~ : **abandonnée le 29/11/2026**. Spike 05 (`spikes/README.md`) : aucune mesure de l'extrait de
+   30 s ne prédit ma note (composite fixé d'avance rho 0,07, BPM seul 0,30) ; la piste « note personnelle » est
+   écartée aussi. Ne pas reproposer sans élément nouveau (par exemple une source d'énergie fiable).
 4. **Filtre « BPM suspects » : mis de côté (17/10/2026)**, à reprendre plus tard. Mesuré sur la bibliothèque :
    le BPM de Deezer ne sert pas de second avis (60 % absent, le reste d'accord avec Essentia) ; le critère « décalé
    de ses voisins de playlist » n'ajoute rien. Plan prêt : suspect si BPM < 90 ou > 155 et pas encore vérifié

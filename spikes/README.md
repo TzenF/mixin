@@ -92,3 +92,29 @@ spécification dise lequel**. Présents : titre, durée, ISRC, `popularity`, `ex
 **Décision** : Tidal n'apporte pas de second avis avec un accès tiers ordinaire. Non testé : un jeton utilisateur
 (connexion PKCE), et les niveaux d'accès supérieurs (demande à Tidal). Le reste (playlists, rekordbox) reste à voir
 si l'on veut Tidal comme destination d'export.
+
+## 05 — Énergie mesurée sur l'extrait (29 novembre 2026)
+
+Question : une mesure de l'extrait de 30 s prédit-elle l'énergie que je donne à un morceau ? Notes à l'aveugle de 1
+à 5 des 33 morceaux de « vib » (morceau entier, de mémoire, ordre tiré au hasard, sans BPM ni mesure sous les yeux :
+`05-energy/notes.csv`), puis mesures Essentia sur l'extrait Deezer, supprimé aussitôt (`measure.py` →
+`mesures.csv`, chiffres seulement), corrélation de Spearman avec p par permutations (`compare.py`). Mesures et
+composite (moyenne des z de sonie, taux d'attaques, centroïde) fixés **avant** de voir les notes.
+
+| Mesure | rho | p |
+|---|---|---|
+| Danceability (Essentia) | −0,42 | 0,018 |
+| BPM seul (référence) | 0,30 | 0,09 |
+| RMS | 0,22 | 0,23 |
+| Sonie EBU R128 | 0,14 | 0,44 |
+| Composite fixé d'avance | 0,07 | 0,68 |
+| Centroïde, taux d'attaques, complexité dynamique | ≈ 0 | > 0,7 |
+
+- Rien ne prédit la note de façon fiable. La danceability, seule à sortir, va **à l'envers** et suit surtout le BPM
+  (rho −0,44 entre elles : elle mesure la régularité du rythme, plus faible sur les morceaux rapides) ; avec 8 tests,
+  p = 0,018 ne passe pas la correction de Bonferroni (≈ 0,006).
+- Limites : une auditrice, 33 morceaux d'une seule playlist (BPM 123 à 163, surtout club), note du morceau entier
+  contre mesure de 30 s pris au milieu.
+
+**Décision** : pas d'énergie calculée automatiquement. L'idée d'une énergie notée à la main est écartée aussi :
+la fonctionnalité « énergie » est abandonnée.
