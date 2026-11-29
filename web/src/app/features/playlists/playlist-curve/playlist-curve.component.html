@@ -1,6 +1,12 @@
 @if (drawable()) {
   <figure data-testid="curve">
     <figcaption>BPM morceau par morceau</figcaption>
+    @if (canDrag()) {
+      <p class="help" [id]="helpId" data-testid="curve-help">
+        Glisser un point pour déplacer le morceau (clavier : Espace pour le prendre, flèches, Entrée
+        pour le poser, Échap pour annuler).
+      </p>
+    }
     <div class="plot" #plot>
       <svg
         [attr.width]="width()"
@@ -9,10 +15,16 @@
         role="img"
         [attr.aria-label]="summary()"
         tabindex="0"
+        [class.editable]="canDrag()"
+        [class.dragging]="drag() !== null"
+        [attr.aria-describedby]="canDrag() ? helpId : null"
+        (pointerdown)="onPointerDown($event)"
         (pointermove)="onPointerMove($event)"
-        (pointerleave)="active.set(null)"
+        (pointerup)="onPointerUp()"
+        (pointercancel)="onPointerCancel()"
+        (pointerleave)="onPointerLeave()"
         (focus)="onFocus()"
-        (blur)="active.set(null)"
+        (blur)="onBlur()"
         (keydown)="onKeydown($event)"
         data-testid="curve-svg"
       >
@@ -52,7 +64,7 @@
 
         @for (s of segments(); track $index) {
           <line
-            [attr.class]="'segment ' + s.kind"
+            [attr.class]="'segment ' + s.kind + (s.preview ? ' preview' : '')"
             [attr.x1]="s.x1"
             [attr.y1]="s.y1"
             [attr.x2]="s.x2"
@@ -111,6 +123,9 @@
             <strong>Pas encore analysé</strong>
           }
           <span>{{ t.point.index + 1 }}. {{ t.point.item.track.title }}</span>
+          @if (t.moving) {
+            <span class="hint">Déplacer vers la place {{ t.point.index + 1 }}</span>
+          }
           @if (t.next; as next) {
             <span class="hint">{{ next }}</span>
           }

@@ -231,14 +231,19 @@ export class PlaylistDetailPage {
     });
   }
 
-  /** Déplace un morceau (glisser-déposer) : affiché tout de suite, enregistré, puis enchaînements recalculés. */
+  /** Déplace un morceau glissé dans la liste. */
   protected drop(event: CdkDragDrop<PlaylistItem[]>): void {
+    this.moveItem(event.previousIndex, event.currentIndex);
+  }
+
+  /** Déplace un morceau (liste ou courbe) : affiché tout de suite, enregistré, puis enchaînements recalculés. */
+  protected moveItem(from: number, to: number): void {
     const playlist = this.playlist();
-    if (playlist === null || event.previousIndex === event.currentIndex) {
+    if (playlist === null || from === to) {
       return;
     }
     const items = [...playlist.items];
-    moveItemInArray(items, event.previousIndex, event.currentIndex);
+    moveItemInArray(items, from, to);
     this.state.set({ kind: 'ready', playlist: { ...playlist, items } });
     this.actionError.set(null);
     this.service

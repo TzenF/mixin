@@ -19,6 +19,16 @@ svg {
   height: auto;
   overflow: visible;
   @include m.focus-ring;
+
+  // Modifiable : le geste horizontal déplace un point, le défilement vertical de la page reste possible.
+  &.editable {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+  }
 }
 
 .grid {
@@ -41,6 +51,11 @@ svg {
   stroke-width: t.$chart-stroke-width;
   stroke-linecap: round;
   @include m.chart-transition-color(stroke);
+
+  // Aperçu d'un déplacement : enchaînement pas encore recalculé.
+  &.preview {
+    stroke-dasharray: t.$chart-dash;
+  }
 }
 
 .warn-mark {
@@ -77,4 +92,11 @@ svg {
 
 .hint {
   @include m.text-muted;
+}
+
+// Mode d'emploi du déplacement, sous le titre.
+.help {
+  @include m.text-muted;
+  margin: 0 0 t.$space-2;
+  font-size: t.$font-size-sm;
 }
