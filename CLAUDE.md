@@ -169,6 +169,20 @@ worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`
 
 Un test backend seul : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`
 
+Outillage Claude Code (`.claude/`, versionné) :
+- `settings.json` : `make lint` / `test*` / `build-front` et `git status|diff|log` autorisés sans demande.
+- Hooks (`.claude/hooks/`, Python sans dépendance) : `guard_migrations.py` refuse de modifier une migration
+  existante (outils d'édition et `sed -i`, `>`, `mv`, `rm`… dans le shell) ; `guard_git.py` refuse push forcé,
+  `reset --hard`, `rebase`, `checkout -- / .`, `restore`, `clean -f`, suppression de branche ou de stash,
+  `--amend` (l'autrice lance elle-même ces commandes, préfixe `!`) ; `format_file.py` formate le fichier modifié
+  (ruff dans `api`, Prettier dans `web`), sans effet si les conteneurs sont arrêtés. Commit et push simples ne sont
+  pas bloqués : la règle n° 1 reste une consigne. Un message de commit qui cite une commande interdite est refusé.
+- Skills (`.claude/skills/`, adaptées de `mattpocock/skills`, MIT, traduites, ajustées à ce fichier ; recopiées et
+  relues, **pas le plugin** qui se met à jour seul) : `tdd`, `diagnosing-bugs`, `/grill-me`, `/handoff`.
+  Écartées (29/11/2026) : celles qui commitent (`implement`, `prototype`), font branches / PR / push
+  (`implement-spec`, `wayfinder`), écrivent dans un gestionnaire de tickets (`to-spec`, `to-tickets`, `triage`),
+  doublonnent `/code-review` ou les tableaux de décisions de ce fichier (`domain-modeling`, `grill-with-docs`).
+
 ## Structure
 
 ```
@@ -445,11 +459,10 @@ enregistrer des courbes d'égaliseur par transition.
   e-mail ou une passkey. Les sessions (`SessionService`) et `music_account` restent valables.
 - **Tidal** : voir ce que permet son API (lecture des playlists, création, ISRC, extraits, conditions
   d'accès). **Rien de vérifié** : à étudier en spike avant toute décision, via `MusicProvider`.
-- **Outillage Claude Code** : harness (hooks, réglages, commandes du projet) et import des skills GitHub de
-  Matt Pocock. À lire avant d'importer (une skill est du texte exécuté comme consigne) et à adapter aux règles
-  de ce fichier.
-- **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir « Commandes »), simulée en local sur une base vide ; premier
-  passage sur GitHub pas encore vu. Reste le déploiement continu, qui dépend de l'hébergeur (pas encore choisi,
+- ~~**Outillage Claude Code**~~ : fait le 29/11/2026 (hooks, réglages, 4 skills de Matt Pocock adaptées ; voir
+  « Commandes »). Une skill est du texte exécuté comme consigne : toujours la lire avant d'en importer une autre.
+- **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir « Commandes »), simulée en local sur une base vide, verte au
+  premier passage sur GitHub. Reste le déploiement continu, qui dépend de l'hébergeur (pas encore choisi,
   voir « Mise en ligne »).
 - **Prettier et lint du front en CI** (plus tard) : ni l'un ni l'autre n'est configuré. Prettier reformate des
   fichiers existants : un commit de reformatage seul d'abord, puis `prettier --check` en CI. Lint TypeScript
