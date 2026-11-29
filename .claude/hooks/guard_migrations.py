@@ -32,8 +32,12 @@ def main() -> None:
             deny()
     elif tool == "Bash":
         command = args.get("command", "")
-        # Écritures par le shell (sed -i, redirection, déplacement, suppression) visant une migration existante.
-        if re.search(r"(sed\s+-i|perl\s+-[a-z]*i|>|\bmv\b|\brm\b|\btee\b|\bcp\b)", command):
+        # Redirection (> ou >>) dont la cible est une migration existante.
+        for name in re.findall(r">>?\s*['\"]?[^\s'\";|&]*db/migrations/([\w.-]+\.sql)", command):
+            if existing_migration(os.path.join(MIGRATIONS, name)):
+                deny()
+        # Commandes qui modifient en place, déplacent ou suppriment, dans la même commande qu'une migration existante.
+        if re.search(r"(sed\s+-i|perl\s+-[a-z]*i|\bmv\b|\brm\b|\btee\b|\btruncate\b)", command):
             for name in re.findall(r"db/migrations/([\w.-]+\.sql)", command):
                 if existing_migration(os.path.join(MIGRATIONS, name)):
                     deny()
