@@ -457,8 +457,20 @@ enregistrer des courbes d'égaliseur par transition.
   (« pas d'identifiant + mot de passe »). Élément nouveau : ne plus dépendre de Spotify pour se connecter.
   Coûts déjà listés : Argon2, réinitialisation par e-mail, limite d'essais ; à comparer avec un lien magique par
   e-mail ou une passkey. Les sessions (`SessionService`) et `music_account` restent valables.
-- **Tidal** : voir ce que permet son API (lecture des playlists, création, ISRC, extraits, conditions
-  d'accès). **Rien de vérifié** : à étudier en spike avant toute décision, via `MusicProvider`.
+- **Tidal** : lecture de la spécification OpenAPI faite le 29/11/2026 (`tidal-music.github.io/tidal-api-reference/
+  tidal-api-oas.json`, v1.10.277 ; le portail développeur, rendu en JavaScript, est illisible sans navigateur).
+  API `openapi.tidal.com/v2`, JSON:API ; OAuth client credentials (catalogue) ou code + PKCE (utilisateur).
+  Ouvert aux tiers (`THIRD_PARTY`) : `GET /tracks?filter[isrc]=` (20 ISRC max par appel), recherche, lire mes
+  playlists et celles des autres (`GET /playlists/{id}` sans utilisateur), créer, ajouter (**50 morceaux max
+  par appel**), déplacer, retirer (`playlists.write`) ; favoris (`userCollectionTracks`). **Chaque morceau a
+  `bpm`, `key` (C … B, `UNKNOWN`) et `keyScale` (`MAJOR`, `MINOR`, mais aussi `DORIAN`… à traiter comme
+  inconnu), `popularity`** : un second avis possible sur Essentia, ce que ni Spotify ni Deezer ne donnent.
+  Audio : `GET /trackManifests/{id}` (HLS / DASH, `PREVIEW` sans abonnement, champ `drmData`) : extraits
+  probables mais peut-être chiffrés, droit de les analyser inconnu. **Mesuré le 29/11/2026** (spike 04,
+  `spikes/README.md`) : 99 % de mes morceaux retrouvés par ISRC, mais **`bpm`, `key`, `keyScale` absents de toutes
+  les réponses** avec un jeton de catalogue (champs masqués : niveau d'accès supérieur ou jeton utilisateur, non
+  dit). Pas de second avis en l'état. Pas vérifié : jeton utilisateur, conditions d'utilisation, playlist Tidal
+  visible dans rekordbox (seul indice : logo Tidal sur la page de rekordbox mobile).
 - ~~**Outillage Claude Code**~~ : fait le 29/11/2026 (hooks, réglages, 4 skills de Matt Pocock adaptées ; voir
   « Commandes »). Une skill est du texte exécuté comme consigne : toujours la lire avant d'en importer une autre.
 - **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir « Commandes »), simulée en local sur une base vide, verte au
