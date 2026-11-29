@@ -198,6 +198,7 @@ Ne pas reproposer ces alternatives sans élément nouveau.
 | **Essentia** (profil `edma`) | Meilleur résultat mesuré, couverture 100 % via Deezer | ReccoBeats (59 % de couverture, tonalité 3/9) |
 | **LLM** (hors V2) | Uniquement pour **traduire une demande en filtres** ; le moteur choisit les morceaux | Laisser le LLM choisir les morceaux (enchaînements faux) |
 | **Calcul des suggestions à la volée** en SQL | Suffisant à l'échelle actuelle | Pré-calculer toutes les paires |
+| **Sessions** : jeton opaque dans un cookie `HttpOnly`, empreinte en base | Un seul back et une seule base ; déconnexion immédiate (01/11/2026) | JWT (révocation impossible sans revenir à une session), identifiant + mot de passe (pas de besoin : Spotify est la seule connexion ; coût : Argon2, réinitialisation par e-mail, limite d'essais) |
 
 ## Modèle de données (décisions à respecter)
 
