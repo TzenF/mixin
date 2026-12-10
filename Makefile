@@ -1,5 +1,8 @@
-# Raccourcis de développement. DOCKER_BUILDKIT=0 : requis sur Chromebook (Crostini).
+# Raccourcis de développement. DOCKER_BUILDKIT=0 : requis sur Chromebook (Crostini), donc sous Linux seulement.
+# Sur macOS, le builder classique ignore `platform:` et construirait le worker en ARM (Essentia introuvable).
+ifeq ($(shell uname -s),Linux)
 export DOCKER_BUILDKIT := 0
+endif
 COMPOSE := docker compose
 # Options de `docker compose exec` ; en CI : EXEC_FLAGS="-T -e REQUIRE_SERVICES=1" (pas de terminal).
 EXEC_FLAGS ?=
