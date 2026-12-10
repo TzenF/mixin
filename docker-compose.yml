@@ -59,6 +59,8 @@ services:
       redis: { condition: service_healthy }
 
   worker:
+    # Essentia n'existe pas pour Linux ARM : sur un Mac Apple Silicon, image x86_64 émulée (Rosetta / QEMU).
+    platform: linux/amd64
     build:
       context: ./backend
       target: worker
