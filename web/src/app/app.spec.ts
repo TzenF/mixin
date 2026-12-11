@@ -48,6 +48,29 @@ describe('App (menu)', () => {
     ]);
   });
 
+  it("glisse la pastille d'une page à l'autre, sans glisser à son apparition", async () => {
+    const root = await render('/');
+    const pill = () => root.querySelector('[data-testid="nav-pill"]')!;
+    const settle = async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      TestBed.tick();
+    };
+    expect(pill().classList).not.toContain('visible');
+
+    await TestBed.inject(Router).navigateByUrl('/catalog');
+    await settle();
+    expect(pill().classList).toContain('visible');
+    expect(pill().classList).not.toContain('slide');
+
+    await TestBed.inject(Router).navigateByUrl('/explore');
+    await settle();
+    expect(pill().classList).toContain('slide');
+
+    await TestBed.inject(Router).navigateByUrl('/');
+    await settle();
+    expect(pill().classList).not.toContain('visible');
+  });
+
   it('signale la page active', async () => {
     const root = await render('/playlists');
     expect(root.querySelector('[data-testid="nav-playlists"]')?.getAttribute('aria-current')).toBe(
