@@ -39,18 +39,20 @@ describe('CatalogPage', () => {
   let http: HttpTestingController;
   let navigate: ReturnType<typeof vi.fn>;
   let currentPlaylist: FakeCurrentPlaylistService;
+  let player: FakeAudioPlayerService;
 
   /** Configure le module de test ; `query` simule les paramètres de l'URL. */
   function setup(query: Record<string, string> = {}): void {
     navigate = vi.fn().mockResolvedValue(true);
     currentPlaylist = new FakeCurrentPlaylistService();
+    player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [CatalogPage],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: currentPlaylist },
-        { provide: AudioPlayerService, useValue: new FakeAudioPlayerService() },
+        { provide: AudioPlayerService, useValue: player },
         { provide: Router, useValue: { navigate } },
         {
           provide: ActivatedRoute,
@@ -131,6 +133,24 @@ describe('CatalogPage', () => {
       'En attente',
     );
     expect(byTestId(fixture, 'range')?.textContent).toContain('1–2 sur 2');
+  });
+
+  it('allume la ligne du morceau dont l’extrait joue, pas pendant le chargement', async () => {
+    setup();
+    const fixture = await render();
+    const rows = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="track-row"]')].map(
+        (r) => r.classList.contains('playing'),
+      );
+
+    player.current.set({ kind: 'track', trackId: 'a' });
+    player.state.set('loading');
+    fixture.detectChanges();
+    expect(rows()).toEqual([false, false]);
+
+    player.state.set('playing');
+    fixture.detectChanges();
+    expect(rows()).toEqual([true, false]);
   });
 
   it("l'interrupteur affiche tous les morceaux et l'inscrit dans l'URL", async () => {
