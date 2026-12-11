@@ -1,4 +1,12 @@
-<section class="hero">
+<section class="hero" #frame>
   <app-vinyl class="vinyl" [spinning]="spinning()" />
   <div class="body"><ng-content /></div>
 </section>
+@if (compact()) {
+  <div class="compact" data-testid="hero-compact">
+    <div class="compact-inner">
+      <app-vinyl class="mini" [spinning]="spinning()" />
+      <span class="compact-title">{{ compactTitle() }}</span>
+    </div>
+  </div>
+}
