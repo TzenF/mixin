@@ -77,6 +77,11 @@ svg {
 .label {
   fill: var(--color-text);
   font-size: t.$font-size-sm;
+  // Contour couleur du fond : l'étiquette reste lisible quand elle passe sur la ligne.
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: t.$chart-ring-width * 2;
+  stroke-linejoin: round;
 }
 
 .tooltip {

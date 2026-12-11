@@ -86,6 +86,7 @@
                   </ol>
                   <button
                     type="button"
+                    class="small"
                     [disabled]="inserting()"
                     (click)="insertPath(row.path)"
                     data-testid="insert-path"
@@ -116,6 +117,7 @@
               </span>
               <button
                 type="button"
+                class="small"
                 [disabled]="inserting()"
                 (click)="insert(row.bridge)"
                 data-testid="insert-bridge"

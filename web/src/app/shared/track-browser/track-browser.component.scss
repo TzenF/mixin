@@ -18,6 +18,12 @@
   }
 }
 
+// Sur téléphone, le tableau défile dans sa carte au lieu d'élargir toute la page.
+.table-scroll {
+  overflow-x: auto;
+  border-radius: t.$radius-card;
+}
+
 // Tableau posé dans une grande carte ; séparateurs discrets entre les lignes.
 table {
   width: 100%;

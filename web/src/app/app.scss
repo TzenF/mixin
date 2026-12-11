@@ -61,12 +61,12 @@
   display: flex;
   gap: t.$space-1;
   padding: t.$space-1;
-  border-radius: t.$radius-pill;
+  // Rayon de carte : une pilule sur une ligne, un bloc arrondi quand les liens passent à la ligne.
+  flex-wrap: wrap;
+  border-radius: t.$radius-card;
   background: var(--color-nav-bg);
-  // Sur téléphone : la pilule passe sous le nom et défile si besoin.
+  // Sur téléphone : sous le nom, sur deux lignes ; défiler cachait la moitié des pages sans le dire.
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none; // la barre de défilement couperait la pilule ; on fait défiler au doigt ou au trackpad
 
   a {
     @include m.control;

@@ -73,6 +73,16 @@ describe('PlaylistCurveComponent', () => {
     expect(all(fixture, 'curve-extreme').map((e) => e.textContent?.trim())).toEqual(['124', '128']);
   });
 
+  it("n'écrit pas le BPM le plus bas sur les numéros de l'axe quand il touche le bas du tracé", async () => {
+    // 95,9 : l'axe commence à 95, le point est presque sur le bord du bas.
+    const fixture = await render([item(1, 95.9, GOOD), item(2, 110, GOOD), item(3, 128, null)]);
+
+    const lowest = all(fixture, 'curve-extreme')[0];
+    const plotBottom = 220 - 28;
+    expect(Number(lowest.getAttribute('y'))).toBeLessThanOrEqual(plotBottom);
+    expect(lowest.getAttribute('text-anchor')).toBe('start');
+  });
+
   it('montre le morceau et son enchaînement au clavier', async () => {
     const fixture = await render([item(1, 124, GOOD), item(2, 125, TOO_FAST), item(3, 135, null)]);
     const svg = all(fixture, 'curve-svg')[0] as SVGElement;

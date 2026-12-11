@@ -51,6 +51,9 @@
   @include m.display-text;
   @include m.neon-title;
   overflow: hidden;
+  // Marge intérieure pour le halo (sinon coupé net par overflow, un rectangle visible), compensée dehors.
+  margin: -(t.$space-2) 0;
+  padding: t.$space-2 t.$space-2;
   font-size: t.$font-size-lg;
   text-overflow: ellipsis;
   white-space: nowrap;

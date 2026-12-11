@@ -139,6 +139,7 @@ app-hero h1 {
 
   input {
     @include m.field;
+    flex: 1;
   }
 }
 
