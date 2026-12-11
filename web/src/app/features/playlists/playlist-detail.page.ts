@@ -20,6 +20,7 @@ import {
   UndoAction,
 } from '../../core/api/playlist.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
 import { FileDownloadService } from '../../core/file-download.service';
 import { TrackCorrectionComponent } from '../../shared/track-correction/track-correction.component';
 import { PlayButtonComponent } from '../../shared/play-button/play-button.component';
@@ -34,6 +35,7 @@ import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.componen
 import { SetDurationComponent } from './set-duration/set-duration.component';
 import { CamelotWheelComponent } from './camelot-wheel/camelot-wheel.component';
 import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-button.component';
+import { HeroComponent } from '../../shared/hero/hero.component';
 import { formatClock, playedDuration } from '../../shared/duration';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistTextFormat, playlistFileName, playlistText } from '../../shared/playlist-text';
@@ -63,6 +65,7 @@ type State =
     CdkDrag,
     CdkDragHandle,
     FavoriteButtonComponent,
+    HeroComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
     PlayTransitionButtonComponent,
@@ -81,6 +84,7 @@ export class PlaylistDetailPage {
   private readonly router = inject(Router);
   protected readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly files = inject(FileDownloadService);
+  private readonly player = inject(AudioPlayerService);
   private readonly playlistId = inject(ActivatedRoute).snapshot.paramMap.get('playlistId') ?? '';
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
@@ -133,6 +137,16 @@ export class PlaylistDetailPage {
   protected readonly trackIds = computed(
     () => new Set((this.playlist()?.items ?? []).map((i) => i.track.id)),
   );
+
+  /** Vrai pendant qu'un extrait d'un morceau de cette playlist joue (le vinyle de l'en-tête tourne). */
+  protected readonly spinning = computed(() => {
+    const current = this.player.current();
+    if (current === null || this.player.state() !== 'playing') {
+      return false;
+    }
+    const id = current.kind === 'track' ? current.trackId : current.fromId;
+    return this.trackIds().has(id);
+  });
 
   /** Nombre d'enchaînements à vérifier (⚠) et inconnus. */
   protected readonly counts = computed(() => {

@@ -39,20 +39,33 @@ ol {
 .track {
   @include m.panel;
   display: flex;
+  flex-wrap: wrap; // écran étroit : les boutons passent sous le titre au lieu de l'écraser
   align-items: center;
   gap: t.$space-3;
-  border: t.$border-width solid var(--color-border);
 }
 
-.index,
-.clock {
+// Numéro dans un petit disque, comme l'étiquette d'un vinyle.
+.index {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: t.$control-height-sm;
+  height: t.$control-height-sm;
+  border-radius: t.$radius-pill;
+  border: t.$border-width solid var(--color-border-strong);
+  color: var(--color-primary);
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-bold;
+}
+
+.clock,
+.duration {
   @include m.text-muted;
-  font-variant-numeric: tabular-nums;
 }
 
 .what {
   display: flex;
-  flex: 1;
+  flex: 1 1 t.$width-card;
   flex-direction: column;
 }
 
@@ -61,14 +74,56 @@ ol {
 }
 
 .values {
+  @include m.toolbar;
+  flex-wrap: nowrap;
   font-size: t.$font-size-sm;
-  white-space: nowrap;
 }
 
+// BPM et tonalité en pastilles ; la tonalité, ce qu'on regarde pour enchaîner, en cyan plein.
+.pill {
+  @include m.badge;
+  background: var(--color-surface-raised);
+}
+
+.pill.key {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: t.$font-weight-bold;
+}
+
+// Entre deux morceaux : un trait vertical, cyan lumineux si ça passe, rouge pointillé si c'est refusé.
 .transition {
-  margin: t.$space-1 0 t.$space-1 t.$space-6;
+  position: relative;
+  margin: 0;
+  padding: t.$space-2 0 t.$space-2 t.$space-16;
   font-size: t.$font-size-sm;
   @include m.transition-kinds;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: t.$space-8;
+    border-left: t.$chart-stroke-width solid var(--color-border-strong);
+  }
+
+  &.ok::before {
+    border-left-color: var(--color-primary);
+    box-shadow: var(--glow-sm);
+  }
+
+  &.warn::before {
+    border-left: t.$chart-stroke-width dashed var(--color-danger-text);
+  }
+}
+
+app-hero h1 {
+  @include m.neon-title;
+}
+
+.eyebrow {
+  @include m.eyebrow;
 }
 
 // Courbe et roue côte à côte sur grand écran, l'une sous l'autre sur téléphone.

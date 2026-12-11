@@ -1,0 +1,21 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Vinyle et contenu côte à côte ; sur téléphone, le contenu passe sous le vinyle.
+.hero {
+  @include m.hero-frame;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$space-6 t.$space-8;
+  margin-bottom: t.$space-6;
+}
+
+.vinyl {
+  flex: 0 1 t.$width-vinyl;
+}
+
+.body {
+  flex: 1 1 t.$width-narrow;
+  min-width: 0;
+}
