@@ -18,10 +18,14 @@
   }
 }
 
+// Tableau posé dans une grande carte ; séparateurs discrets entre les lignes.
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-spacing: 0;
+  border-radius: t.$radius-card;
+  background: var(--color-surface);
   font-size: t.$font-size-sm;
+  overflow: hidden;
 }
 
 th,
@@ -31,7 +35,30 @@ td {
   text-align: left;
 }
 
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
 th {
+  @include m.display-text;
+  @include m.text-muted;
+  padding-top: t.$space-4;
+}
+
+// Le morceau qui joue : ligne teintée, trait cyan lumineux à gauche.
+tr.playing td {
+  background: var(--color-accent-soft);
+
+  &:first-child {
+    box-shadow: inset t.$chart-stroke-width * 2 0 var(--color-primary);
+  }
+}
+
+// Tonalité en pastille cyan pleine, comme dans une playlist.
+.key-pill {
+  @include m.badge;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
   font-weight: t.$font-weight-bold;
 }
 
@@ -78,6 +105,8 @@ button.flip {
 
 .toolbar {
   @include m.toolbar;
+  // Dans une ligne du tableau, ▶ ★, la tonalité et les actions restent groupés : le titre passe à la ligne à leur place.
+  flex-wrap: nowrap;
 }
 
 .badge.new {

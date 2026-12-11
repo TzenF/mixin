@@ -23,6 +23,7 @@ import {
   CatalogSort,
   CatalogTrack,
 } from '../../core/api/catalog.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 import { AddToPlaylistComponent } from '../add-to-playlist/add-to-playlist.component';
 import { PlacementFinderComponent } from '../placement-finder/placement-finder.component';
@@ -89,6 +90,13 @@ export class TrackBrowserComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   /** Playlist en cours : chaque morceau dit avec combien de ses morceaux il s'enchaîne. */
   protected readonly currentPlaylist = inject(CurrentPlaylistService);
+  private readonly player = inject(AudioPlayerService);
+
+  /** Morceau dont l'extrait joue (sa ligne s'allume), ou null. */
+  protected readonly playingId = computed(() => {
+    const current = this.player.current();
+    return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
+  });
   private initialized = false;
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
