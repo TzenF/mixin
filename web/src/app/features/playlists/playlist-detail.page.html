@@ -170,7 +170,6 @@
     @if (playlist.items.length === 0) {
       <p class="hint" data-testid="empty">Cette playlist est vide.</p>
     } @else {
-      <p class="hint" data-testid="listen-disclaimer">🎧 {{ disclaimer }}</p>
       <ol
         cdkDropList
         [cdkDropListData]="playlist.items"
