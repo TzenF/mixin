@@ -1,18 +1,64 @@
 <main>
-  <h1>Mixin</h1>
-  <p class="intro">Prépare tes sets : BPM, tonalités, enchaînements, puis export vers Spotify.</p>
+  <app-hero>
+    @if (displayName(); as name) {
+      <p class="eyebrow" data-testid="greeting">Salut {{ name }}</p>
+    }
+    <h1>Prépare ton set</h1>
+    <p class="intro">BPM, tonalités, enchaînements, puis export vers Spotify.</p>
+    <p class="toolbar">
+      @if (user() === 'out') {
+        <a class="button accent" [href]="loginUrl" data-testid="connect-spotify"
+          >Connecter Spotify</a
+        >
+      } @else {
+        <a class="button accent" routerLink="/catalog" data-testid="open-catalog"
+          >Ouvrir le catalogue →</a
+        >
+        <a class="button secondary" routerLink="/explore">Explorer</a>
+      }
+    </p>
+  </app-hero>
+
+  @if (user() !== null && user() !== 'out') {
+    <div class="tiles">
+      <section class="tile" data-testid="resume">
+        <h2>Reprendre ma playlist en cours</h2>
+        @if (current(); as c) {
+          <a class="name" [routerLink]="['/playlists', c.id]" data-testid="resume-link">{{
+            c.name
+          }}</a>
+          <p class="hint">
+            {{ c.trackCount }} morceau{{ c.trackCount > 1 ? 'x' : '' }} · {{ c.duration }}
+          </p>
+          @if (c.warnCount > 0) {
+            <p class="warn" data-testid="resume-warn">
+              ⚠ {{ c.warnCount }} enchaînement{{ c.warnCount > 1 ? 's' : '' }} à réparer
+            </p>
+          }
+        } @else {
+          <p class="hint">
+            Aucune pour l'instant. <a routerLink="/playlists">Choisis une playlist en cours</a>.
+          </p>
+        }
+      </section>
+      <section class="tile" data-testid="analyses">
+        <h2>Analyses</h2>
+        @if (pending(); as count) {
+          <p class="big" data-testid="pending-count">{{ count }} en attente</p>
+          <p class="hint">Essentia mesure BPM et tonalité sur l'extrait de 30 s.</p>
+        } @else if (pending() === 0) {
+          <p class="big" data-testid="pending-count">Tout est analysé</p>
+        }
+      </section>
+    </div>
+  }
+
   <ul class="cards" data-testid="home-links">
     @for (link of links; track link.path) {
-      <li class="card">
-        <h2>{{ link.label }}</h2>
-        <p class="description">{{ link.description }}</p>
-        <a
-          class="button"
-          [class.accent]="link.path === '/catalog'"
-          [routerLink]="link.path"
-          [attr.data-testid]="'link-' + link.path.slice(1)"
-        >
-          Ouvrir
+      <li>
+        <a class="card" [routerLink]="link.path" [attr.data-testid]="'link-' + link.path.slice(1)">
+          <h2>{{ link.label }}</h2>
+          <span class="hint">{{ link.description }}</span>
         </a>
       </li>
     }

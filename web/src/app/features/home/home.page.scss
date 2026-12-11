@@ -6,39 +6,84 @@ main {
 }
 
 .intro,
-.description {
+.hint {
   @include m.text-muted;
 }
 
-// Grille de cartes : autant de colonnes que la largeur le permet (une seule sur téléphone).
+.eyebrow {
+  @include m.eyebrow;
+}
+
+app-hero h1 {
+  @include m.neon-title;
+}
+
+.toolbar {
+  @include m.toolbar;
+}
+
+.warn {
+  @include m.text-danger;
+  margin: 0;
+}
+
+// Deux tuiles d'état côte à côte (l'une sous l'autre sur téléphone).
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(t.$width-card, 1fr));
+  gap: t.$space-4;
+  margin-bottom: t.$space-6;
+}
+
+.tile {
+  @include m.panel;
+  padding: t.$space-4 t.$space-6;
+  border-radius: t.$radius-card;
+
+  h2 {
+    @include m.eyebrow;
+  }
+
+  p {
+    margin: t.$space-1 0 0;
+  }
+}
+
+.name,
+.big {
+  @include m.display-text;
+  color: var(--color-text);
+  font-size: t.$font-size-lg;
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--color-primary);
+}
+
+// Pages de l'appli : petites cartes entièrement cliquables.
 .cards {
   @include m.reset-list;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(t.$width-card, 1fr));
-  gap: t.$space-4;
+  gap: t.$space-3;
 }
 
 .card {
-  @include m.panel;
+  @include m.card-button;
   display: flex;
   flex-direction: column;
-  gap: t.$space-2;
-  padding: t.$space-4;
-  border-top: t.$border-width * 4 solid var(--color-primary);
-  border-radius: t.$radius-lg;
+  gap: t.$space-1;
+  height: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
 
   h2 {
     margin: 0;
     font-size: t.$font-size-md;
   }
 
-  .description {
-    flex: 1;
-    margin: 0;
+  .hint {
     font-size: t.$font-size-sm;
-  }
-
-  .button {
-    align-self: flex-start;
   }
 }
