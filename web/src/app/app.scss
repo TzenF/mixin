@@ -6,7 +6,7 @@
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: t.$z-topbar;
   background: var(--color-bg);
 }
 

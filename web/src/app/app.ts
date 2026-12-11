@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -34,8 +34,9 @@ export function pagePath(url: string): string {
 })
 export class App {
   protected readonly links = NAV_LINKS;
+  private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');
 
-  /** Coupe le son quand on change de page (mais pas quand seuls les filtres de l'URL changent). */
+  /** Coupe le son quand on change de page (mais pas quand seuls les filtres de l'URL changent) ; publie la hauteur du menu. */
   constructor() {
     const player = inject(AudioPlayerService);
     let previous: string | null = null;
@@ -51,5 +52,22 @@ export class App {
         }
         previous = path;
       });
+
+    // Hauteur du menu en variable CSS (--topbar-height) : une barre fixée juste dessous s'y cale, même quand le
+    // menu passe sur deux lignes (téléphone).
+    effect((onCleanup) => {
+      const element = this.topbar().nativeElement;
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(() =>
+        document.documentElement.style.setProperty(
+          '--topbar-height',
+          `${element.getBoundingClientRect().height}px`,
+        ),
+      );
+      observer.observe(element);
+      onCleanup(() => observer.disconnect());
+    });
   }
 }

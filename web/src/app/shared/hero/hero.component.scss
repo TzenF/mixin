@@ -19,3 +19,52 @@
   flex: 1 1 t.$width-narrow;
   min-width: 0;
 }
+
+// Barre fine, fixée sous le menu tant que l'en-tête est hors de l'écran : nom et platine toujours visibles.
+.compact {
+  position: fixed;
+  top: var(--topbar-height, 0);
+  right: 0;
+  left: 0;
+  z-index: t.$z-compact-bar;
+  border-bottom: t.$border-width solid var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: var(--glow-sm);
+  animation: slide-in t.$duration-fast ease-out;
+}
+
+.compact-inner {
+  display: flex;
+  align-items: center;
+  gap: t.$space-3;
+  max-width: t.$width-page;
+  margin: 0 auto;
+  padding: t.$space-2 t.$space-4;
+}
+
+.mini {
+  flex: none;
+  width: t.$width-vinyl-mini;
+}
+
+.compact-title {
+  @include m.display-text;
+  @include m.neon-title;
+  overflow: hidden;
+  font-size: t.$font-size-lg;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compact {
+    animation: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}

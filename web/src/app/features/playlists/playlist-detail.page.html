@@ -23,7 +23,7 @@
   }
 
   @if (playlist(); as playlist) {
-    <app-hero [spinning]="spinning()">
+    <app-hero [spinning]="spinning()" [compactTitle]="playlist.name">
       @if (renaming()) {
         <form class="rename" (submit)="$event.preventDefault(); rename(name)">
           <input

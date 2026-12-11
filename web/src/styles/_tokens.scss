@@ -48,6 +48,9 @@ $font-weight-bold: 600;
 
 // --- Animation et transparence ---
 $duration-fast: 200ms;
+// --- Superpositions ---
+$z-topbar: 10; // menu collé en haut
+$z-compact-bar: 9; // barre fine d'une page, juste sous le menu
 $duration-slow: 600ms; // bras du vinyle qui se pose
 $duration-spin: 1.8s; // un tour de vinyle (33 tours ≈ 1,8 s)
 $opacity-shine: 0.06; // reflet sur le vinyle
@@ -61,6 +64,7 @@ $width-narrow: 32rem;
 $width-tooltip: 16rem; // infobulle d'un graphique
 $width-page: 72rem;
 $width-vinyl: 13rem; // vinyle de l'en-tête d'une playlist
+$width-vinyl-mini: 3.5rem; // platine de la barre fine, sous le menu
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
 $control-height: 2.75rem; // 44 px : cible tactile minimale
