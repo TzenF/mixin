@@ -56,6 +56,23 @@ a {
   color: var(--color-primary);
 }
 
+// Listes déroulantes : chevron dessiné par nous (celui du navigateur colle au bord de la pilule), dans la marge
+// de droite. Défini une fois ici : le recopier dans chaque champ ferait grossir le style des pages.
+select {
+  $arrow: t.$select-arrow-size;
+  --field-padding-end: #{t.$space-8 + t.$space-2};
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - #{t.$space-4 + $arrow * 2}) center,
+    calc(100% - #{t.$space-4 + $arrow}) center;
+  background-size: $arrow $arrow;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
 // Boutons de base, définis UNE fois pour toute l'application (sinon chaque page recopie le même CSS).
 // Pilules en capitales : contour cyan par défaut, .secondary (contour discret), .accent (cyan plein et lumineux,
 // une seule action phare par page).
