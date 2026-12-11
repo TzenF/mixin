@@ -24,10 +24,7 @@ import { AudioPlayerService } from '../../core/audio-player.service';
 import { FileDownloadService } from '../../core/file-download.service';
 import { TrackCorrectionComponent } from '../../shared/track-correction/track-correction.component';
 import { PlayButtonComponent } from '../../shared/play-button/play-button.component';
-import {
-  PlayTransitionButtonComponent,
-  TRANSITION_DISCLAIMER,
-} from '../../shared/play-transition-button/play-transition-button.component';
+import { PlayTransitionButtonComponent } from '../../shared/play-transition-button/play-transition-button.component';
 import { TransitionRatingComponent } from '../../shared/transition-rating/transition-rating.component';
 import { BridgeFinderComponent } from './bridge-finder/bridge-finder.component';
 import { OrderProposalComponent } from './order-proposal/order-proposal.component';
@@ -88,7 +85,6 @@ export class PlaylistDetailPage {
   private readonly playlistId = inject(ActivatedRoute).snapshot.paramMap.get('playlistId') ?? '';
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
-  protected readonly disclaimer = TRANSITION_DISCLAIMER;
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Vrai pendant la modification du nom. */
   protected readonly renaming = signal(false);

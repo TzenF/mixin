@@ -11,6 +11,11 @@
   border: t.$border-width solid var(--color-border);
 }
 
+// Le dernier élément du bloc ne garde pas sa marge du bas : sinon le texte n'est pas centré quand il est seul.
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
 .status {
   @include m.toolbar;
   margin: 0 0 t.$space-2;

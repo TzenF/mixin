@@ -511,7 +511,8 @@ describe('PlaylistDetailPage', () => {
 
     transitions[1].click();
     expect(player.calls).toEqual(['transition:t2>t3']);
-    expect(all(fixture, 'listen-disclaimer')[0].textContent).toContain('pas la vraie fin');
+    // L'avertissement « extraits de 30 s » est dans l'infobulle du bouton, pas en texte sur la page.
+    expect(all(fixture, 'listen-disclaimer').length).toBe(0);
   });
 
   it('propose de noter chaque enchaînement, avec ma note si elle existe', async () => {
