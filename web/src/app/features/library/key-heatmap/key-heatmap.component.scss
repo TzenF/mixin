@@ -27,7 +27,7 @@ svg {
   cursor: pointer;
 }
 
-// Palier 0 (aucun morceau) : case vide, juste cerclée ; paliers 1 à 5 : du clair au foncé.
+// Palier 0 (aucun morceau) : case vide, juste cerclée ; paliers 1 à 5 : du sombre au lumineux.
 .cell,
 .swatch {
   @include m.heat-step(fill);
@@ -53,7 +53,7 @@ svg {
   font-weight: t.$font-weight-bold;
   pointer-events: none;
 
-  &.dark {
+  &.light {
     fill: var(--color-text);
   }
 }

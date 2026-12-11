@@ -17,16 +17,30 @@ $space-16: 4rem;
 $radius-sm: 0.25rem;
 $radius-md: 0.375rem;
 $radius-lg: 0.75rem;
+$radius-row: 1.25rem; // panneaux et lignes de liste (le rayon reste lisible sur un bloc bas)
+$radius-card: 1.75rem; // cartes, graphiques
+$radius-hero: 2.25rem; // grand cadre d'en-tête d'une page
+$radius-pill: 999px; // boutons, champs, pastilles, menu
 
 // --- Bordures ---
 $border-width: 1px;
 
 // --- Typographie ---
+// Polices servies par le front (web/public/fonts, licence OFL), déclarées dans styles.scss.
 $font-family:
+  'Inter',
   system-ui,
   -apple-system,
   'Segoe UI',
   sans-serif;
+// Titres : condensée, en capitales. Pas de police à chasse fixe : les chiffres sont en Inter tabulaire.
+$font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+$font-numeric: tabular-nums; // font-variant-numeric des colonnes de chiffres (BPM, durées)
+$font-weight-display: 800;
+$letter-spacing-display: 0.06em; // capitales des titres et des boutons
+$font-size-button: 1.125rem; // police de titre, plus petite à taille égale : remontée d'un cran
+$font-size-lg: 1.25rem; // titres de section (h2), légendes des graphiques
+$font-size-xl: 2.75rem; // titre de page (h1)
 $font-size-xs: 0.6875rem; // noms des tonalités dans la roue de Camelot
 $font-size-sm: 0.875rem;
 $font-size-md: 1rem;
@@ -45,7 +59,7 @@ $width-tooltip: 16rem; // infobulle d'un graphique
 $width-page: 72rem;
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
-$control-height: 2.25rem;
+$control-height: 2.75rem; // 44 px : cible tactile minimale
 $control-height-sm: 1.75rem; // petits boutons dans une ligne (▶, ★, ⇄, notes 1 à 5)
 
 // --- Graphiques (méthode dataviz : traits fins, quadrillage discret, anneau autour des points) ---
@@ -57,38 +71,44 @@ $chart-height: 10rem; // hauteur de la zone des barres d'un histogramme
 $chart-bar-max-width: 24px; // une barre ne remplit jamais toute sa place (méthode dataviz)
 
 // --- Ombre des cartes ---
-$shadow-card:
-  0 1px 2px rgb(13 35 72 / 8%),
-  0 1px 3px rgb(13 35 72 / 6%);
+$shadow-card: 0 1px 3px rgb(0 0 0 / 40%);
 
-// --- Couleurs (thème clair, TEMPORAIRE : bleu et jaune, en attendant la maquette Figma) ---
-// Contrastes vérifiés au niveau AA (≥ 4,5:1). Règle : jamais de texte jaune (accent) sur fond clair
-// (≈ 1,6:1, illisible) ; le jaune sert de fond, ou de texte sur le marine (nav-bg).
-@mixin theme-light {
-  --color-bg: #f3f7fc; // fond de page, bleu très pâle
-  --color-surface: #ffffff; // cartes, lignes, champs
-  --color-text: #14213d;
-  --color-text-muted: #4a5a75;
-  --color-border: #c9d8ec;
-  --color-primary: #1f5fbf;
-  --color-primary-hover: #174a96;
-  --color-primary-contrast: #ffffff;
-  --color-nav-bg: #0d2348; // barre de menu, marine
-  --color-nav-text: #ffffff;
-  --color-accent: #f5c518; // jaune
-  --color-accent-contrast: #14213d; // texte sur le jaune
-  --color-accent-soft: #fff4c2; // fond de badge jaune pâle
-  --color-accent-text: #5c4300; // texte sur accent-soft
-  --color-success-bg: #e7f6ec;
-  --color-success-text: #11643a;
-  --color-danger-bg: #fde8e8;
-  --color-danger-text: #b42318;
-  --color-focus: #1f5fbf;
-  // Gamme du clair au foncé (une seule teinte) pour les cartes de chaleur ; vérifiée au validateur dataviz
-  // (luminosité croissante, écarts visibles, extrémité claire ≥ 2:1 sur blanc). Texte marine sur 1-2, blanc sur 3-5.
-  --color-seq-1: #8db3e8;
-  --color-seq-2: #6496dd;
-  --color-seq-3: #3f7ccf;
-  --color-seq-4: #2a62b3;
-  --color-seq-5: #1b4789;
+// --- Couleurs : thème sombre « platine » (piste X des maquettes, validée le 11/12/2026) ---
+// Une seule couleur vive, le cyan : actions phares, page active, données, titres néon. Le rouge-orangé est réservé
+// aux refus et aux erreurs. Contrastes vérifiés (≥ 4,5:1 pour le texte) : texte foncé sur le cyan (12,5:1), cyan sur
+// les surfaces (11,9:1). Jamais de texte clair sur le cyan.
+@mixin theme-dark {
+  color-scheme: dark; // barres de défilement, cases à cocher et listes déroulantes du navigateur en sombre
+  --color-bg: #05060a; // fond de page, presque noir
+  --color-surface: #0c0e16; // cartes, lignes, champs
+  --color-surface-raised: #161a27; // pastilles et éléments posés sur une carte
+  --color-text: #eef1fa;
+  --color-text-muted: #9aa3bf; // 7,7:1 sur surface
+  --color-border: #1f2433; // séparateurs discrets (décor)
+  --color-border-strong: #5b6588; // contour d'un champ ou d'un bouton : 3,4:1 sur surface (repérable)
+  --color-primary: #2fe0e8; // cyan
+  --color-primary-hover: #7aeef2;
+  --color-primary-contrast: #05060a; // texte sur le cyan
+  --color-nav-bg: #0c0e16;
+  --color-nav-text: #eef1fa;
+  --color-accent: #2fe0e8; // même cyan : l'action phare se distingue par son halo, pas par une 2e couleur
+  --color-accent-contrast: #05060a;
+  --color-accent-soft: #0b2a30; // fond de pastille cyan sombre
+  --color-accent-text: #2fe0e8; // texte sur accent-soft (9,3:1)
+  --color-success-bg: #0b2a30;
+  --color-success-text: #2fe0e8;
+  --color-danger-bg: #2c1418;
+  --color-danger-text: #ff6b61; // 6,9:1 sur surface, 6,2:1 sur danger-bg
+  --color-focus: #7aeef2;
+  // Halos néon : réservés au titre, à l'action phare, à la page active et à ce qui joue.
+  --glow-sm: 0 0 14px rgb(47 224 232 / 35%);
+  --glow-md: 0 0 28px rgb(47 224 232 / 50%);
+  --glow-text: 0 0 28px rgb(47 224 232 / 50%);
+  // Gamme du sombre au lumineux (une seule teinte, cyan) pour les cartes de chaleur ; vérifiée au validateur dataviz
+  // (luminosité monotone, écarts ≥ 0,06, palier 1 à 2,4:1 sur surface). Texte clair sur 1-2, foncé sur 3-5.
+  --color-seq-1: #1b5862;
+  --color-seq-2: #1f7580;
+  --color-seq-3: #22929c;
+  --color-seq-4: #27b5bf;
+  --color-seq-5: #2fe0e8;
 }

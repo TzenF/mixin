@@ -2,8 +2,26 @@
 @use 'tokens' as t;
 @use 'mixins' as m;
 
+// Polices servies par le front (web/public/fonts, licences OFL à côté), en version variable : un fichier couvre
+// toutes les graisses. `swap` : le texte s'affiche tout de suite dans la police de secours.
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/big-shoulders-display.woff2') format('woff2');
+}
+
 :root {
-  @include t.theme-light;
+  @include t.theme-dark;
 }
 
 body {
@@ -12,13 +30,26 @@ body {
   line-height: 1.5;
   font-family: t.$font-family;
   font-size: t.$font-size-md;
+  font-variant-numeric: t.$font-numeric; // chiffres de même largeur : les colonnes de BPM et de durées s'alignent
   color: var(--color-text);
   background: var(--color-bg);
+  accent-color: var(--color-primary); // cases à cocher et curseurs du navigateur en cyan
+}
+
+h1,
+h2 {
+  @include m.display-text;
+  line-height: 1;
 }
 
 h1 {
-  margin: 0 0 t.$space-4;
+  margin: 0 0 t.$space-6;
+  font-size: t.$font-size-xl;
   color: var(--color-text);
+}
+
+h2 {
+  font-size: t.$font-size-lg;
 }
 
 a {
@@ -26,7 +57,8 @@ a {
 }
 
 // Boutons de base, définis UNE fois pour toute l'application (sinon chaque page recopie le même CSS).
-// Variantes par classe : .secondary (encadré), .accent (jaune, une seule action phare par page).
+// Pilules en capitales : contour cyan par défaut, .secondary (contour discret), .accent (cyan plein et lumineux,
+// une seule action phare par page).
 // Un composant qui veut autre chose (carte cliquable, petit bouton ▶ ★…) le redéfinit dans son propre style.
 button,
 .button {
