@@ -67,6 +67,32 @@
   background: var(--color-nav-bg);
   // Sur téléphone : sous le nom, sur deux lignes ; défiler cachait la moitié des pages sans le dire.
   max-width: 100%;
+  position: relative;
+
+  // Une seule pastille cyan, posée sous le lien actif : elle glisse d'une page à l'autre.
+  .pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: t.$radius-pill;
+    background: var(--color-primary);
+    box-shadow: var(--glow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity t.$duration-fast;
+
+    &.visible {
+      opacity: 1;
+    }
+
+    &.slide {
+      transition:
+        transform t.$duration-slide ease-in-out,
+        width t.$duration-slide ease-in-out,
+        height t.$duration-slide ease-in-out,
+        opacity t.$duration-fast;
+    }
+  }
 
   a {
     @include m.control;
@@ -74,7 +100,9 @@
     padding: 0 t.$space-4;
     color: var(--color-nav-text);
     font-size: t.$font-size-button;
+    position: relative; // au-dessus de la pastille
     text-decoration: none;
+    transition: color t.$duration-slide;
     @include m.focus-ring;
 
     &:hover {
@@ -82,9 +110,14 @@
     }
 
     &.active {
-      background: var(--color-primary);
       color: var(--color-primary-contrast);
-      box-shadow: var(--glow-md);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .links .pill.slide,
+  .links a {
+    transition: none;
   }
 }

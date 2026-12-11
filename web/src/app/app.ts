@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -8,6 +8,17 @@ import { AudioPlayerService } from './core/audio-player.service';
 interface NavLink {
   path: string;
   label: string;
+}
+
+/** Pastille du lien actif : position et taille relatives à la liste des liens. */
+interface NavPill {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
+  /** Glisse depuis sa place précédente (pas à son apparition ni quand la fenêtre change de taille). */
+  slide: boolean;
 }
 
 /** Pages du menu (l'accueil est le nom « Mixin »). */
@@ -35,11 +46,21 @@ export function pagePath(url: string): string {
 export class App {
   protected readonly links = NAV_LINKS;
   private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');
+  private readonly linkList = viewChild.required<ElementRef<HTMLElement>>('linkList');
+  protected readonly pill = signal<NavPill>({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    visible: false,
+    slide: false,
+  });
 
   /** Coupe le son quand on change de page (mais pas quand seuls les filtres de l'URL changent) ; publie la hauteur du menu. */
   constructor() {
     const player = inject(AudioPlayerService);
     let previous: string | null = null;
+    let frame = 0;
     inject(Router)
       .events.pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -51,7 +72,21 @@ export class App {
           player.stop();
         }
         previous = path;
+        // Après la mise à jour de la classe « active » des liens ; une seule mise en place par image.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => this.placePill(true));
       });
+
+    // La pastille suit son lien quand la liste change de taille (fenêtre, menu sur deux lignes).
+    effect((onCleanup) => {
+      const list = this.linkList().nativeElement;
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(() => this.placePill(false));
+      observer.observe(list);
+      onCleanup(() => observer.disconnect());
+    });
 
     // Hauteur du menu en variable CSS (--topbar-height) : une barre fixée juste dessous s'y cale, même quand le
     // menu passe sur deux lignes (téléphone).
@@ -69,5 +104,25 @@ export class App {
       observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  /** Place la pastille sous le lien actif (cachée sur l'accueil) ; `slide` : glisser depuis l'ancien lien. */
+  private placePill(slide: boolean): void {
+    const list = this.linkList().nativeElement;
+    const active = list.querySelector<HTMLElement>('a.active');
+    if (active === null) {
+      this.pill.update((pill) => ({ ...pill, visible: false, slide: false }));
+      return;
+    }
+    const link = active.getBoundingClientRect();
+    const origin = list.getBoundingClientRect();
+    this.pill.update((pill) => ({
+      x: link.left - origin.left,
+      y: link.top - origin.top,
+      width: link.width,
+      height: link.height,
+      visible: true,
+      slide: slide && pill.visible,
+    }));
   }
 }

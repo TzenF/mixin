@@ -9,7 +9,17 @@
         <circle class="hole" cx="16" cy="16" r="1.5" /></svg
       >Mixin</a
     >
-    <ul class="links">
+    <ul class="links" #linkList>
+      <li
+        class="pill"
+        aria-hidden="true"
+        data-testid="nav-pill"
+        [class.visible]="pill().visible"
+        [class.slide]="pill().slide"
+        [style.transform]="'translate(' + pill().x + 'px, ' + pill().y + 'px)'"
+        [style.width.px]="pill().width"
+        [style.height.px]="pill().height"
+      ></li>
       @for (link of links; track link.path) {
         <li>
           <a
