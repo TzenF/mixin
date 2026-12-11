@@ -1,0 +1,35 @@
+@use 'tokens' as t;
+
+// Barres cyan de hauteurs décalées : chacune monte et descend à son rythme.
+:host {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: t.$eq-bar-gap;
+  height: t.$eq-height;
+  margin-right: t.$space-2;
+  vertical-align: baseline;
+}
+
+span {
+  width: t.$eq-bar-width;
+  height: 100%;
+  border-radius: t.$eq-bar-width;
+  background: var(--color-primary);
+  box-shadow: var(--glow-sm);
+  transform-origin: bottom;
+  animation: bounce t.$duration-eq ease-in-out infinite alternate;
+
+  &:nth-child(2) {
+    animation-delay: calc(t.$duration-eq / -3);
+  }
+
+  &:nth-child(3) {
+    animation-delay: calc(t.$duration-eq / -1.5);
+  }
+}
+
+@keyframes bounce {
+  from {
+    transform: scaleY(0.25);
+  }
+}

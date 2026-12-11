@@ -33,6 +33,15 @@ svg {
   fill: none;
   stroke-linecap: round;
   @include m.chart-transition-color(stroke);
+  // Se dessine du départ vers l'arrivée, dans l'ordre du set (délai réglé en ligne), une fois à l'affichage.
+  stroke-dasharray: 1;
+  animation: draw t.$duration-draw ease-out backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 
 .warn-badge {

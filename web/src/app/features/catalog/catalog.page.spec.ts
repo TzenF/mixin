@@ -151,6 +151,11 @@ describe('CatalogPage', () => {
     player.state.set('playing');
     fixture.detectChanges();
     expect(rows()).toEqual([true, false]);
+    // Et l'égaliseur danse devant son titre.
+    const equalizers = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '[data-testid="track-row"] [data-testid="equalizer"]',
+    );
+    expect(equalizers.length).toBe(1);
   });
 
   it("l'interrupteur affiche tous les morceaux et l'inscrit dans l'URL", async () => {

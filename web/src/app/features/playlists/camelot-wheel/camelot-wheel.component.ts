@@ -18,6 +18,9 @@ const END_RING_RADIUS = NODE_RADIUS + 4;
 const WARNING_RADIUS = 8;
 /** Au-delà, le parcours devient une pelote : seules les tonalités jouées restent. */
 const MAX_PATH_ITEMS = 100;
+/** Les traits se dessinent l'un après l'autre (ms d'écart), en 1,5 s au plus pour tout le parcours. */
+const DRAW_STEP_MS = 120;
+const DRAW_TOTAL_MS = 1500;
 
 /** Une tonalité de la roue, jouée ou non. */
 interface WheelKey {
@@ -42,6 +45,8 @@ interface WheelMove {
   kind: 'ok' | 'warn' | 'unknown';
   /** Épaisseur selon le nombre de passages (1 à 3 fois et plus). */
   width: number;
+  /** Attente (ms) avant de se dessiner : les traits apparaissent dans l'ordre du set. */
+  delay: number;
 }
 
 /** Point de la roue au numéro `number` et au rayon `r`. */
@@ -184,11 +189,14 @@ export class CamelotWheelComponent {
       }
       pairs.set(id, pair);
     }
-    return [...pairs.entries()].map(([id, p]) => ({
+    // Map gardant l'ordre d'insertion : chaque paire est à la place de son premier passage dans le set.
+    const step = Math.min(DRAW_STEP_MS, DRAW_TOTAL_MS / Math.max(pairs.size, 1));
+    return [...pairs.entries()].map(([id, p], order) => ({
       id,
       ...movePath(p.from, p.to),
       kind: p.kind,
       width: Math.min(1 + p.count, 4),
+      delay: Math.round(order * step),
     }));
   });
 

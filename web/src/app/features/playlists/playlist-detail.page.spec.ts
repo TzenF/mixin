@@ -335,6 +335,41 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'undo')[0].textContent).toContain('Rétablir');
   });
 
+  it('allume un instant les morceaux qui viennent d’arriver (ici, un retrait annulé)', async () => {
+    const before = { ...PLAYLIST, items: PLAYLIST.items.slice(0, 2) };
+    const fixture = await render((req) =>
+      req.flush({ ...before, undo: { action: 'remove', saved_at: '2026-10-26T10:00:00Z' } }),
+    );
+    expect(all(fixture, 'item').filter((i) => i.classList.contains('arrived')).length).toBe(0);
+
+    all(fixture, 'undo')[0].click();
+    http.expectOne('/api/playlists/set/undo').flush(null, { status: 204, statusText: '' });
+    http.expectOne('/api/playlists/set').flush(PLAYLIST);
+    await fixture.whenStable();
+
+    const lit = all(fixture, 'item').map((i) => i.classList.contains('arrived'));
+    expect(lit).toEqual([false, false, true]);
+  });
+
+  it('fait couler l’enchaînement qui joue et danser l’égaliseur du morceau qui joue', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+
+    all(fixture, 'play-transition')[1].click();
+    fixture.detectChanges();
+    const playing = all(fixture, 'transition').map((t) => t.classList.contains('playing'));
+    expect(playing).toEqual([false, true]);
+
+    player.toggle('t1');
+    fixture.detectChanges();
+    expect(all(fixture, 'transition').some((t) => t.classList.contains('playing'))).toBe(false);
+    const items = all(fixture, 'item');
+    expect(items.map((i) => i.querySelector('[data-testid="equalizer"]') !== null)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it("n'affiche pas « Annuler » sur une importée", async () => {
     const undo = { action: 'add' as const, saved_at: '2026-10-26T10:00:00Z' };
     const fixture = await render((req) =>

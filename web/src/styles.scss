@@ -110,6 +110,20 @@ textarea,
   transition-property: color, background-color, border-color, box-shadow, opacity;
 }
 
+// Élément qui vient d'arriver (morceau inséré, retrait annulé…) : s'allume en cyan, puis s'éteint.
+.arrived {
+  animation: arrive t.$duration-arrive ease-out;
+}
+
+@keyframes arrive {
+  from {
+    background-color: var(--color-accent-soft);
+    box-shadow:
+      inset 0 0 0 t.$border-width var(--color-primary),
+      var(--glow-md);
+  }
+}
+
 // Moins d'animations demandé par le système : tout mouvement s'arrête (vinyle, barre fine, pastille, fondus).
 @media (prefers-reduced-motion: reduce) {
   *,

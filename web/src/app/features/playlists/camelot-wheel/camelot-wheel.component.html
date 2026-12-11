@@ -34,6 +34,8 @@
             [attr.class]="'move ' + m.kind"
             [attr.d]="m.path"
             [attr.stroke-width]="m.width"
+            pathLength="1"
+            [style.animation-delay.ms]="m.delay"
             data-testid="wheel-move"
           />
         }

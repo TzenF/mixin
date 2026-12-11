@@ -50,6 +50,14 @@ $font-weight-bold: 600;
 $duration-hover: 150ms; // survol, focus, case cochée : fondu des couleurs
 $duration-fast: 200ms;
 $duration-slide: 300ms; // pastille du menu qui glisse d'une page à l'autre
+$duration-arrive: 1.6s; // morceau qui vient d'arriver dans une playlist : s'allume puis s'éteint
+$duration-flow: 1.2s; // enchaînement en écoute : la lumière coule de A vers B
+$duration-draw: 500ms; // un trait de la roue de Camelot qui se dessine
+$duration-eq: 450ms; // une barre de l'égaliseur qui monte ou descend
+$eq-height: 0.75rem;
+$eq-bar-width: 3px;
+$eq-bar-gap: 2px;
+
 // --- Superpositions ---
 $z-topbar: 10; // menu collé en haut
 $z-compact-bar: 9; // barre fine d'une page, juste sous le menu

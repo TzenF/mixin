@@ -30,6 +30,7 @@ import { PlacementFinderComponent } from '../placement-finder/placement-finder.c
 import { TrackCorrectionComponent } from '../track-correction/track-correction.component';
 import { PlayButtonComponent } from '../play-button/play-button.component';
 import { FavoriteButtonComponent } from '../favorite-button/favorite-button.component';
+import { EqualizerComponent } from '../equalizer/equalizer.component';
 
 const PAGE_SIZE = 50;
 /** Délai entre la dernière frappe dans la recherche et l'appel à l'API. */
@@ -72,6 +73,7 @@ type State =
     DecimalPipe,
     AddToPlaylistComponent,
     FavoriteButtonComponent,
+    EqualizerComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
     PlacementFinderComponent,
