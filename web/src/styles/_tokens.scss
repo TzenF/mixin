@@ -47,6 +47,7 @@ $font-size-md: 1rem;
 $font-weight-bold: 600;
 
 // --- Animation et transparence ---
+$duration-hover: 150ms; // survol, focus, case cochée : fondu des couleurs
 $duration-fast: 200ms;
 $duration-slide: 300ms; // pastille du menu qui glisse d'une page à l'autre
 // --- Superpositions ---

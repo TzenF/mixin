@@ -97,3 +97,26 @@ button.small,
 .button.small {
   @include m.button-small;
 }
+
+// Survol, focus, case cochée : les couleurs, contours et halos changent en fondu, pas d'un coup. Écrit une fois
+// ici pour tous les contrôles (boutons des composants compris) : dans un mixin, il serait recopié dans chaque page.
+button,
+.button,
+input,
+select,
+textarea,
+.toggle {
+  transition-duration: t.$duration-hover;
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+
+// Moins d'animations demandé par le système : tout mouvement s'arrête (vinyle, barre fine, pastille, fondus).
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -67,17 +67,7 @@ svg {
   }
 }
 
-// Qui a demandé moins d'animations voit le bras posé, le disque immobile.
-@media (prefers-reduced-motion: reduce) {
-  .arm {
-    transition: none;
-  }
-
-  :host(.spinning) .record {
-    animation: none;
-  }
-}
-
+// Qui a demandé moins d'animations voit le bras posé, le disque immobile (règle globale de styles.scss).
 @keyframes spin {
   to {
     transform: rotate(1turn);

@@ -54,6 +54,8 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
   `class="secondary small"` pour les boutons texte d'une ligne de liste ou de tableau). Les pages ne les redéfinissent pas (sinon le même CSS
   est recopié dans chaque page et dépasse le budget de 4 ko). Un composant qui veut autre chose (carte cliquable,
   petit bouton ▶ ★…) le redéfinit dans son style, en fixant aussi son fond au survol.
+- Transitions des contrôles (survol, focus, case cochée, `$duration-hover`) et règle « moins d'animations » écrites
+  **une seule fois** dans `styles.scss` : un composant n'ajoute pas sa propre règle `prefers-reduced-motion`.
 - Boutons et champs ont la même hauteur (`$control-height`, `$control-height-sm`, mixin `control`) ; les groupes
   d'actions utilisent le mixin `toolbar` (espacement par `gap`, pas de `margin-left` dans les boutons).
 - Thème **sombre « platine »** (piste X des maquettes, appliqué le 11/12/2026 ; remplace le bleu et jaune temporaire) :
