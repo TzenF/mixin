@@ -7,9 +7,9 @@ const SIZE = 300;
 const CENTER = SIZE / 2;
 const RADIUS = { B: 112, A: 72 };
 const NODE_RADIUS = 17;
-/** Paliers de couleur (--color-seq-1 à 5) ; les paliers 1 et 2 sont clairs : texte marine, sinon blanc. */
+/** Paliers de couleur (--color-seq-1 à 5) ; les paliers 1 et 2 sont sombres : texte clair (--color-text), sinon foncé. */
 const STEPS = 5;
-const LIGHT_STEPS = 2;
+const DIM_STEPS = 2;
 /** Tonalités les moins fournies listées sous la roue. */
 const POOREST = 4;
 
@@ -79,9 +79,9 @@ export class KeyHeatmapComponent {
     () => this.keys().find((k) => k.key === this.active()) ?? null,
   );
 
-  /** Vrai si le nom de la tonalité doit être écrit en marine (palier clair ou case vide). */
-  protected darkText(k: HeatKey): boolean {
-    return k.step <= LIGHT_STEPS;
+  /** Vrai si le nom de la tonalité doit être écrit en clair (palier sombre ou case vide). */
+  protected lightText(k: HeatKey): boolean {
+    return k.step <= DIM_STEPS;
   }
 
   /** Ouvre le catalogue (tous les morceaux, Explorer compris) filtré sur cette tonalité. */

@@ -3,8 +3,8 @@
 //
 // Utilisation dans un composant :  @use 'mixins' as m;   puis   @include m.panel;
 //
-// Thème TEMPORAIRE (bleu et jaune) en attendant la maquette Figma : c'est ici et dans _tokens.scss qu'il se
-// remplacera, sans toucher aux pages.
+// Thème sombre « platine » (cyan, piste X des maquettes) : c'est ici et dans _tokens.scss qu'il se règle, sans
+// toucher aux pages. Halos néon réservés au titre, à l'action phare, à la page active et à ce qui joue.
 
 @use 'tokens' as t;
 
@@ -16,12 +16,19 @@
   padding: 0 t.$space-4;
 }
 
-/// Bloc encadré (carte, ligne de liste...).
+/// Bloc posé sur le fond (carte, ligne de liste...) : surface arrondie, sans bordure.
 @mixin panel {
-  padding: t.$space-2 t.$space-3;
-  border-radius: t.$radius-md;
+  padding: t.$space-3 t.$space-4;
+  border-radius: t.$radius-row;
   background: var(--color-surface);
-  box-shadow: t.$shadow-card;
+}
+
+/// Texte en police de titre : condensée, grasse, en capitales espacées.
+@mixin display-text {
+  font-family: t.$font-display;
+  font-weight: t.$font-weight-display;
+  letter-spacing: t.$letter-spacing-display;
+  text-transform: uppercase;
 }
 
 /// Couleurs d'état : success | danger | accent (jaune pâle, pour « en cours », « note cet enchaînement »).
@@ -65,7 +72,7 @@
   gap: t.$space-1;
   box-sizing: border-box;
   height: $height;
-  border-radius: t.$radius-md;
+  border-radius: t.$radius-pill;
   font: inherit;
   line-height: 1;
   white-space: nowrap;
@@ -87,53 +94,61 @@
   }
 }
 
-/// Bouton principal, bleu (fonctionne aussi sur un lien <a>).
+/// Bouton principal : pilule à contour cyan, texte en capitales (fonctionne aussi sur un lien <a>).
 @mixin button-primary {
   @include _button;
-  padding: 0 t.$space-4;
+  @include display-text;
+  padding: 0 t.$space-6;
+  font-size: t.$font-size-button;
   border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
+  background: transparent;
+  color: var(--color-primary);
 
   &:hover:not(:disabled) {
     border-color: var(--color-primary-hover);
-    background: var(--color-primary-hover);
+    background: var(--color-accent-soft);
+    color: var(--color-primary-hover);
   }
 }
 
-/// Couleurs d'un bouton secondaire (privé) : encadré, sur fond blanc, bleu au survol.
+/// Couleurs d'un bouton secondaire (privé) : contour discret, texte clair, cyan au survol.
 @mixin _secondary-colors {
-  border-color: var(--color-border);
-  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  background: transparent;
   color: var(--color-text);
 
-  // Fond fixé aussi au survol : sinon le survol du bouton principal (global, fond bleu foncé) prendrait le dessus.
+  // Fond fixé aussi au survol : sinon le survol du bouton principal (global, fond cyan sombre) prendrait le dessus.
   &:hover:not(:disabled) {
     border-color: var(--color-primary);
-    background: var(--color-surface);
+    background: transparent;
     color: var(--color-primary);
   }
 }
 
-/// Bouton secondaire : même forme que le principal, encadré, sur fond blanc.
+/// Bouton secondaire : même forme que le principal, contour discret.
 @mixin button-secondary {
   @include _button;
-  padding: 0 t.$space-4;
+  @include display-text;
+  padding: 0 t.$space-6;
+  font-size: t.$font-size-button;
   @include _secondary-colors;
 }
 
-/// Bouton jaune : UNE seule action phare par page (« Exporter vers Spotify », « Connecter Spotify »).
+/// Bouton cyan plein et lumineux : UNE seule action phare par page (« Exporter vers Spotify », « Connecter Spotify »).
 @mixin button-accent {
   @include _button;
-  padding: 0 t.$space-4;
+  @include display-text;
+  padding: 0 t.$space-6;
+  font-size: t.$font-size-button;
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  font-weight: t.$font-weight-bold;
+  box-shadow: var(--glow-md);
 
   &:hover:not(:disabled) {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+    color: var(--color-accent-contrast);
   }
 }
 
@@ -142,6 +157,9 @@
   @include _button(t.$control-height-sm);
   min-width: t.$control-height-sm;
   padding: 0 t.$space-2;
+  // Les boutons de base sont en capitales espacées : pas un symbole (▶ ★) ni un chiffre.
+  letter-spacing: normal;
+  text-transform: none;
   @include _secondary-colors;
 }
 
@@ -153,16 +171,17 @@
   gap: t.$space-2;
 }
 
-/// Petit bouton allumé (★ favori, ▶ en cours) : pastille jaune, texte marine (jamais de texte jaune sur clair).
+/// Petit bouton allumé (★ favori, ▶ en cours) : pastille cyan lumineuse, texte foncé (jamais de texte clair sur le cyan).
 @mixin icon-button-on {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
+  box-shadow: var(--glow-sm);
 
   &:hover:not(:disabled) {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+    color: var(--color-accent-contrast);
   }
 }
 
@@ -170,14 +189,15 @@
 @mixin field {
   @include control;
   justify-content: flex-start;
-  padding: 0 t.$space-2;
-  border: t.$border-width solid var(--color-border);
+  padding: 0 t.$space-4;
+  border: t.$border-width solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
   @include focus-ring;
 
   &:focus {
     border-color: var(--color-primary);
+    box-shadow: var(--glow-sm);
   }
 }
 
@@ -189,7 +209,7 @@
   gap: t.$space-2;
 }
 
-/// Barre de filtres : libellés au-dessus de leur champ, `.toggle` pour une case à cocher sur une ligne.
+/// Barre de filtres : libellés au-dessus de leur champ, `.toggle` = case à cocher dans une pilule qui s'allume.
 @mixin filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -206,7 +226,21 @@
 
   .toggle {
     @include checkbox-label;
-    height: t.$control-height;
+    @include control;
+    padding: 0 t.$space-4;
+    border: t.$border-width solid var(--color-border-strong);
+    cursor: pointer;
+
+    &:has(input:checked) {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      box-shadow: var(--glow-sm);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
   }
 
   input:not([type='checkbox']),
@@ -227,9 +261,11 @@
   line-height: inherit;
   align-items: stretch;
   justify-content: flex-start;
-  border: t.$border-width solid var(--color-border);
+  border: t.$border-width solid transparent;
   color: var(--color-text);
   font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
   text-align: left;
   cursor: pointer;
 
@@ -237,15 +273,16 @@
     border-color: var(--color-primary);
     background: var(--color-surface);
     color: var(--color-text);
+    box-shadow: var(--glow-sm);
   }
 }
 
-/// Petite étiquette en ligne (statut, source…) ; la couleur vient de `status` ou `text-muted`.
+/// Petite pastille en ligne (statut, source…) ; la couleur vient de `status` ou `text-muted`.
 @mixin badge {
   display: inline-flex;
   align-items: center;
   padding: 0 t.$space-2;
-  border-radius: t.$radius-sm;
+  border-radius: t.$radius-pill;
   white-space: nowrap;
 }
 
@@ -256,8 +293,9 @@
   bottom: 0;
   left: 0;
   height: t.$border-width * 3;
-  border-radius: t.$radius-sm;
+  border-radius: t.$radius-pill;
   background: var(--color-accent);
+  box-shadow: var(--glow-sm);
 }
 
 /// Texte secondaire, moins contrasté.
@@ -270,7 +308,7 @@
   color: var(--color-danger-text);
 }
 
-/// Couleur d'un enchaînement dans un graphique selon son état : `.ok` bleu, `.warn` rouge, `.unknown` discret.
+/// Couleur d'un enchaînement dans un graphique selon son état : `.ok` cyan, `.warn` rouge, `.unknown` discret.
 /// @param $property propriété colorée : stroke (trait), fill (flèche) ou background (clé de légende)
 @mixin chart-transition-color($property) {
   &.ok {
@@ -299,17 +337,19 @@
   }
 }
 
-/// Cadre d'un graphique (`figure` + `figcaption`) : carte encadrée, titre en gras.
+/// Cadre d'un graphique (`figure` + `figcaption`) : grande carte arrondie, titre en capitales.
 @mixin chart-figure {
   figure {
     @include panel;
     margin: 0;
-    border: t.$border-width solid var(--color-border);
+    padding: t.$space-4 t.$space-6;
+    border-radius: t.$radius-card;
   }
 
   figcaption {
     margin-bottom: t.$space-2;
-    font-weight: t.$font-weight-bold;
+    @include display-text;
+    font-size: t.$font-size-lg;
   }
 }
 
@@ -321,12 +361,14 @@
   flex-direction: column;
   gap: t.$space-1;
   max-width: t.$width-tooltip;
-  border: t.$border-width solid var(--color-border);
+  border: t.$border-width solid var(--color-border-strong);
+  border-radius: t.$radius-lg;
+  background: var(--color-surface-raised);
   font-size: t.$font-size-sm;
   pointer-events: none;
 }
 
-/// Palier d'une carte de chaleur : `.step-0` (vide, couleur du fond) puis `.step-1` à `.step-5` (clair → foncé).
+/// Palier d'une carte de chaleur : `.step-0` (vide, couleur du fond) puis `.step-1` à `.step-5` (sombre → lumineux).
 /// @param $property propriété colorée : fill (SVG) ou background (légende)
 @mixin heat-step($property) {
   &.step-0 {

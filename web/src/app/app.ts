@@ -10,7 +10,7 @@ interface NavLink {
   label: string;
 }
 
-/** Pages du menu (l'accueil est le titre « DJ Platform »). */
+/** Pages du menu (l'accueil est le nom « Mixin »). */
 export const NAV_LINKS: readonly NavLink[] = [
   { path: '/catalog', label: 'Catalogue' },
   { path: '/explore', label: 'Explorer' },
