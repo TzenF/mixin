@@ -132,8 +132,14 @@ app-hero h1 {
   margin-bottom: t.$space-4;
 }
 
+// Renommer : un champ et deux boutons sur une ligne (pas besoin de toute la barre de filtres).
 .rename {
-  @include m.filter-bar;
+  @include m.toolbar;
+  margin-bottom: t.$space-4;
+
+  input {
+    @include m.field;
+  }
 }
 
 .actions {

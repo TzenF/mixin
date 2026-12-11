@@ -222,9 +222,11 @@
 @mixin field {
   @include control;
   justify-content: flex-start;
-  padding: 0 t.$space-4;
+  // Marge de droite élargie par styles.scss pour une liste déroulante (place du chevron).
+  padding: 0 var(--field-padding-end, #{t.$space-4}) 0 t.$space-4;
   border: t.$border-width solid var(--color-border-strong);
-  background: var(--color-surface);
+  // background-color seulement : la flèche des listes déroulantes (styles.scss) est une image de fond.
+  background-color: var(--color-surface);
   color: var(--color-text);
   @include focus-ring;
 

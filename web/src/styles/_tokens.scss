@@ -69,7 +69,8 @@ $width-vinyl-mini: 3.5rem; // platine de la barre fine, sous le menu
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
 $control-height: 2.75rem; // 44 px : cible tactile minimale
 $control-height-row: 2rem; // boutons texte dans une ligne de liste ou de tableau (.small)
-$control-height-sm: 1.75rem; // petits boutons dans une ligne (▶, ★, ⇄, notes 1 à 5)
+$control-height-sm: 1.75rem;
+$select-arrow-size: 0.375rem; // chevron des listes déroulantes // petits boutons dans une ligne (▶, ★, ⇄, notes 1 à 5)
 
 // --- Graphiques (méthode dataviz : traits fins, quadrillage discret, anneau autour des points) ---
 $chart-stroke-width: 2px; // courbes
