@@ -71,6 +71,21 @@ describe('CamelotWheelComponent', () => {
     expect(all(fixture, 'wheel-end').map((e) => e.textContent?.trim())).toEqual(['début', 'fin']);
   });
 
+  it('dessine les traits dans l’ordre du set, l’un après l’autre', async () => {
+    const fixture = await render([
+      item(1, '8A', ADJACENT),
+      item(2, '9A', ADJACENT),
+      item(3, '10A', ADJACENT),
+      item(4, '9A', null),
+    ]);
+
+    const moves = all(fixture, 'wheel-move') as SVGPathElement[];
+    expect(moves.map((m) => m.getAttribute('pathLength'))).toEqual(['1', '1']);
+    const delays = moves.map((m) => parseFloat(m.style.animationDelay));
+    expect(delays[0]).toBe(0);
+    expect(delays[1]).toBeGreaterThan(delays[0]);
+  });
+
   it('signale une tonalité incompatible, mais pas un tempo trop loin', async () => {
     const fixture = await render([
       item(1, '8A', FAR_KEY),

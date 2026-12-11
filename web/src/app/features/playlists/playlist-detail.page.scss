@@ -116,6 +116,23 @@ ol {
   &.warn::before {
     border-left: t.$chart-stroke-width dashed var(--color-danger-text);
   }
+
+  // En écoute : une lumière descend le long du trait, de A vers B.
+  &.playing::before {
+    width: t.$chart-stroke-width;
+    border: 0;
+    // Fond sombre et une lumière vive qui descend : sur un trait déjà cyan, elle ne se verrait pas.
+    background: linear-gradient(transparent, var(--color-primary-hover), transparent) 0 0 / 100% 60%
+      repeat-y var(--color-accent-soft);
+    box-shadow: var(--glow-md);
+    animation: flow t.$duration-flow linear infinite;
+  }
+}
+
+@keyframes flow {
+  to {
+    background-position-y: 200%;
+  }
 }
 
 app-hero h1 {

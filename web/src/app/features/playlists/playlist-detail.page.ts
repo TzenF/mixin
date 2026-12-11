@@ -33,6 +33,7 @@ import { SetDurationComponent } from './set-duration/set-duration.component';
 import { CamelotWheelComponent } from './camelot-wheel/camelot-wheel.component';
 import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-button.component';
 import { HeroComponent } from '../../shared/hero/hero.component';
+import { EqualizerComponent } from '../../shared/equalizer/equalizer.component';
 import { formatClock, playedDuration } from '../../shared/duration';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistTextFormat, playlistFileName, playlistText } from '../../shared/playlist-text';
@@ -63,6 +64,7 @@ type State =
     CdkDragHandle,
     FavoriteButtonComponent,
     HeroComponent,
+    EqualizerComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
     PlayTransitionButtonComponent,
@@ -144,6 +146,23 @@ export class PlaylistDetailPage {
     return this.trackIds().has(id);
   });
 
+  /** Morceau qui joue seul (son égaliseur danse), ou null. */
+  protected readonly playingTrackId = computed(() => {
+    const current = this.player.current();
+    return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
+  });
+
+  /** Enchaînement qui joue, « A>B » (sa ligne coule de A vers B), ou null. */
+  protected readonly playingTransition = computed(() => {
+    const current = this.player.current();
+    return current?.kind === 'transition' && this.player.state() === 'playing'
+      ? `${current.fromId}>${current.toId}`
+      : null;
+  });
+
+  /** Éléments apparus au dernier rechargement (pont, chemin, retrait annulé…) : ils s'allument un instant. */
+  protected readonly arrived = signal<ReadonlySet<number>>(new Set());
+
   /** Nombre d'enchaînements à vérifier (⚠) et inconnus. */
   protected readonly counts = computed(() => {
     const transitions = this.rows().flatMap((r) => (r.transition ? [r.transition] : []));
@@ -202,7 +221,17 @@ export class PlaylistDetailPage {
   /** Recharge la playlist sans afficher « Chargement… » (après un déplacement ou un retrait). */
   private reload(): void {
     this.service.get(this.playlistId).subscribe({
-      next: (playlist) => this.state.set({ kind: 'ready', playlist }),
+      next: (playlist) => {
+        const before = this.playlist();
+        const known = new Set(before?.items.map((i) => i.item_id));
+        // Au premier chargement, rien n'« arrive » : tout est déjà là.
+        this.arrived.set(
+          new Set(
+            before ? playlist.items.filter((i) => !known.has(i.item_id)).map((i) => i.item_id) : [],
+          ),
+        );
+        this.state.set({ kind: 'ready', playlist });
+      },
       error: (err: HttpErrorResponse) => {
         if (err.status === 401) {
           this.state.set({ kind: 'disconnected' });

@@ -179,7 +179,7 @@
       >
         @for (row of rows(); track row.item.item_id; let i = $index) {
           <li cdkDrag [cdkDragData]="row.item" class="entry">
-            <div class="track" data-testid="item">
+            <div class="track" [class.arrived]="arrived().has(row.item.item_id)" data-testid="item">
               @if (playlist.source_provider === null) {
                 <span
                   cdkDragHandle
@@ -201,6 +201,9 @@
                 [trackId]="row.item.track.id"
                 [favorite]="row.item.track.favorite"
               />
+              @if (playingTrackId() === row.item.track.id) {
+                <app-equalizer />
+              }
               <span class="what">
                 <span class="title">{{ row.item.track.title }}</span>
                 <span class="hint">{{ row.item.track.artists.join(', ') }}</span>
@@ -238,7 +241,11 @@
               <app-track-correction [track]="row.item.track" (corrected)="onCorrected()" />
             </div>
             @if (row.transition; as t) {
-              <p [class]="'transition toolbar ' + t.kind" data-testid="transition">
+              <p
+                [class]="'transition toolbar ' + t.kind"
+                [class.playing]="playingTransition() === row.item.track.id + '>' + row.nextTrackId"
+                data-testid="transition"
+              >
                 <span data-testid="transition-text">{{ t.text }}</span>
                 @if (row.nextTrackId; as next) {
                   <app-play-transition-button [fromId]="row.item.track.id" [toId]="next" />
