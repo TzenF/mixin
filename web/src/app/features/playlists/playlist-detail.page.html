@@ -23,122 +23,131 @@
   }
 
   @if (playlist(); as playlist) {
-    @if (renaming()) {
-      <form class="rename" (submit)="$event.preventDefault(); rename(name)">
-        <input
-          #name
-          type="text"
-          maxlength="100"
-          [value]="playlist.name"
-          aria-label="Nom de la playlist"
-          data-testid="rename-input"
-        />
-        <button type="submit" data-testid="rename-save">Enregistrer</button>
-        <button type="button" class="secondary" (click)="renaming.set(false)">Annuler</button>
-      </form>
-    } @else {
-      <h1>{{ playlist.name }}</h1>
-    }
-
-    <p class="actions">
-      @if (undoLabel(); as label) {
-        <button type="button" class="secondary" (click)="undo()" data-testid="undo">
-          {{ label }}
-        </button>
+    <app-hero [spinning]="spinning()">
+      @if (renaming()) {
+        <form class="rename" (submit)="$event.preventDefault(); rename(name)">
+          <input
+            #name
+            type="text"
+            maxlength="100"
+            [value]="playlist.name"
+            aria-label="Nom de la playlist"
+            data-testid="rename-input"
+          />
+          <button type="submit" data-testid="rename-save">Enregistrer</button>
+          <button type="button" class="secondary" (click)="renaming.set(false)">Annuler</button>
+        </form>
+      } @else {
+        <p class="eyebrow">Playlist</p>
+        <h1>{{ playlist.name }}</h1>
       }
-      @if (playlist.source_provider === null) {
-        @if (!renaming()) {
-          <button type="button" class="secondary" (click)="renaming.set(true)" data-testid="rename">
-            Renommer
+
+      <p class="hint" data-testid="summary">
+        {{ playlist.items.length }} titre{{ playlist.items.length > 1 ? 's' : '' }} ·
+        {{ counts().warn }} enchaînement{{ counts().warn > 1 ? 's' : '' }} ⚠
+        @if (counts().unknown > 0) {
+          · {{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}
+        }
+        @if (playlist.source_provider === 'spotify') {
+          · <span class="badge" data-testid="imported">Importée de Spotify : lecture seule</span>
+        }
+      </p>
+
+      <p class="actions">
+        @if (undoLabel(); as label) {
+          <button type="button" class="secondary" (click)="undo()" data-testid="undo">
+            {{ label }}
           </button>
         }
-        @if (currentPlaylist.current()?.id === playlist.id) {
-          <span class="badge current" data-testid="is-current">Playlist en cours</span>
-        } @else {
+        @if (playlist.source_provider === null) {
+          @if (!renaming()) {
+            <button
+              type="button"
+              class="secondary"
+              (click)="renaming.set(true)"
+              data-testid="rename"
+            >
+              Renommer
+            </button>
+          }
+          @if (currentPlaylist.current()?.id === playlist.id) {
+            <span class="badge current" data-testid="is-current">Playlist en cours</span>
+          } @else {
+            <button
+              type="button"
+              class="secondary"
+              (click)="makeCurrent()"
+              data-testid="make-current"
+            >
+              En cours
+            </button>
+          }
+        }
+        @if (playlist.source_provider === null) {
           <button
             type="button"
-            class="secondary"
-            (click)="makeCurrent()"
-            data-testid="make-current"
+            class="accent"
+            [disabled]="exporting() || playlist.items.length === 0"
+            (click)="exportToSpotify()"
+            data-testid="export-spotify"
           >
-            En cours
+            {{
+              exporting()
+                ? 'Export…'
+                : playlist.spotify_export
+                  ? 'Mettre à jour sur Spotify'
+                  : 'Exporter vers Spotify'
+            }}
           </button>
         }
-      }
-      @if (playlist.source_provider === null) {
         <button
           type="button"
-          class="accent"
-          [disabled]="exporting() || playlist.items.length === 0"
-          (click)="exportToSpotify()"
-          data-testid="export-spotify"
+          class="secondary"
+          [disabled]="playlist.items.length === 0"
+          (click)="downloadText('detailed')"
+          title="BPM, tonalité et enchaînements, pour préparer le set"
+          data-testid="download-detailed"
         >
-          {{
-            exporting()
-              ? 'Export…'
-              : playlist.spotify_export
-                ? 'Mettre à jour sur Spotify'
-                : 'Exporter vers Spotify'
-          }}
+          TXT détaillé
         </button>
-      }
-      <button
-        type="button"
-        class="secondary"
-        [disabled]="playlist.items.length === 0"
-        (click)="downloadText('detailed')"
-        title="BPM, tonalité et enchaînements, pour préparer le set"
-        data-testid="download-detailed"
-      >
-        TXT détaillé
-      </button>
-      <button
-        type="button"
-        class="secondary"
-        [disabled]="playlist.items.length === 0"
-        (click)="downloadText('tracklist')"
-        title="Artistes et titres seulement, pour partager la tracklist"
-        data-testid="download-tracklist"
-      >
-        Tracklist
-      </button>
-      <button type="button" class="secondary" (click)="duplicate()" data-testid="duplicate">
-        {{ playlist.source_provider === null ? 'Dupliquer' : 'Dupliquer pour modifier' }}
-      </button>
-      <button type="button" class="secondary" (click)="remove(playlist)" data-testid="delete">
-        Supprimer
-      </button>
-    </p>
-    @if (actionError(); as message) {
-      <p class="error" data-testid="action-error">{{ message }}</p>
-    }
-    @if (exportOutcome(); as o) {
-      <p class="result" data-testid="export-result">
-        {{ o.created ? 'Playlist créée sur Spotify' : 'Playlist mise à jour sur Spotify' }} :
-        {{ o.exported }} titre{{ o.exported > 1 ? 's' : '' }}
-        @if (o.skipped > 0) {
-          · {{ o.skipped }} ignoré{{ o.skipped > 1 ? 's' : '' }} (pas sur Spotify)
-        }
-      </p>
-    }
-    @if (playlist.spotify_export; as e) {
-      <p class="hint" data-testid="spotify-export">
-        Exportée le {{ e.exported_at | date: "dd/MM/yyyy 'à' HH:mm" }} ·
-        <a [href]="e.url" target="_blank" rel="noopener" data-testid="open-spotify"
-          >Ouvrir dans Spotify</a
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="playlist.items.length === 0"
+          (click)="downloadText('tracklist')"
+          title="Artistes et titres seulement, pour partager la tracklist"
+          data-testid="download-tracklist"
         >
+          Tracklist
+        </button>
+        <button type="button" class="secondary" (click)="duplicate()" data-testid="duplicate">
+          {{ playlist.source_provider === null ? 'Dupliquer' : 'Dupliquer pour modifier' }}
+        </button>
+        <button type="button" class="secondary" (click)="remove(playlist)" data-testid="delete">
+          Supprimer
+        </button>
       </p>
-    }
-    <p class="hint" data-testid="summary">
-      {{ playlist.items.length }} titre{{ playlist.items.length > 1 ? 's' : '' }} ·
-      {{ counts().warn }} enchaînement{{ counts().warn > 1 ? 's' : '' }} ⚠
-      @if (counts().unknown > 0) {
-        · {{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}
+      @if (actionError(); as message) {
+        <p class="error" data-testid="action-error">{{ message }}</p>
       }
-      @if (playlist.source_provider === 'spotify') {
-        · <span class="badge" data-testid="imported">Importée de Spotify : lecture seule</span>
+      @if (exportOutcome(); as o) {
+        <p class="result" data-testid="export-result">
+          {{ o.created ? 'Playlist créée sur Spotify' : 'Playlist mise à jour sur Spotify' }} :
+          {{ o.exported }} titre{{ o.exported > 1 ? 's' : '' }}
+          @if (o.skipped > 0) {
+            · {{ o.skipped }} ignoré{{ o.skipped > 1 ? 's' : '' }} (pas sur Spotify)
+          }
+        </p>
       }
-    </p>
+      @if (playlist.spotify_export; as e) {
+        <p class="hint" data-testid="spotify-export">
+          Exportée le {{ e.exported_at | date: "dd/MM/yyyy 'à' HH:mm" }} ·
+          <a [href]="e.url" target="_blank" rel="noopener" data-testid="open-spotify"
+            >Ouvrir dans Spotify</a
+          >
+        </p>
+      }
+    </app-hero>
 
     @if (playlist.items.length > 0) {
       <app-set-duration [playlist]="playlist" (changed)="onDurationChanged()" />
@@ -198,11 +207,15 @@
                 <span class="hint">{{ row.item.track.artists.join(', ') }}</span>
               </span>
               <span class="values">
-                {{ row.item.track.bpm === null ? '—' : (row.item.track.bpm | number: '1.1-1') }} BPM
-                ·
-                {{ row.item.track.camelot ?? '—' }}
+                <span class="pill"
+                  >{{
+                    row.item.track.bpm === null ? '—' : (row.item.track.bpm | number: '1.1-1')
+                  }}
+                  BPM</span
+                >
+                <span class="pill key">{{ row.item.track.camelot ?? '—' }}</span>
                 @if (row.duration) {
-                  · {{ row.duration }}
+                  <span class="duration">{{ row.duration }}</span>
                 }
               </span>
               <button

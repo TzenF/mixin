@@ -48,6 +48,9 @@ $font-weight-bold: 600;
 
 // --- Animation et transparence ---
 $duration-fast: 200ms;
+$duration-slow: 600ms; // bras du vinyle qui se pose
+$duration-spin: 1.8s; // un tour de vinyle (33 tours ≈ 1,8 s)
+$opacity-shine: 0.06; // reflet sur le vinyle
 $opacity-placeholder: 0.4; // place libérée pendant un glisser-déposer
 $opacity-disabled: 0.5; // bouton désactivé
 
@@ -57,6 +60,7 @@ $width-card: 14rem; // largeur minimale d'une carte de l'accueil
 $width-narrow: 32rem;
 $width-tooltip: 16rem; // infobulle d'un graphique
 $width-page: 72rem;
+$width-vinyl: 13rem; // vinyle de l'en-tête d'une playlist
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
 $control-height: 2.75rem; // 44 px : cible tactile minimale
@@ -69,6 +73,11 @@ $chart-ring-width: 2px; // anneau couleur du fond autour des points
 $chart-dash: 4px 4px; // trait d'un enchaînement pas encore recalculé (aperçu d'un déplacement)
 $chart-height: 10rem; // hauteur de la zone des barres d'un histogramme
 $chart-bar-max-width: 24px; // une barre ne remplit jamais toute sa place (méthode dataviz)
+
+// --- Vinyle (SVG, unités du viewBox) ---
+$arm-width: 4px; // bras de lecture
+$arm-rest-angle: -6deg; // bras écarté du disque, au repos
+$arm-play-angle: 14deg; // tête posée sur les sillons
 
 // --- Ombre des cartes ---
 $shadow-card: 0 1px 3px rgb(0 0 0 / 40%);

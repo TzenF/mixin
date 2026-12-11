@@ -31,6 +31,31 @@
   text-transform: uppercase;
 }
 
+/// Grand cadre d'en-tête d'une page : surface arrondie, liseré cyan et halo (un seul par page).
+@mixin hero-frame {
+  padding: t.$space-6 t.$space-8;
+  border: t.$border-width solid var(--color-primary);
+  border-radius: t.$radius-hero;
+  background: var(--color-surface);
+  box-shadow: var(--glow-md);
+}
+
+/// Titre néon : cyan, avec un halo (le titre d'un cadre d'en-tête, pas tous les titres).
+@mixin neon-title {
+  color: var(--color-primary);
+  text-shadow: var(--glow-text);
+}
+
+/// Petit surtitre en capitales espacées, discret (« Playlist » au-dessus du nom).
+@mixin eyebrow {
+  margin: 0 0 t.$space-1;
+  color: var(--color-text-muted);
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-bold;
+  letter-spacing: t.$letter-spacing-display * 2;
+  text-transform: uppercase;
+}
+
 /// Couleurs d'état : success | danger | accent (jaune pâle, pour « en cours », « note cet enchaînement »).
 /// @param $kind type d'état
 @mixin status($kind) {
