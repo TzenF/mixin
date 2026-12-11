@@ -456,8 +456,9 @@ enregistrer des courbes d'égaliseur par transition.
 
 À faire (ajouté le 29/11/2026, ordre et plan à valider avant de coder) :
 - **Vrai front, vraie identité visuelle** : piste X choisie sur les maquettes (pas de Figma). Fait le 11/12/2026 :
-  polices, tokens, mixins, menu, nom « Mixin ». Vinyle et en-tête de la playlist faits le 11/12/2026. Reste, un composant à la
-  fois : Catalogue, Accueil (refonte : données à charger en plus).
+  polices, tokens, mixins, menu, nom « Mixin ». Vinyle, en-tête de la playlist, Catalogue et Accueil (salut, playlist en cours à
+  reprendre, analyses en attente) faits le 11/12/2026. À décider : boutons des lignes (pilules de 44 px lourdes
+  dans un tableau ; menu « ⋯ » de la maquette ou boutons plus petits), tableau du Catalogue sur téléphone.
 - **Système de compte à nous** (décidé le 29/11/2026 avec `/grill-me`) : pour que d'autres (amis DJ, recruteurs)
   utilisent l'appli sans Spotify ; Spotify devient un compte associé (import, export). **Codé juste avant la mise en
   ligne**, une étape à la fois, plan validé avant chacune :
