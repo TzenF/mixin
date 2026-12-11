@@ -9,7 +9,7 @@
     {{ state().kind === 'closed' ? '+ Pont' : 'Fermer' }}
   </button>
 } @else {
-  <button type="button" class="secondary" (click)="toggle()" data-testid="find-bridge">
+  <button type="button" class="secondary small" (click)="toggle()" data-testid="find-bridge">
     {{ state().kind === 'closed' ? 'Trouver un pont' : 'Fermer' }}
   </button>
 }

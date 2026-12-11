@@ -64,6 +64,7 @@ $width-vinyl: 13rem; // vinyle de l'en-tête d'une playlist
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
 $control-height: 2.75rem; // 44 px : cible tactile minimale
+$control-height-row: 2rem; // boutons texte dans une ligne de liste ou de tableau (.small)
 $control-height-sm: 1.75rem; // petits boutons dans une ligne (▶, ★, ⇄, notes 1 à 5)
 
 // --- Graphiques (méthode dataviz : traits fins, quadrillage discret, anneau autour des points) ---
