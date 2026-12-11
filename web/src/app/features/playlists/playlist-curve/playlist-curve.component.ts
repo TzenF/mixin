@@ -24,6 +24,11 @@ const MAX_X_LABELS = 12;
 const DEFAULT_WIDTH = 720;
 /** Distance (px) jusqu'à laquelle un appui saisit un point pour le déplacer. */
 const GRAB_RADIUS = 16;
+/** Écarts (px) entre un point et l'étiquette de son BPM : au-dessus, au-dessous, à côté. */
+const LABEL_ABOVE = 12;
+const LABEL_BELOW = 20;
+const LABEL_SIDE = 8;
+const LABEL_BASELINE = 4;
 /** Compteur des identifiants du texte d'aide (une page peut afficher plusieurs courbes). */
 let nextHelpId = 0;
 
@@ -218,11 +223,8 @@ export class PlaylistCurveComponent {
     const lowest = analysed.reduce((a, b) => (bpm(b) < bpm(a) ? b : a));
     const highest = analysed.reduce((a, b) => (bpm(b) > bpm(a) ? b : a));
     return bpm(lowest) === bpm(highest)
-      ? [{ point: highest, above: true }]
-      : [
-          { point: lowest, above: false },
-          { point: highest, above: true },
-        ];
+      ? [this.labelOf(highest, true)]
+      : [this.labelOf(lowest, false), this.labelOf(highest, true)];
   });
 
   /** Morceau survolé, avec le texte de l'enchaînement vers le suivant. */
@@ -397,6 +399,24 @@ export class PlaylistCurveComponent {
     return points.length === 0
       ? undefined
       : points.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
+  }
+
+  /**
+   * Place de l'étiquette d'un extrême : au-dessus ou au-dessous du point ; à côté quand le dessous
+   * déborderait du tracé (elle chevaucherait les numéros de l'axe).
+   */
+  private labelOf(point: CurvePoint, above: boolean) {
+    const y = point.y ?? 0;
+    if (above || y + LABEL_BELOW <= HEIGHT - MARGIN.bottom) {
+      return { point, x: point.x, y: y + (above ? -LABEL_ABOVE : LABEL_BELOW), anchor: 'middle' };
+    }
+    const right = point.x + LABEL_SIDE * 6 < this.width() - MARGIN.right;
+    return {
+      point,
+      x: point.x + (right ? LABEL_SIDE : -LABEL_SIDE),
+      y: y + LABEL_BASELINE,
+      anchor: right ? 'start' : 'end',
+    };
   }
 
   /** Hauteur (px) d'un BPM sur l'axe. */

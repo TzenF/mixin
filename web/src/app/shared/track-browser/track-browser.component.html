@@ -143,139 +143,143 @@
   }
   @if (range(); as r) {
     <p class="hint" data-testid="range">{{ r.from }}–{{ r.to }} sur {{ r.total }}</p>
-    <table data-testid="tracks">
-      <thead>
-        <tr>
-          @if (mode() === 'explore') {
-            <th scope="col" class="number">#</th>
-          }
-          <th scope="col" aria-label="Écouter et favori"></th>
-          <th scope="col">Titre</th>
-          <th scope="col">Artistes</th>
-          <th scope="col" class="number">BPM</th>
-          <th scope="col">Tonalité</th>
-          <th scope="col">Analyse</th>
-          <th scope="col" aria-label="Actions"></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (track of page.items; track track.id) {
-          <tr data-testid="track-row" [class.playing]="playingId() === track.id">
+    <div class="table-scroll">
+      <table data-testid="tracks">
+        <thead>
+          <tr>
             @if (mode() === 'explore') {
-              <td class="number" data-testid="rank">{{ track.rank ?? '' }}</td>
+              <th scope="col" class="number">#</th>
             }
-            <td>
-              <span class="toolbar">
-                <app-play-button
-                  [trackId]="track.id"
-                  [noPreview]="track.analysis_status === 'no_preview'"
-                />
-                <app-favorite-button [trackId]="track.id" [favorite]="track.favorite" />
-              </span>
-            </td>
-            <td>
-              {{ track.title }}
-              @if (mode() === 'explore' && !track.mine) {
-                <span class="badge new" data-testid="new-badge">Nouveau</span>
+            <th scope="col" aria-label="Écouter et favori"></th>
+            <th scope="col">Titre</th>
+            <th scope="col">Artistes</th>
+            <th scope="col" class="number">BPM</th>
+            <th scope="col">Tonalité</th>
+            <th scope="col">Analyse</th>
+            <th scope="col" aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (track of page.items; track track.id) {
+            <tr data-testid="track-row" [class.playing]="playingId() === track.id">
+              @if (mode() === 'explore') {
+                <td class="number" data-testid="rank">{{ track.rank ?? '' }}</td>
               }
-              @if (track.fit_count; as count) {
-                <span
-                  class="badge fit"
-                  [title]="
-                    'S\'enchaîne avec ' +
-                    count +
-                    ' morceau' +
-                    (count > 1 ? 'x' : '') +
-                    ' de ta playlist en cours'
-                  "
-                  data-testid="fit-badge"
-                  >↔ {{ count }} morceau{{ count > 1 ? 'x' : '' }}</span
-                >
-              }
-            </td>
-            <td class="muted">{{ track.artists.join(', ') }}</td>
-            <td class="number" data-testid="bpm">
-              {{ track.bpm === null ? '—' : (track.bpm | number: '1.1-1') }}
-              @if (track.bpm_source === 'manual') {
-                <span class="corrected" data-testid="bpm-corrected" title="Corrigé par toi"
-                  >corrigé</span
-                >
-              }
-            </td>
-            <td class="key">
-              <span class="toolbar">
-                <span [class.key-pill]="track.camelot !== null" data-testid="camelot">{{ track.camelot ?? '—' }}</span>
-                @if (track.key_source === 'manual') {
-                  <span class="corrected" data-testid="corrected" title="Corrigée par toi"
-                    >corrigée</span
+              <td>
+                <span class="toolbar">
+                  <app-play-button
+                    [trackId]="track.id"
+                    [noPreview]="track.analysis_status === 'no_preview'"
+                  />
+                  <app-favorite-button [trackId]="track.id" [favorite]="track.favorite" />
+                </span>
+              </td>
+              <td>
+                {{ track.title }}
+                @if (mode() === 'explore' && !track.mine) {
+                  <span class="badge new" data-testid="new-badge">Nouveau</span>
+                }
+                @if (track.fit_count; as count) {
+                  <span
+                    class="badge fit"
+                    [title]="
+                      'S\'enchaîne avec ' +
+                      count +
+                      ' morceau' +
+                      (count > 1 ? 'x' : '') +
+                      ' de ta playlist en cours'
+                    "
+                    data-testid="fit-badge"
+                    >↔ {{ count }} morceau{{ count > 1 ? 'x' : '' }}</span
                   >
                 }
-                <button
-                  type="button"
-                  class="flip"
-                  title="Inverser majeur/mineur (même tonique)"
-                  aria-label="Inverser majeur/mineur"
-                  [disabled]="track.camelot === null || flipping() === track.id"
-                  (click)="flipMode(track)"
-                  data-testid="flip-mode"
-                >
-                  ⇄
-                </button>
-              </span>
-            </td>
-            <td>
-              @if (track.analysis_status === 'not_requested') {
-                <button
-                  type="button"
-                  class="secondary small"
-                  title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
-                  (click)="requestAnalysis(track)"
-                  data-testid="request-analysis"
-                >
-                  Analyser
-                </button>
-              } @else {
-                <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
-                  {{ statusLabels[track.analysis_status] }}
+              </td>
+              <td class="muted">{{ track.artists.join(', ') }}</td>
+              <td class="number" data-testid="bpm">
+                {{ track.bpm === null ? '—' : (track.bpm | number: '1.1-1') }}
+                @if (track.bpm_source === 'manual') {
+                  <span class="corrected" data-testid="bpm-corrected" title="Corrigé par toi"
+                    >corrigé</span
+                  >
+                }
+              </td>
+              <td class="key">
+                <span class="toolbar">
+                  <span [class.key-pill]="track.camelot !== null" data-testid="camelot">{{
+                    track.camelot ?? '—'
+                  }}</span>
+                  @if (track.key_source === 'manual') {
+                    <span class="corrected" data-testid="corrected" title="Corrigée par toi"
+                      >corrigée</span
+                    >
+                  }
+                  <button
+                    type="button"
+                    class="flip"
+                    title="Inverser majeur/mineur (même tonique)"
+                    aria-label="Inverser majeur/mineur"
+                    [disabled]="track.camelot === null || flipping() === track.id"
+                    (click)="flipMode(track)"
+                    data-testid="flip-mode"
+                  >
+                    ⇄
+                  </button>
                 </span>
-              }
-            </td>
-            <td>
-              <span class="toolbar">
-                <button
-                  type="button"
-                  class="secondary small"
-                  (click)="openSuggestions(track)"
-                  data-testid="open-suggestions"
-                >
-                  Suggestions
-                </button>
-                <app-add-to-playlist [trackId]="track.id" />
-                @if (track.fit_count && currentPlaylist.current()) {
+              </td>
+              <td>
+                @if (track.analysis_status === 'not_requested') {
                   <button
                     type="button"
                     class="secondary small"
-                    [attr.aria-expanded]="placing() === track.id"
-                    (click)="togglePlacing(track)"
-                    data-testid="open-placements"
+                    title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
+                    (click)="requestAnalysis(track)"
+                    data-testid="request-analysis"
                   >
-                    Où le placer ?
+                    Analyser
                   </button>
+                } @else {
+                  <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
+                    {{ statusLabels[track.analysis_status] }}
+                  </span>
                 }
-                <app-track-correction [track]="track" (corrected)="onCorrected($event)" />
-              </span>
-            </td>
-          </tr>
-          @if (placing() === track.id) {
-            <tr class="placing" data-testid="placements-row">
-              <td [attr.colspan]="mode() === 'explore' ? 8 : 7">
-                <app-placement-finder [trackId]="track.id" (inserted)="onPlaced()" />
+              </td>
+              <td>
+                <span class="toolbar">
+                  <button
+                    type="button"
+                    class="secondary small"
+                    (click)="openSuggestions(track)"
+                    data-testid="open-suggestions"
+                  >
+                    Suggestions
+                  </button>
+                  <app-add-to-playlist [trackId]="track.id" />
+                  @if (track.fit_count && currentPlaylist.current()) {
+                    <button
+                      type="button"
+                      class="secondary small"
+                      [attr.aria-expanded]="placing() === track.id"
+                      (click)="togglePlacing(track)"
+                      data-testid="open-placements"
+                    >
+                      Où le placer ?
+                    </button>
+                  }
+                  <app-track-correction [track]="track" (corrected)="onCorrected($event)" />
+                </span>
               </td>
             </tr>
+            @if (placing() === track.id) {
+              <tr class="placing" data-testid="placements-row">
+                <td [attr.colspan]="mode() === 'explore' ? 8 : 7">
+                  <app-placement-finder [trackId]="track.id" (inserted)="onPlaced()" />
+                </td>
+              </tr>
+            }
           }
-        }
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   } @else {
     <p class="hint" data-testid="empty">Aucun morceau ne correspond à ces filtres.</p>
   }

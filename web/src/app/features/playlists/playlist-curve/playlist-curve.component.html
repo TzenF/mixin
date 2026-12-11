@@ -96,9 +96,9 @@
         @for (e of extremes(); track e.point.index) {
           <text
             class="label"
-            [attr.x]="e.point.x"
-            [attr.y]="(e.point.y ?? 0) + (e.above ? -12 : 20)"
-            text-anchor="middle"
+            [attr.x]="e.x"
+            [attr.y]="e.y"
+            [attr.text-anchor]="e.anchor"
             data-testid="curve-extreme"
           >
             {{ e.point.item.track.bpm | number: '1.0-1' }}

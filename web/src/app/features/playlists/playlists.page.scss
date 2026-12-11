@@ -24,6 +24,7 @@ ul {
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: t.$space-2;
   margin-bottom: t.$space-2;
@@ -32,7 +33,7 @@ ul {
 button.playlist {
   @include m.card-button;
   display: flex;
-  flex: 1;
+  flex: 1 1 t.$width-card;
   justify-content: space-between;
   align-items: center;
 }
