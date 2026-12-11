@@ -74,3 +74,9 @@ button.accent,
 .button.accent {
   @include m.button-accent;
 }
+
+// Taille compacte, à combiner avec une variante : class="secondary small" dans les lignes d'une liste.
+button.small,
+.button.small {
+  @include m.button-small;
+}

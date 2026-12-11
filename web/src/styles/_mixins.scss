@@ -177,6 +177,14 @@
   }
 }
 
+/// Bouton texte compact, pour les lignes d'une liste ou d'un tableau (« Suggestions », « Corriger »…) : ne change
+/// que la taille, la couleur reste celle de la variante.
+@mixin button-small {
+  height: t.$control-height-row;
+  padding: 0 t.$space-3;
+  font-size: t.$font-size-md;
+}
+
 /// Petit bouton d'action dans une ligne (▶, ★, ⇄, notes 1 à 5…) : plus bas, carré au minimum.
 @mixin icon-button {
   @include _button(t.$control-height-sm);

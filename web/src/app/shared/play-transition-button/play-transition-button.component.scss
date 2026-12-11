@@ -8,8 +8,8 @@
 
 button {
   @include m.button-secondary;
+  @include m.button-small;
   padding: 0 t.$space-2;
-  font-size: t.$font-size-sm;
 
   &.error {
     @include m.text-danger;

@@ -50,7 +50,8 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
   Un motif utilisé par deux composants **devient un mixin** dans ce fichier, avec un commentaire `///`.
 - Couleurs = variables CSS (`var(--color-…)`), pour permettre un thème sombre plus tard.
 - **Boutons de base définis une seule fois** dans `web/src/styles.scss` : `button` / `.button` (pilule à contour
-  cyan), `.secondary` (contour discret), `.accent` (cyan plein et lumineux, **une** action phare par page). Les pages ne les redéfinissent pas (sinon le même CSS
+  cyan), `.secondary` (contour discret), `.accent` (cyan plein et lumineux, **une** action phare par page) ; `.small` (taille compacte, à combiner :
+  `class="secondary small"` pour les boutons texte d'une ligne de liste ou de tableau). Les pages ne les redéfinissent pas (sinon le même CSS
   est recopié dans chaque page et dépasse le budget de 4 ko). Un composant qui veut autre chose (carte cliquable,
   petit bouton ▶ ★…) le redéfinit dans son style, en fixant aussi son fond au survol.
 - Boutons et champs ont la même hauteur (`$control-height`, `$control-height-sm`, mixin `control`) ; les groupes
@@ -122,7 +123,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Morceau pont entre A et B | SQL `bridge_tracks(user, a, b, tolerance, limit)` (score = le plus faible des deux enchaînements), via `TrackRepository.bridges` ; route `GET /tracks/{a}/bridges/{b}` ; front `CatalogService.bridges`, composant `features/playlists/bridge-finder/` (sur chaque enchaînement analysé ; `[compatible]` : petit bouton « + Pont », sans recherche de chemin) |
 | SQL partagé du dépôt des morceaux | `track_repository.py` → `_ARTISTS_SQL` (artistes dans l'ordre), `_MINE_SQL` (« mes morceaux » = mes playlists + mes favoris), `_FAVORITE_SQL`, `_FAVORITES_ONLY_SQL` |
 | Favoris | `TrackRepository.set_favorite` ; routes `PUT` / `DELETE /tracks/{id}/favorite` ; champ `favorite` et filtre `favorites=true` (catalogue, suggestions) |
-| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `display-text` (police de titre en capitales), `hero-frame`, `neon-title`, `eyebrow` (surtitre), `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `checkbox-label` (case à cocher et libellé sur une ligne), `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (cyan, du sombre au lumineux, validée sur fond sombre) ; jetons `$font-size-xs`, `$font-display`, `$radius-row` / `-card` / `-hero` / `-pill`, `--color-surface-raised`, `--color-border-strong` (contour d'un champ, 3,4:1) |
+| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `display-text` (police de titre en capitales), `hero-frame`, `neon-title`, `eyebrow` (surtitre), `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `button-small`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `checkbox-label` (case à cocher et libellé sur une ligne), `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (cyan, du sombre au lumineux, validée sur fond sombre) ; jetons `$font-size-xs`, `$font-display`, `$radius-row` / `-card` / `-hero` / `-pill`, `--color-surface-raised`, `--color-border-strong` (contour d'un champ, 3,4:1) |
 | Message d'erreur d'API (front) | `web/src/app/core/api/api-error.ts` → `apiErrorMessage` |
 | Session côté front | `web/src/app/core/api/auth.service.ts` → `AuthService`, `SPOTIFY_LOGIN_URL` |
 | Menu principal | `web/src/app/app.ts` → `NAV_LINKS` (ajouter une page ici et dans `app.routes.ts`) |
@@ -457,8 +458,8 @@ enregistrer des courbes d'égaliseur par transition.
 À faire (ajouté le 29/11/2026, ordre et plan à valider avant de coder) :
 - **Vrai front, vraie identité visuelle** : piste X choisie sur les maquettes (pas de Figma). Fait le 11/12/2026 :
   polices, tokens, mixins, menu, nom « Mixin ». Vinyle, en-tête de la playlist, Catalogue et Accueil (salut, playlist en cours à
-  reprendre, analyses en attente) faits le 11/12/2026. À décider : boutons des lignes (pilules de 44 px lourdes
-  dans un tableau ; menu « ⋯ » de la maquette ou boutons plus petits), tableau du Catalogue sur téléphone.
+  reprendre, analyses en attente) faits le 11/12/2026. Boutons des lignes en taille compacte (`.small`, 32 px).
+  À décider : menu « ⋯ » de la maquette (changement d'interface), tableau du Catalogue sur téléphone.
 - **Système de compte à nous** (décidé le 29/11/2026 avec `/grill-me`) : pour que d'autres (amis DJ, recruteurs)
   utilisent l'appli sans Spotify ; Spotify devient un compte associé (import, export). **Codé juste avant la mise en
   ligne**, une étape à la fois, plan validé avant chacune :
