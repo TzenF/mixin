@@ -16,13 +16,21 @@ export function formatBpmChange(percent: number): string {
   return `${sign}${Math.abs(percent).toFixed(1).replace('.', ',')} %`;
 }
 
-/** Enchaînement affiché entre deux morceaux : bon, à vérifier (⚠) ou inconnu (morceau non analysé). */
+/**
+ * Enchaînement affiché entre deux morceaux. Seul le tempo alerte (`warn`, ⚠) : une tonalité éloignée (`far`) est une
+ * information, pas un défaut, car à l'oreille elle passe souvent. `unknown` : un morceau n'est pas analysé.
+ */
 export interface TransitionView {
-  kind: 'ok' | 'warn' | 'unknown';
+  kind: 'ok' | 'far' | 'warn' | 'unknown';
   text: string;
 }
 
-/** Texte de l'enchaînement : « → +0,8 % · Tonalité voisine », « ⚠ tempo +8,0 % », « ⚠ tonalité éloignée (5 crans) »… */
+/** « Aucun saut de tempo », « 1 saut de tempo ⚠ », « 3 sauts de tempo ⚠ » : le bilan d'un set. */
+export function tempoJumps(count: number): string {
+  return count === 0 ? 'Aucun saut de tempo' : `${count} saut${count > 1 ? 's' : ''} de tempo ⚠`;
+}
+
+/** Texte de l'enchaînement : « → +0,8 % · Tonalité voisine », « → +0,8 % · Tonalité éloignée (5 crans) », « ⚠ tempo +8,0 % »… */
 export function describeTransition(t: Transition | null): TransitionView {
   if (t === null) {
     return { kind: 'unknown', text: '? Enchaînement inconnu (morceau non analysé)' };
@@ -31,17 +39,11 @@ export function describeTransition(t: Transition | null): TransitionView {
   if (t.compatible && t.key_move) {
     return { kind: 'ok', text: `→ ${tempo} · ${KEY_MOVE_LABELS[t.key_move]}` };
   }
-  const problems = [];
-  if (!t.key_move) {
-    const steps = `${t.key_distance} cran${t.key_distance > 1 ? 's' : ''}`;
-    problems.push(
-      t.same_mode
-        ? `tonalité éloignée (${steps})`
-        : `tonalité incompatible (${steps} et mineur ↔ majeur)`,
-    );
+  const steps = `${t.key_distance} cran${t.key_distance > 1 ? 's' : ''}`;
+  const far = `tonalité éloignée (${steps}${t.same_mode ? '' : ' et mineur ↔ majeur'})`;
+  if (t.tempo_ok) {
+    return { kind: 'far', text: `→ ${tempo} · T${far.slice(1)}` };
   }
-  if (!t.tempo_ok) {
-    problems.push(`tempo ${formatBpmChange(t.bpm_change)}`);
-  }
-  return { kind: 'warn', text: `⚠ ${problems.join(' et ')}` };
+  const jump = `⚠ tempo ${formatBpmChange(t.bpm_change)}`;
+  return { kind: 'warn', text: t.key_move ? jump : `${jump} et ${far}` };
 }

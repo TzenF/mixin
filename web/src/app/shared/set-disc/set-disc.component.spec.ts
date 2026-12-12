@@ -4,7 +4,7 @@ import { AudioPlayerService } from '../../core/audio-player.service';
 import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { SetDiscComponent } from './set-disc.component';
 
-/** Enchaînement refusé : tempo trop éloigné. */
+/** Saut de tempo : une rayure sur le disque. */
 const REFUSED: Transition = {
   key_move: 'same',
   key_distance: 0,
@@ -79,13 +79,13 @@ describe('SetDiscComponent', () => {
     fixture.detectChanges();
   }
 
-  it('dessine une barre par morceau et une rayure par enchaînement refusé', () => {
+  it('dessine une barre par morceau et une rayure par saut de tempo', () => {
     const fixture = render([item(1, 100, REFUSED), item(2, 120), item(3, null)]);
     expect(strokes(el(fixture, 'bars'))).toBe(2);
     expect(strokes(el(fixture, 'active-bar'))).toBe(1);
     expect(strokes(el(fixture, 'scratches'))).toBe(1);
     expect(el(fixture, 'engraving').textContent).toContain('MORCEAU 1');
-    expect(el(fixture, 'set-disc').getAttribute('aria-label')).toContain('1 enchaînements refusés');
+    expect(el(fixture, 'set-disc').getAttribute('aria-label')).toContain('1 saut de tempo');
   });
 
   it('clavier : amène les morceaux sous le bras, sans sortir du set, et lance l’écoute', () => {

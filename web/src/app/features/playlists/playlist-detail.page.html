@@ -50,7 +50,7 @@
 
       <p class="meta" data-testid="summary">
         <span>{{ playlist.items.length }} titre{{ playlist.items.length > 1 ? 's' : '' }}</span>
-        <span>{{ counts().warn }} enchaînement{{ counts().warn > 1 ? 's' : '' }} ⚠</span>
+        <span>{{ tempoJumps(counts().warn) }}</span>
         @if (counts().unknown > 0) {
           <span>{{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}</span>
         }

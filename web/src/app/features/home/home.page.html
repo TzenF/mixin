@@ -98,25 +98,20 @@
 
         @if (s.items.length > 1) {
           <p class="scratch-title" data-testid="scratch-title">
-            @if (s.refused.length === 0) {
+            @if (s.jumps.length === 0) {
               Aucune rayure
-            } @else if (s.refused.length === 1) {
-              1 rayure : un enchaînement ne passe pas
+            } @else if (s.jumps.length === 1) {
+              1 rayure : un saut de tempo
             } @else {
-              {{ s.refused.length }} rayures : des enchaînements ne passent pas{{
-                s.refused.length > maxRefused ? ', dont' : ''
+              {{ s.jumps.length }} rayures : des sauts de tempo{{
+                s.jumps.length > maxJumps ? ', dont' : ''
               }}
             }
           </p>
           <ul>
-            @for (r of s.refused.slice(0, maxRefused); track r.place) {
+            @for (r of s.jumps.slice(0, maxJumps); track r.place) {
               <li>
-                <button
-                  type="button"
-                  class="refused"
-                  (click)="place.set(r.place)"
-                  data-testid="refused"
-                >
+                <button type="button" class="jump" (click)="place.set(r.place)" data-testid="jump">
                   <span>{{ r.from }} <span class="hint">puis</span> {{ r.to }}</span>
                 </button>
               </li>

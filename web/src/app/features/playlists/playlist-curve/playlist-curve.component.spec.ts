@@ -13,6 +13,7 @@ const GOOD: Transition = {
   same_mode: true,
   compatible: true,
 };
+const FAR_KEY: Transition = { ...GOOD, key_move: null, key_distance: 5, compatible: false };
 const TOO_FAST: Transition = { ...GOOD, bpm_change: 8, tempo_ok: false, compatible: false };
 
 /** Élément de playlist de test (bpm null = pas analysé). */
@@ -51,13 +52,18 @@ describe('PlaylistCurveComponent', () => {
     );
   }
 
-  it('trace un segment par enchaînement, coloré par sa qualité, avec ⚠ sur les refusés', async () => {
-    const fixture = await render([item(1, 124, GOOD), item(2, 125, TOO_FAST), item(3, 135, null)]);
+  it('trace un segment par enchaînement, coloré par sa qualité, avec ⚠ sur les seuls sauts de tempo', async () => {
+    const fixture = await render([
+      item(1, 124, GOOD),
+      item(2, 125, FAR_KEY),
+      item(3, 125, TOO_FAST),
+      item(4, 135, null),
+    ]);
 
     const segments = all(fixture, 'curve-segment').map((s) => s.getAttribute('class'));
-    expect(segments).toEqual(['segment ok', 'segment warn']);
+    expect(segments).toEqual(['segment ok', 'segment far', 'segment warn']);
     expect(all(fixture, 'curve-warning').length).toBe(1);
-    expect(all(fixture, 'curve-marker').length).toBe(3);
+    expect(all(fixture, 'curve-marker').length).toBe(4);
   });
 
   it('interrompt la courbe sur un morceau non analysé', async () => {

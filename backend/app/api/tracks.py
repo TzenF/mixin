@@ -196,7 +196,7 @@ class Neighbour(BaseModel):
 
 
 class PlacementOut(BaseModel):
-    """Une place où insérer le morceau ; incoming / outgoing null = refusé (ou absent en bout de playlist)."""
+    """Une place où insérer le morceau ; incoming / outgoing null = bout de playlist ou non analysé."""
 
     position: int
     before: Neighbour | None
@@ -309,8 +309,8 @@ async def placements(
             position=p.position,
             before=_neighbour(p.before),
             after=_neighbour(p.after),
-            incoming=Transition(**asdict(p.incoming.transition)) if p.incoming else None,
-            outgoing=Transition(**asdict(p.outgoing.transition)) if p.outgoing else None,
+            incoming=Transition(**asdict(p.incoming)) if p.incoming else None,
+            outgoing=Transition(**asdict(p.outgoing)) if p.outgoing else None,
             repairs=p.repairs,
             score=p.score,
         )

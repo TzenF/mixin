@@ -396,6 +396,32 @@ class TrackRepository:
             for r in rows
         }
 
+    async def transitions_of(
+        self, user_id: UUID, pairs: list[tuple[UUID, UUID]], bpm_tolerance: float
+    ) -> dict[tuple[UUID, UUID], TransitionRow]:
+        """Enchaînement de ces paires (de, vers), même hors règle ; les morceaux non analysés manquent."""
+        rows = await self._db.fetch_all(
+            """WITH f AS (SELECT * FROM effective_features(%(user_id)s::uuid))
+               SELECT DISTINCT a.track_id AS from_id, b.track_id AS to_id,
+                      tr.key_move, tr.key_distance, tr.half_double,
+                      tr.bpm_diff::float AS bpm_diff, tr.bpm_change::float AS bpm_change,
+                      tr.bpm_diff <= %(tolerance)s::numeric AS tempo_ok,
+                      a.camelot_letter = b.camelot_letter AS same_mode, tr.compatible
+               FROM unnest(%(from_ids)s::uuid[], %(to_ids)s::uuid[]) AS p(from_id, to_id)
+               JOIN f a ON a.track_id = p.from_id
+               JOIN f b ON b.track_id = p.to_id
+               CROSS JOIN LATERAL transition(a.bpm, a.camelot_num, a.camelot_letter::text,
+                                             b.bpm, b.camelot_num, b.camelot_letter::text,
+                                             %(tolerance)s::numeric) tr""",
+            {
+                "user_id": user_id,
+                "from_ids": [a for a, _ in pairs],
+                "to_ids": [b for _, b in pairs],
+                "tolerance": bpm_tolerance,
+            },
+        )
+        return {(r.pop("from_id"), r.pop("to_id")): TransitionRow(**r) for r in map(dict, rows)}
+
     async def by_ids(self, user_id: UUID, track_ids: list[UUID]) -> dict[UUID, CatalogRow]:
         """Ces morceaux, avec les valeurs vues par l'utilisateur, par identifiant (les inconnus manquent)."""
         rows = await self._db.fetch_all(

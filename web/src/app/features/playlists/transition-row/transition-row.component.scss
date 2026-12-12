@@ -1,7 +1,8 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
-// Entre deux morceaux : un trait vertical d'un numéro à l'autre, cyan si ça passe, rouge pointillé si c'est refusé.
+// Entre deux morceaux : un trait vertical d'un numéro à l'autre, cyan si ça passe, gris si la tonalité est éloignée,
+// rouge pointillé si le tempo saute.
 p {
   @include m.toolbar;
   display: flex;

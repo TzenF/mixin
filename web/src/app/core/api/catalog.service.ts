@@ -79,11 +79,11 @@ export interface Placement {
   before: { place: number; title: string } | null;
   /** Morceau juste après, ou null en fin. */
   after: { place: number; title: string } | null;
-  /** Avant → ce morceau ; null : refusé (ou rien avant). */
+  /** Avant → ce morceau ; null : rien avant, ou pas analysé. */
   incoming: Transition | null;
-  /** Ce morceau → après ; null : refusé (ou rien après). */
+  /** Ce morceau → après ; null : rien après, ou pas analysé. */
   outgoing: Transition | null;
-  /** L'enchaînement avant → après était refusé, et ce morceau le répare. */
+  /** L'enchaînement avant → après était éloigné (tempo ou tonalité), et ce morceau fait le lien. */
   repairs: boolean;
   score: number;
 }

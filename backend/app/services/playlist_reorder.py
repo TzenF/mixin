@@ -13,9 +13,17 @@ from uuid import UUID
 
 from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistRepository
-from app.adapters.track_repository import ScoredTransition, TrackRepository
+from app.adapters.track_repository import TrackRepository, TransitionRow
 from app.domain.reorder import OrderQuality, best_order, order_quality
 from app.services.playlist_editor import owned_playlist
+
+
+@dataclass(frozen=True, slots=True)
+class ProposedStep:
+    """Un enchaînement de l'ordre proposé ; score None = hors règle (tempo ou tonalité éloignés)."""
+
+    transition: TransitionRow
+    score: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,7 +34,7 @@ class ProposedOrder:
     before: OrderQuality
     after: OrderQuality
     unanalysed: int  # morceaux non analysés, placés en fin
-    steps: list[ScoredTransition | None]  # entre morceaux analysés consécutifs ; None = refusé
+    steps: list[ProposedStep]  # entre morceaux analysés consécutifs
 
 
 class PlaylistReorderer:
@@ -45,7 +53,8 @@ class PlaylistReorderer:
             (analysed if item.track.bpm is not None and item.track.camelot is not None else others).append(
                 item
             )
-        edges = await TrackRepository(self._db).transitions_between(
+        tracks = TrackRepository(self._db)
+        edges = await tracks.transitions_between(
             owner_id, list(dict.fromkeys(i.track.id for i in analysed)), bpm_tolerance
         )
         scores = {
@@ -56,10 +65,13 @@ class PlaylistReorderer:
         }
         order = best_order(len(analysed), scores)
         proposed = [analysed[k] for k in order]
+        pairs = [(x.track.id, y.track.id) for x, y in zip(proposed, proposed[1:], strict=False)]
+        # Les arêtes ne contiennent que les enchaînements compatibles : le détail des autres est lu à part.
+        details = await tracks.transitions_of(owner_id, pairs, bpm_tolerance)
         return ProposedOrder(
             item_ids=[i.item_id for i in proposed + others],
             before=order_quality(list(range(len(analysed))), scores),
             after=order_quality(order, scores),
             unanalysed=len(others),
-            steps=[edges.get((x.track.id, y.track.id)) for x, y in zip(proposed, proposed[1:], strict=False)],
+            steps=[ProposedStep(details[p], edges[p].score if p in edges else None) for p in pairs],
         )

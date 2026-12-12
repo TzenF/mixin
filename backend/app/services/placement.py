@@ -11,20 +11,20 @@ from uuid import UUID
 
 from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistItemRow, PlaylistRepository
-from app.adapters.track_repository import ScoredTransition, TrackRepository
+from app.adapters.track_repository import TrackRepository, TransitionRow
 from app.domain.placement import find_placements
 from app.services.playlist_editor import TrackMissingError, owned_playlist
 
 
 @dataclass(frozen=True, slots=True)
 class PlacementResult:
-    """Une place : position d'insertion, morceaux voisins, les deux enchaînements (None = refusé)."""
+    """Une place : position d'insertion, morceaux voisins, ses enchaînements (None = bout ou non analysé)."""
 
     position: int
     before: PlaylistItemRow | None
     after: PlaylistItemRow | None
-    incoming: ScoredTransition | None  # morceau d'avant -> ce morceau
-    outgoing: ScoredTransition | None  # ce morceau -> morceau d'après
+    incoming: TransitionRow | None  # morceau d'avant -> ce morceau
+    outgoing: TransitionRow | None  # ce morceau -> morceau d'après
     repairs: bool
     score: float
 
@@ -50,13 +50,16 @@ class PlacementFinder:
             owner_id, list(dict.fromkeys([*order, track_id])), bpm_tolerance
         )
         found = find_placements(order, track_id, {pair: e.score for pair, e in edges.items()})
+        sides = [(p.before, track_id) for p in found if p.before is not None]
+        sides += [(track_id, p.after) for p in found if p.after is not None]
+        details = await tracks.transitions_of(owner_id, sides, bpm_tolerance)
         return [
             PlacementResult(
                 position=p.position,
                 before=items[p.position - 1] if p.before is not None else None,
                 after=items[p.position] if p.after is not None else None,
-                incoming=edges.get((p.before, track_id)) if p.before is not None else None,
-                outgoing=edges.get((track_id, p.after)) if p.after is not None else None,
+                incoming=details.get((p.before, track_id)) if p.before is not None else None,
+                outgoing=details.get((track_id, p.after)) if p.after is not None else None,
                 repairs=p.repairs,
                 score=p.score,
             )

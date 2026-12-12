@@ -68,6 +68,9 @@ const PLAYLIST: PlaylistDetail = {
   ],
 };
 
+const TOO_FAST: Transition = { ...GOOD, bpm_change: 8, tempo_ok: false, compatible: false };
+const FAR_KEY: Transition = { ...GOOD, key_move: null, key_distance: 5, compatible: false };
+
 const PROPOSAL: OrderProposal = {
   item_ids: [3, 1, 2],
   before: { refused: 2, mean_score: 0 },
@@ -75,7 +78,7 @@ const PROPOSAL: OrderProposal = {
   unanalysed: 0,
   steps: [
     { transition: GOOD, score: 0.84 },
-    { transition: null, score: null },
+    { transition: TOO_FAST, score: null },
   ],
 };
 
@@ -120,12 +123,20 @@ describe('OrderProposalComponent', () => {
     propose(fixture, PROPOSAL);
 
     const summary = all(fixture, 'order-summary')[0].textContent ?? '';
-    expect(summary).toContain('2 → 1');
+    expect(summary).toContain('Sauts de tempo ⚠ : 0 → 1');
     expect(summary).toContain('0.00 → 0.42'); // DecimalPipe, comme les BPM des autres pages
     const items = all(fixture, 'proposed-item').map((li) => li.textContent ?? '');
     expect(items.map((t) => t.split('Artiste')[0].trim())).toEqual(['Charlie', 'Alpha', 'Bravo']);
     expect(items[0]).toContain('Tonalité voisine');
-    expect(items[1]).toContain('⚠ enchaînement refusé');
+    expect(items[1]).toContain('⚠ tempo +8,0 %');
+  });
+
+  it('compte une tonalité éloignée à part, sans ⚠', async () => {
+    const fixture = await render();
+    propose(fixture, { ...PROPOSAL, steps: [{ transition: FAR_KEY, score: null }] });
+
+    expect(all(fixture, 'order-summary')[0].textContent).toMatch(/tonalités éloignées :\s+0 → 1/);
+    expect(all(fixture, 'proposed-item')[0].textContent).toContain('Tonalité éloignée (5 crans)');
   });
 
   it('applique l’ordre proposé puis prévient la page', async () => {

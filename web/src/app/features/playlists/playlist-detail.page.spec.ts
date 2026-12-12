@@ -88,17 +88,20 @@ describe('describeTransition', () => {
     );
   });
 
-  it('explique pourquoi un enchaînement est à vérifier', () => {
+  it('alerte sur le tempo, pas sur une tonalité éloignée', () => {
     expect(describeTransition(TOO_FAST)).toEqual({ kind: 'warn', text: '⚠ tempo +8,0 %' });
     const farKey = { ...GOOD, key_move: null, key_distance: 5, compatible: false };
-    expect(describeTransition(farKey).text).toBe('⚠ tonalité éloignée (5 crans)');
+    expect(describeTransition(farKey)).toEqual({
+      kind: 'far',
+      text: '→ +0,8 % · Tonalité éloignée (5 crans)',
+    });
     expect(describeTransition({ ...farKey, tempo_ok: false, bpm_change: -9.1 }).text).toBe(
-      '⚠ tonalité éloignée (5 crans) et tempo −9,1 %',
+      '⚠ tempo −9,1 % et tonalité éloignée (5 crans)',
     );
     // 6B -> 8A : deux crans ET changement de mode (la diagonale, elle, n'est qu'à un cran)
     const farAndOtherMode = { ...farKey, key_distance: 2, same_mode: false };
     expect(describeTransition(farAndOtherMode).text).toBe(
-      '⚠ tonalité incompatible (2 crans et mineur ↔ majeur)',
+      '→ +0,8 % · Tonalité éloignée (2 crans et mineur ↔ majeur)',
     );
   });
 
@@ -174,7 +177,7 @@ describe('PlaylistDetailPage', () => {
       '⚠ tempo +8,0 %',
     ]);
     expect(transitions[1].classList).toContain('warn');
-    expect(all(fixture, 'summary')[0].textContent).toContain('1 enchaînement ⚠');
+    expect(all(fixture, 'summary')[0].textContent).toContain('1 saut de tempo ⚠');
     expect(all(fixture, 'imported').length).toBe(0);
     expect(all(fixture, 'undo').length).toBe(0); // rien à annuler
   });

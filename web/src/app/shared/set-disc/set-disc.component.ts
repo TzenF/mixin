@@ -3,7 +3,7 @@ import { PlaylistItem } from '../../core/api/playlist.service';
 import { AudioPlayerService } from '../../core/audio-player.service';
 import { IrisDiscComponent } from '../iris-disc/iris-disc.component';
 import { DISC_GAP, placeAngle } from '../iris';
-import { describeTransition } from '../key-moves';
+import { describeTransition, tempoJumps } from '../key-moves';
 
 /** Côté du dessin, en unités du viewBox ; le centre du disque est au milieu. */
 const SIZE = 1000;
@@ -18,7 +18,7 @@ const BAR_UNKNOWN = 4;
 const BAR_WIDTH_MAX = 8;
 const BAR_FILL = 0.5;
 const ACTIVE_WIDTH_MIN = 5;
-/** Rayure d'un enchaînement refusé : ses rayons, et de combien elle zigzague (part de sa largeur). */
+/** Rayure d'un saut de tempo : ses rayons, et de combien elle zigzague (part de sa largeur). */
 const SCRATCH: readonly [radius: number, shift: number][] = [
   [186, 0],
   [236, 1],
@@ -41,7 +41,7 @@ function pointAt(degrees: number, radius: number): string {
   return `${(CENTER + radius * Math.sin(a)).toFixed(1)} ${(CENTER - radius * Math.cos(a)).toFixed(1)}`;
 }
 
-/** Grand disque d'un set : couleurs des tonalités, une barre par morceau (son BPM), une rayure par refus. */
+/** Grand disque d'un set : couleurs des tonalités, une barre par morceau (son BPM), une rayure par saut de tempo. */
 @Component({
   selector: 'app-set-disc',
   imports: [IrisDiscComponent],
@@ -100,18 +100,18 @@ export class SetDiscComponent {
   );
   protected readonly activeBar = computed(() => this.bars().at(this.place()) ?? '');
 
-  /** Nombre d'enchaînements refusés, et leurs rayures (entre un morceau et le suivant). */
+  /** Nombre de sauts de tempo, et leurs rayures (entre un morceau et le suivant). */
   protected readonly scratches = computed(() => {
     const items = this.items();
-    const refused = items
+    const jumps = items
       .slice(0, -1)
       .flatMap((item, i) =>
         describeTransition(item.transition_to_next).kind === 'warn' ? [i] : [],
       );
-    const long = refused.length <= MAX_LONG_SCRATCHES;
+    const long = jumps.length <= MAX_LONG_SCRATCHES;
     const jitter = Math.min(SCRATCH_JITTER, this.step() / 4);
     const points = long ? SCRATCH : SCRATCH.slice(-2);
-    const path = refused
+    const path = jumps
       .map((i) => {
         const angle = placeAngle(i, items.length) + this.step() / 2;
         return (
@@ -120,7 +120,7 @@ export class SetDiscComponent {
         );
       })
       .join('');
-    return { count: refused.length, long, path };
+    return { count: jumps.length, long, path };
   });
 
   /** Titre, artiste et BPM gravés autour de l'étiquette, répétés pour en faire le tour. */
@@ -151,7 +151,7 @@ export class SetDiscComponent {
   /** Description du dessin pour un lecteur d'écran. */
   protected readonly label = computed(
     () =>
-      `Le set sur un disque : ${this.items().length} morceaux, ${this.scratches().count} enchaînements refusés. ` +
+      `Le set sur un disque : ${this.items().length} morceaux, ${tempoJumps(this.scratches().count).toLowerCase()}. ` +
       'Flèches pour passer d’un morceau à l’autre, Entrée pour écouter.',
   );
 

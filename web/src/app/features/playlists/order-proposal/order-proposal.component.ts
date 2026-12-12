@@ -22,8 +22,12 @@ interface ProposedRow {
   next: TransitionView | null;
 }
 
-/** Enchaînement refusé dans l'ordre proposé (pas de détail : seuls les compatibles sont calculés). */
-const REFUSED: TransitionView = { kind: 'warn', text: '⚠ enchaînement refusé' };
+/** Compte les sauts de tempo et les tonalités éloignées de ces enchaînements. */
+function tally(views: (TransitionView | null)[]): { warn: number; far: number } {
+  const count = (kind: TransitionView['kind']): number =>
+    views.filter((v) => v?.kind === kind).length;
+  return { warn: count('warn'), far: count('far') };
+}
 
 /** « Proposer un ordre » : l'ordre qui enchaîne le mieux (ouverture comprise), en aperçu avant d'appliquer. */
 @Component({
@@ -61,17 +65,21 @@ export class OrderProposalComponent {
       const item = byId.get(id);
       const step = proposal.steps[i];
       if (item !== undefined) {
-        const next =
-          step === undefined
-            ? null
-            : step.transition === null
-              ? REFUSED
-              : describeTransition(step.transition);
-        rows.push({ item, next });
+        rows.push({ item, next: step === undefined ? null : describeTransition(step.transition) });
       }
     });
     return rows;
   });
+
+  /** Sauts de tempo et tonalités éloignées, dans l'ordre actuel et dans l'ordre proposé. */
+  protected readonly counts = computed(() => ({
+    before: tally(
+      this.playlist()
+        .items.slice(0, -1)
+        .map((item) => describeTransition(item.transition_to_next)),
+    ),
+    after: tally(this.rows().map((row) => row.next)),
+  }));
 
   /** Vrai si l'ordre proposé est l'ordre actuel. */
   protected readonly unchanged = computed(() => {

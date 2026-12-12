@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CatalogTrack, KeyMove, TransitionRating } from './catalog.service';
 
-/** Bilan d'un ordre : enchaînements refusés et score moyen (morceaux analysés seulement). */
+/** Bilan d'un ordre : enchaînements éloignés (tempo ou tonalité) et score moyen (morceaux analysés seulement). */
 export interface OrderQuality {
   refused: number;
   mean_score: number;
@@ -16,8 +16,8 @@ export interface OrderProposal {
   after: OrderQuality;
   /** Morceaux non analysés, placés en fin. */
   unanalysed: number;
-  /** Enchaînement entre morceaux analysés consécutifs de l'ordre proposé ; transition null = refusé. */
-  steps: { transition: Transition | null; score: number | null }[];
+  /** Enchaînement entre morceaux analysés consécutifs de l'ordre proposé ; score null = hors règle. */
+  steps: { transition: Transition; score: number | null }[];
 }
 
 /** Une playlist ; source_provider null = créée ici, sinon importée. */
@@ -45,7 +45,7 @@ export interface CutProposal {
 
 /** Enchaînement vers le morceau suivant (voir la fonction SQL transition). */
 export interface Transition {
-  /** null : tonalité incompatible, voir key_distance. */
+  /** null : tonalité éloignée, voir key_distance. */
   key_move: KeyMove | null;
   /** Crans sur la roue Camelot (0 à 6). */
   key_distance: number;
@@ -53,7 +53,7 @@ export interface Transition {
   bpm_diff: number;
   /** Écart signé en % du tempo direct (+1,2 = on accélère). */
   bpm_change: number;
-  /** Écart de BPM dans la tolérance (sinon, c'est le tempo qui pose problème). */
+  /** Écart de BPM dans la tolérance (sinon, c'est un saut de tempo : ⚠). */
   tempo_ok: boolean;
   /** Même lettre Camelot (mineur → mineur ou majeur → majeur). */
   same_mode: boolean;

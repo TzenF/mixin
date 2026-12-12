@@ -1,5 +1,5 @@
 import { PlaylistDetail, PlaylistItem } from '../core/api/playlist.service';
-import { describeTransition } from './key-moves';
+import { describeTransition, tempoJumps } from './key-moves';
 
 /** « detailed » : pour préparer un set (BPM, tonalité, enchaînements) ; « tracklist » : à partager. */
 export type PlaylistTextFormat = 'detailed' | 'tracklist';
@@ -18,7 +18,7 @@ export function playlistText(
     const transitions = items.slice(0, -1).map((i) => describeTransition(i.transition_to_next));
     const warn = transitions.filter((t) => t.kind === 'warn').length;
     lines.push(
-      `${plural(items.length, 'titre')} · ${plural(warn, 'enchaînement')} ⚠ · exportée le ${frenchDate(today)}`,
+      `${plural(items.length, 'titre')} · ${tempoJumps(warn)} · exportée le ${frenchDate(today)}`,
     );
   }
   lines.push('');

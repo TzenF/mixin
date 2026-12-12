@@ -45,7 +45,7 @@ import { breakable, titleSize } from '../../shared/set-title';
 import { HeroComponent } from '../../shared/hero/hero.component';
 import { EqualizerComponent } from '../../shared/equalizer/equalizer.component';
 import { formatClock, playedDuration } from '../../shared/duration';
-import { describeTransition } from '../../shared/key-moves';
+import { describeTransition, tempoJumps } from '../../shared/key-moves';
 import { PlaylistTextFormat, playlistFileName, playlistText } from '../../shared/playlist-text';
 
 /** Texte du bouton « Annuler » selon ce qu'il défait. */
@@ -173,6 +173,7 @@ export class PlaylistDetailPage {
     (this.playlist()?.items ?? []).map((i) => i.track.camelot),
   );
   protected readonly breakable = breakable;
+  protected readonly tempoJumps = tempoJumps;
   protected readonly keyTextColor = keyTextColor;
   protected readonly titleSize = computed(() => titleSize(this.playlist()?.name ?? ''));
 
@@ -194,7 +195,7 @@ export class PlaylistDetailPage {
   /** Vrai entre un déplacement et le rechargement qui le suit. */
   private reordering = false;
 
-  /** Nombre d'enchaînements à vérifier (⚠) et inconnus. */
+  /** Nombre de sauts de tempo (⚠) et d'enchaînements inconnus. */
   protected readonly counts = computed(() => {
     const transitions = this.rows().flatMap((r) => (r.transition ? [r.transition] : []));
     return {

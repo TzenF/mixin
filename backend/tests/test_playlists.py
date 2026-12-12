@@ -260,7 +260,13 @@ def test_order_proposal(logged_in_client: TestClient, playlists: dict[str, str],
     assert abs(proposed.index("A") - proposed.index("B")) == 1
     assert body["unanalysed"] == 1 and len(body["steps"]) == 3
     assert body["after"]["refused"] <= body["before"]["refused"]
-    assert [s["transition"] is None for s in body["steps"]].count(False) == 1  # seul A <-> B passe
+    assert [s["score"] is None for s in body["steps"]].count(False) == 1  # seul A <-> B passe
+    # Les autres disent ce qui bloque : C (135) est trop rapide pour tous, E seulement loin en tonalité
+    order = [p for p in proposed if p != "D"]
+    for (a, b), step in zip(zip(order, order[1:], strict=False), body["steps"], strict=True):
+        transition = step["transition"]
+        assert transition["tempo_ok"] is ("C" not in (a, b))
+        assert transition["compatible"] is ({a, b} == {"A", "B"})
 
     assert logged_in_client.get(f"/playlists/{playlists['other']}/order/proposal").status_code == 404
     assert len(_detail(logged_in_client, playlists["mine"])["items"]) == 5  # rien n'a été modifié
@@ -324,6 +330,10 @@ def test_placements_in_a_playlist(
     assert (first["position"], first["repairs"]) == (2, True)
     assert (first["before"]["place"], first["after"]["place"]) == (2, 3)
     assert first["incoming"]["compatible"] and first["outgoing"]["compatible"]
+    places = {p["position"]: p for p in resp.json()}
+    # Entre A (6A, 124) et B : les deux passent ; entre C et D (pas analysé) : rien à dire de la suite
+    assert places[1]["incoming"]["tempo_ok"]
+    assert places[3]["incoming"]["compatible"] and places[3]["outgoing"] is None
 
     other = logged_in_client.get(f"/tracks/{tid}/placements", params={"playlist": playlists["other"]})
     assert other.status_code == 404

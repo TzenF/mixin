@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { PlaylistItem } from '../../../core/api/playlist.service';
-import { TransitionView, describeTransition } from '../../../shared/key-moves';
+import { TransitionView, describeTransition, tempoJumps } from '../../../shared/key-moves';
 
 /** Hauteur du graphique et marges (px) : place des valeurs d'axe à gauche et des numéros en bas. */
 const HEIGHT = 220;
@@ -199,7 +199,7 @@ export class PlaylistCurveComponent {
     return segments;
   });
 
-  /** Repères ⚠ au milieu des enchaînements refusés (la couleur n'est jamais le seul signal). */
+  /** Repères ⚠ au milieu des sauts de tempo (la couleur n'est jamais le seul signal). */
   protected readonly warnings = computed(() =>
     this.segments()
       .filter((s) => s.kind === 'warn')
@@ -251,7 +251,7 @@ export class PlaylistCurveComponent {
     const warn = this.segments().filter((s) => s.kind === 'warn').length;
     return (
       `Courbe des BPM de ${Math.min(...bpms).toFixed(0)} à ${Math.max(...bpms).toFixed(0)}, ` +
-      `${warn} enchaînement${warn > 1 ? 's' : ''} à vérifier.`
+      `${tempoJumps(warn).toLowerCase()}.`
     );
   });
 

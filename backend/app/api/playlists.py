@@ -262,9 +262,9 @@ class OrderQualityOut(BaseModel):
 
 
 class OrderStep(BaseModel):
-    """Enchaînement entre deux morceaux consécutifs de l'ordre proposé ; transition null = refusé."""
+    """Enchaînement entre deux morceaux consécutifs de l'ordre proposé ; score null = hors règle."""
 
-    transition: Transition | None
+    transition: Transition
     score: float | None
 
 
@@ -301,10 +301,7 @@ async def propose_order(
         after=_quality(proposal.after, transitions),
         unanalysed=proposal.unanalysed,
         steps=[
-            OrderStep(transition=Transition(**asdict(s.transition)), score=s.score)
-            if s is not None
-            else OrderStep(transition=None, score=None)
-            for s in proposal.steps
+            OrderStep(transition=Transition(**asdict(s.transition)), score=s.score) for s in proposal.steps
         ],
     )
 

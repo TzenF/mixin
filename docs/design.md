@@ -17,7 +17,8 @@
 - Boutons et champs ont la même hauteur (`$control-height`, `$control-height-sm`, mixin `control`) ; les groupes
   d'actions utilisent le mixin `toolbar` (espacement par `gap`, pas de `margin-left` dans les boutons).
 - Thème **sombre « platine »** (piste X des maquettes, appliqué le 11/12/2026 ; remplace le bleu et jaune temporaire) :
-  une seule couleur vive, le cyan ; rouge-orangé réservé aux refus. Exception (12/12/2026) : **une
+  une seule couleur vive, le cyan ; rouge-orangé réservé aux sauts de tempo (⚠) et aux
+  erreurs, jamais à une tonalité éloignée (gris : une information). Exception (12/12/2026) : **une
   teinte = une tonalité**, la même partout (`shared/iris.ts`) : disques irisés, lumière derrière la page, tonalité
   écrite (`app-key-label`), numéro d'un morceau, points de la roue. Jamais de teinte pour autre chose. Une page =
   un disque fait de **ce qu'elle montre** (`app-hero`), un titre très grand, des listes sans cadre (filets fins) ;

@@ -50,8 +50,12 @@ Ne pas reproposer ces alternatives sans élément nouveau.
 - Tonalité stockée en Camelot (`camelot_num` 1–12 + `camelot_letter` A=mineur / B=majeur).
 - **Règle d'enchaînement** (fonction SQL `transition`, seul endroit où elle est écrite) et score de tonalité :
   même tonalité 1.00, ±1 cran 0.90, relative (même numéro, autre lettre) 0.85, **diagonale** (±1 cran et autre
-  lettre, acceptée le 16/10/2026 : une seule note change) 0.75, ±2 crans 0.50 ; tout le reste est refusé.
+  lettre, acceptée le 16/10/2026 : une seule note change) 0.75, ±2 crans 0.50 ; tout le reste est hors règle.
   Le score complet (60 % tonalité pondérée par la confiance, 40 % tempo) n'est écrit que dans `transition_score`.
+- **Seul le tempo alerte (⚠)** quand l'appli montre un set (12/12/2026, `describeTransition`) : une tonalité éloignée
+  est une information. Mesuré sur quatre sets de l'autrice : 73 enchaînements sur 112 hors règle, dont 69 pour la
+  seule tonalité, alors qu'ils sonnent bien ; elle choisit au tempo (92 à 97 % dans la tolérance), pas à la tonalité.
+  Les **suggestions, ponts et places restent stricts** sur les deux, et « Proposer un ordre » aussi.
 
 Migrations : le dossier est monté dans `/docker-entrypoint-initdb.d`, donc **exécuté seulement sur un volume
 vide**. Nouveau fichier numéroté. Pour ne pas effacer les données de dev (`make reset-db` efface tout) : écrire la

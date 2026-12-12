@@ -342,7 +342,8 @@
   color: var(--color-danger-text);
 }
 
-/// Couleur d'un enchaînement dans un graphique selon son état : `.ok` cyan, `.warn` rouge, `.unknown` discret.
+/// Couleur d'un enchaînement dans un graphique selon son état : `.ok` cyan, `.warn` rouge,
+/// `.far` (tonalité éloignée : une information) et `.unknown` discrets.
 /// @param $property propriété colorée : stroke (trait), fill (flèche) ou background (clé de légende)
 @mixin chart-transition-color($property) {
   &.ok {
@@ -353,6 +354,7 @@
     #{$property}: var(--color-danger-text);
   }
 
+  &.far,
   &.unknown {
     #{$property}: var(--color-text-muted);
   }
@@ -413,10 +415,11 @@
   }
 }
 
-/// Texte d'un enchaînement selon son état (classes de `describeTransition`) : `.ok` et `.unknown` discrets,
-/// `.warn` en rouge.
+/// Texte d'un enchaînement selon son état (classes de `describeTransition`) : `.ok`, `.far` et `.unknown`
+/// discrets, `.warn` en rouge.
 @mixin transition-kinds {
   &.ok,
+  &.far,
   &.unknown {
     @include text-muted;
   }

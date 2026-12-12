@@ -14,9 +14,8 @@ const HIT_RADIUS = 12;
 const IDLE_RADIUS = 2;
 /** Distance des noms au point : dehors pour l'anneau B (comme les numéros), vers le centre pour A. */
 const LABEL_OFFSET = { B: 20, A: -24 };
-/** Rayon de l'anneau autour du premier et du dernier morceau, et de la pastille ⚠. */
+/** Rayon de l'anneau autour du premier et du dernier morceau. */
 const END_RING_RADIUS = NODE_RADIUS + 4;
-const WARNING_RADIUS = 8;
 /** Au-delà, le parcours devient une pelote : seules les tonalités jouées restent. */
 const MAX_PATH_ITEMS = 100;
 /** Les traits se dessinent l'un après l'autre (ms d'écart), en 1,5 s au plus pour tout le parcours. */
@@ -43,9 +42,8 @@ interface WheelMove {
   id: string;
   /** Tracé SVG : arc le long de l'anneau, ou trait droit d'un anneau à l'autre. */
   path: string;
-  middle: { x: number; y: number };
-  /** ok : tonalité compatible ; warn : incompatible ; unknown : enchaînement non calculé. */
-  kind: 'ok' | 'warn' | 'unknown';
+  /** ok : tonalité compatible ; far : éloignée (une information, pas un défaut) ; unknown : enchaînement non calculé. */
+  kind: 'ok' | 'far' | 'unknown';
   /** Épaisseur selon le nombre de passages (1 à 3 fois et plus). */
   width: number;
   /** Attente (ms) avant de se dessiner : les traits apparaissent dans l'ordre du set. */
@@ -64,14 +62,11 @@ function position(key: string): { x: number; y: number } {
 
 /** Tracé d'un passage : sur un même anneau, un arc (qui suit la roue pour 1 cran, courbé vers le centre au-delà,
  * pour ne pas recouvrir les voisins) ; d'un anneau à l'autre, un trait droit. */
-function movePath(from: string, to: string): { path: string; middle: { x: number; y: number } } {
+function movePath(from: string, to: string): string {
   const a = position(from);
   const b = position(to);
   if (ringOf(from) !== ringOf(to)) {
-    return {
-      path: `M ${a.x} ${a.y} L ${b.x} ${b.y}`,
-      middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-    };
+    return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
   }
   const na = Number.parseInt(from, 10);
   let steps = Number.parseInt(to, 10) - na;
@@ -82,9 +77,7 @@ function movePath(from: string, to: string): { path: string; middle: { x: number
     Math.abs(steps) === 1
       ? at(na + steps / 2, r / Math.cos(Math.PI / 12))
       : at(na + steps / 2, r * 0.62);
-  // Milieu d'une courbe de Bézier quadratique : (a + 2c + b) / 4.
-  const middle = { x: (a.x + 2 * control.x + b.x) / 4, y: (a.y + 2 * control.y + b.y) / 4 };
-  return { path: `M ${a.x} ${a.y} Q ${control.x} ${control.y} ${b.x} ${b.y}`, middle };
+  return `M ${a.x} ${a.y} Q ${control.x} ${control.y} ${b.x} ${b.y}`;
 }
 
 /** Roue de Camelot : tonalités jouées dans la playlist et passages de l'une à l'autre. */
@@ -103,7 +96,6 @@ export class CamelotWheelComponent {
   protected readonly hitRadius = HIT_RADIUS;
   protected readonly idleRadius = IDLE_RADIUS;
   protected readonly endRingRadius = END_RING_RADIUS;
-  protected readonly warningRadius = WARNING_RADIUS;
   /** Tonalité survolée ou choisie au clavier, ou null. */
   protected readonly active = signal<string | null>(null);
 
@@ -185,7 +177,7 @@ export class CamelotWheelComponent {
       // La compatibilité de tonalité ne dépend pas du sens : 8A → 9A et 9A → 8A sont un même trait.
       const id = [from, to].sort().join('-');
       const t = items[i].transition_to_next;
-      const kind = t === null ? 'unknown' : t.key_move === null ? 'warn' : 'ok';
+      const kind = t === null ? 'unknown' : t.key_move === null ? 'far' : 'ok';
       const pair = pairs.get(id) ?? { from, to, count: 0, kind };
       pair.count++;
       if (pair.kind === 'unknown') {
@@ -197,19 +189,12 @@ export class CamelotWheelComponent {
     const step = Math.min(DRAW_STEP_MS, DRAW_TOTAL_MS / Math.max(pairs.size, 1));
     return [...pairs.entries()].map(([id, p], order) => ({
       id,
-      ...movePath(p.from, p.to),
+      path: movePath(p.from, p.to),
       kind: p.kind,
       width: Math.min(1 + p.count, 4),
       delay: Math.round(order * step),
     }));
   });
-
-  /** Pastilles ⚠ au milieu des passages de tonalité incompatibles (la couleur n'est jamais le seul signal). */
-  protected readonly warnings = computed(() =>
-    this.moves()
-      .filter((m) => m.kind === 'warn')
-      .map((m) => ({ id: m.id, ...m.middle })),
-  );
 
   /** Anneaux autour du premier et du dernier morceau. */
   protected readonly endRings = computed(() => {
@@ -228,11 +213,11 @@ export class CamelotWheelComponent {
   /** Résumé lu par les lecteurs d'écran (la liste en dessous donne la tonalité de chaque morceau). */
   protected readonly summary = computed(() => {
     const played = this.played().map((k) => k.key);
-    const warn = this.warnings().length;
+    const far = this.moves().filter((m) => m.kind === 'far').length;
     const s = (n: number): string => (n > 1 ? 's' : '');
     return (
       `Roue de Camelot : ${played.length} tonalité${s(played.length)} jouée${s(played.length)} ` +
-      `(${played.join(', ')}), ${warn} passage${s(warn)} de tonalité incompatible${s(warn)}.`
+      `(${played.join(', ')}), ${far} passage${s(far)} vers une tonalité éloignée.`
     );
   });
 

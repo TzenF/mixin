@@ -44,15 +44,6 @@ svg {
   }
 }
 
-.warn-badge {
-  fill: var(--color-bg);
-}
-
-.warn-mark {
-  fill: var(--color-danger-text);
-  font-size: t.$font-size-xs;
-}
-
 // Tonalité non jouée : simple repère, le parcours reste au premier plan.
 .idle {
   fill: var(--color-border);

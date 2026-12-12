@@ -86,7 +86,7 @@ describe('CamelotWheelComponent', () => {
     expect(delays[1]).toBeGreaterThan(delays[0]);
   });
 
-  it('signale une tonalité incompatible, mais pas un tempo trop loin', async () => {
+  it('distingue une tonalité éloignée sans alerter, et laisse le tempo à la courbe', async () => {
     const fixture = await render([
       item(1, '8A', FAR_KEY),
       item(2, '1A', TOO_FAST),
@@ -94,10 +94,13 @@ describe('CamelotWheelComponent', () => {
     ]);
 
     expect(all(fixture, 'wheel-move').map((m) => m.getAttribute('class'))).toEqual([
-      'move warn',
+      'move far',
       'move ok', // refusé pour le tempo : c'est la courbe de BPM qui le montre
     ]);
-    expect(all(fixture, 'wheel-warning').length).toBe(1);
+    expect(all(fixture, 'wheel')[0].textContent).not.toContain('⚠');
+    expect(all(fixture, 'wheel-svg')[0].getAttribute('aria-label')).toContain(
+      '1 passage vers une tonalité éloignée',
+    );
   });
 
   it('montre les morceaux d’une tonalité au clavier', async () => {

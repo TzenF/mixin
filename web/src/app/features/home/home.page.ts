@@ -32,14 +32,14 @@ const PENDING_QUERY: CatalogQuery = {
   fitsOnly: false,
 };
 
-/** Nombre d'enchaînements refusés montrés sur l'accueil (le reste est dans le set). */
-const MAX_REFUSED = 2;
+/** Nombre de sauts de tempo montrés sur l'accueil (le reste est dans le set). */
+const MAX_JUMPS = 2;
 
 /** Nombre d'autres sets proposés en petits disques ; au-delà, un lien vers tous les sets. */
 const MAX_OTHERS = 12;
 
-/** Un enchaînement refusé : place du premier morceau (0 = le premier du set) et les deux titres. */
-interface RefusedTransition {
+/** Un saut de tempo : place du premier morceau (0 = le premier du set) et les deux titres. */
+interface TempoJump {
   place: number;
   from: string;
   to: string;
@@ -56,7 +56,7 @@ interface HomeSet {
   bpmRange: string | null;
   /** Teinte la plus jouée (degrés), ou null. */
   hue: number | null;
-  refused: RefusedTransition[];
+  jumps: TempoJump[];
 }
 
 /** Page d'accueil : mon set en cours sur un grand disque irisé, et mes autres sets à choisir en petits disques. */
@@ -72,7 +72,7 @@ export class HomePage {
   private readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly player = inject(AudioPlayerService);
 
-  protected readonly maxRefused = MAX_REFUSED;
+  protected readonly maxJumps = MAX_JUMPS;
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
   /** Les 24 tonalités : le disque montré tant qu'il n'y a pas de set. */
   protected readonly allKeys = [...CAMELOT_KEYS];
@@ -200,7 +200,7 @@ export class HomePage {
   }
 }
 
-/** Durée jouée, plage de BPM, couleur et enchaînements refusés d'un set. */
+/** Durée jouée, plage de BPM, couleur et sauts de tempo d'un set. */
 function summarize(detail: PlaylistDetail): HomeSet {
   const items = detail.items;
   const total = items.reduce(
@@ -215,7 +215,7 @@ function summarize(detail: PlaylistDetail): HomeSet {
     duration: formatDuration(total),
     bpmRange: bpmRange(items),
     hue: mainHue(items.map((i) => i.track.camelot)),
-    refused: items
+    jumps: items
       .slice(0, -1)
       .flatMap((item, i) =>
         describeTransition(item.transition_to_next).kind === 'warn'

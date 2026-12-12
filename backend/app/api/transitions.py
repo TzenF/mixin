@@ -33,7 +33,7 @@ class RatingOut(BaseModel):
 
 
 class Transition(BaseModel):
-    """Enchaînement d'un morceau vers un autre ; key_move null = tonalité incompatible (voir key_distance)."""
+    """Enchaînement d'un morceau vers un autre ; key_move null = tonalité éloignée (voir key_distance)."""
 
     key_move: str | None
     key_distance: int

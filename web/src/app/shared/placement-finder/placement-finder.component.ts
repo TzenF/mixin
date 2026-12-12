@@ -4,27 +4,32 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { CatalogService, Placement } from '../../core/api/catalog.service';
 import { Transition } from '../../core/api/playlist.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
-import { describeTransition } from '../key-moves';
+import { TransitionView, describeTransition } from '../key-moves';
 
 type State =
   | { kind: 'loading' }
   | { kind: 'ready'; placements: Placement[] }
   | { kind: 'error'; message: string };
 
-/** Un côté de la place, affiché : ✓ s'il passe, ⚠ s'il est refusé. */
-interface Side {
-  ok: boolean;
-  text: string;
-}
+/** Devant chaque côté d'une place : ✓ s'il passe, ⚠ si le tempo saute, rien si la tonalité est éloignée. */
+const MARKS: Record<TransitionView['kind'], string> = {
+  ok: '✓ ',
+  far: '',
+  warn: '⚠ ',
+  unknown: '? ',
+};
 
 /** Un côté de la place, ou null s'il n'y a pas de voisin (ouverture, fin). */
-function side(label: string, neighbour: unknown, transition: Transition | null): Side | null {
+function side(
+  label: string,
+  neighbour: unknown,
+  transition: Transition | null,
+): TransitionView | null {
   if (neighbour === null) {
     return null;
   }
-  return transition === null
-    ? { ok: false, text: `⚠ ${label} : refusé` }
-    : { ok: true, text: `✓ ${label} : ${describeTransition(transition).text.replace(/^→ /, '')}` };
+  const { kind, text } = describeTransition(transition);
+  return { kind, text: `${MARKS[kind]}${label} : ${text.replace(/^[→⚠?] /, '')}` };
 }
 
 /** « Où le placer ? » : les places de la playlist en cours où ce morceau s'insère, et « Insérer ici ». */
@@ -60,7 +65,7 @@ export class PlacementFinderComponent implements OnInit {
             ? `En fin, après ${p.before.place}. ${p.before.title}`
             : `Entre ${p.before?.place}. ${p.before?.title} et ${p.after?.place}. ${p.after?.title}`,
       sides: [side('avant', p.before, p.incoming), side('après', p.after, p.outgoing)].filter(
-        (s): s is Side => s !== null,
+        (s): s is TransitionView => s !== null,
       ),
     }));
   });

@@ -39,14 +39,6 @@
             data-testid="wheel-move"
           />
         }
-        @for (w of warnings(); track w.id) {
-          <g data-testid="wheel-warning">
-            <circle class="warn-badge" [attr.cx]="w.x" [attr.cy]="w.y" [attr.r]="warningRadius" />
-            <text class="warn-mark" [attr.x]="w.x" [attr.y]="w.y" text-anchor="middle" dy="0.35em">
-              ⚠
-            </text>
-          </g>
-        }
 
         @for (k of keys(); track k.key) {
           @if (k.tracks.length === 0) {
@@ -113,8 +105,8 @@
       }
     </div>
     <p class="legend">
-      <span class="line-key ok"></span> tonalité compatible <span class="line-key warn"></span> ⚠
-      tonalité incompatible
+      <span class="line-key ok"></span> tonalité compatible <span class="line-key far"></span>
+      tonalité éloignée
       <span>· trait épais : passage répété</span>
     </p>
   </figure>

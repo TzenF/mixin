@@ -66,7 +66,7 @@ describe('playlistText', () => {
     expect(playlistText(SET, 'detailed', new Date(2026, 9, 16))).toBe(
       [
         'Set du samedi',
-        '3 titres · 0 enchaînement ⚠ · exportée le 16/10/2026',
+        '3 titres · Aucun saut de tempo · exportée le 16/10/2026',
         '',
         '01. FISHER – Losing It · 124.0 BPM · 6A',
         '    → +0,8 % · Tonalité voisine',

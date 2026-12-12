@@ -17,6 +17,8 @@ const SAME: Transition = {
   same_mode: true,
   compatible: true,
 };
+const TOO_FAST: Transition = { ...SAME, bpm_change: 8, tempo_ok: false, compatible: false };
+const FAR_KEY: Transition = { ...SAME, key_move: null, key_distance: 5, compatible: false };
 const REPAIR: Placement = {
   position: 2,
   before: { place: 2, title: 'Bravo' },
@@ -35,7 +37,9 @@ const OPENING: Placement = {
   repairs: false,
   score: 0.9,
 };
-const ONE_SIDED: Placement = { ...REPAIR, position: 3, repairs: false, outgoing: null };
+const ONE_SIDED: Placement = { ...REPAIR, position: 3, repairs: false, outgoing: TOO_FAST };
+const FAR_SIDE: Placement = { ...REPAIR, position: 4, repairs: false, incoming: FAR_KEY };
+const UNKNOWN_SIDE: Placement = { ...REPAIR, position: 5, repairs: false, outgoing: null };
 
 describe('PlacementFinderComponent', () => {
   let http: HttpTestingController;
@@ -72,20 +76,23 @@ describe('PlacementFinderComponent', () => {
     );
   }
 
-  it('liste les places, la réparation d’un ⚠ et l’état de chaque côté', async () => {
+  it('liste les places, le morceau qui fait le lien et l’état de chaque côté', async () => {
     const fixture = await render();
     const req = http.expectOne((r) => r.url === '/api/tracks/x/placements');
     expect(req.request.params.get('playlist')).toBe('current');
-    req.flush([REPAIR, OPENING, ONE_SIDED]);
+    req.flush([REPAIR, OPENING, ONE_SIDED, FAR_SIDE, UNKNOWN_SIDE]);
     fixture.detectChanges();
 
     const texts = all(fixture, 'placement').map((li) => li.textContent ?? '');
     expect(texts[0]).toContain('Entre 2. Bravo et 3. Charlie');
-    expect(texts[0]).toContain('répare un ⚠');
+    expect(texts[0]).toContain('fait le lien');
     expect(texts[0]).toContain('✓ avant : +0,8 % · Même tonalité');
     expect(texts[1]).toContain('En ouverture, avant 1. Alpha');
     expect(texts[1]).not.toContain('avant :'); // rien à enchaîner avant l'ouverture
-    expect(texts[2]).toContain('⚠ après : refusé');
+    expect(texts[2]).toContain('⚠ après : tempo +8,0 %');
+    expect(texts[3]).toContain('avant : +0,8 % · Tonalité éloignée (5 crans)');
+    expect(texts[3]).not.toContain('⚠');
+    expect(texts[4]).toContain('? après : Enchaînement inconnu');
   });
 
   it('insère à la place choisie puis prévient la liste', async () => {

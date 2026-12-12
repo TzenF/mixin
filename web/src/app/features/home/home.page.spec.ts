@@ -13,20 +13,23 @@ import {
 } from '../../core/current-playlist.service.fake';
 import { HomePage } from './home.page';
 
-/** Enchaînement refusé : tonalités trop éloignées. */
-const REFUSED: Transition = {
+/** Saut de tempo : une rayure. */
+const JUMP: Transition = {
   key_move: null,
   key_distance: 5,
   half_double: false,
-  bpm_diff: 0,
-  bpm_change: 0,
-  tempo_ok: true,
+  bpm_diff: 0.2,
+  bpm_change: 20,
+  tempo_ok: false,
   same_mode: false,
   compatible: false,
 };
 
-/** Morceau d'une playlist de test (3 min), avec ou sans enchaînement refusé vers le suivant. */
-function item(id: number, refused: boolean): PlaylistItem {
+/** Tonalité éloignée : une information, pas une rayure. */
+const FAR_KEY: Transition = { ...JUMP, bpm_diff: 0, bpm_change: 0, tempo_ok: true };
+
+/** Morceau d'une playlist de test (3 min), avec un saut de tempo ou une tonalité éloignée vers le suivant. */
+function item(id: number, jump: boolean): PlaylistItem {
   const track: CatalogTrack = {
     id: `t${id}`,
     title: `Morceau ${id}`,
@@ -45,7 +48,7 @@ function item(id: number, refused: boolean): PlaylistItem {
     item_id: id,
     position: id,
     track,
-    transition_to_next: refused ? REFUSED : null,
+    transition_to_next: jump ? JUMP : FAR_KEY,
     my_rating: null,
   };
 }
@@ -150,7 +153,7 @@ describe('HomePage', () => {
     expect(all(fixture, 'resume-link')[0].getAttribute('href')).toBe('/playlists/vib');
     expect(all(fixture, 'pending-count')[0].textContent).toContain('12 morceaux en attente');
 
-    all(fixture, 'refused')[0].click(); // la rayure amène son morceau sous le bras
+    all(fixture, 'jump')[0].click(); // la rayure amène son morceau sous le bras
     fixture.detectChanges();
     expect(all(fixture, 'now')[0].textContent).toContain('2. Morceau 2');
   });

@@ -18,11 +18,11 @@
             <span class="where">
               {{ row.where }}
               @if (row.placement.repairs) {
-                <span class="badge repairs" data-testid="repairs">répare un ⚠</span>
+                <span class="badge repairs" data-testid="repairs">fait le lien entre les deux</span>
               }
             </span>
             @for (s of row.sides; track $index) {
-              <span class="side" [class.warn]="!s.ok">{{ s.text }}</span>
+              <span class="side" [class.warn]="s.kind === 'warn'">{{ s.text }}</span>
             }
           </span>
           <button

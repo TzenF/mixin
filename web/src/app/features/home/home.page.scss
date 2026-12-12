@@ -130,13 +130,13 @@ ul {
 }
 
 // Boutons sans cadre : une ligne de texte, ou un disque et son nom.
-button.refused,
+button.jump,
 button.mini {
   @include m.bare-button;
 }
 
 // Une petite rayure rouge devant chaque enchaînement refusé.
-button.refused {
+button.jump {
   display: flex;
   align-items: center;
   gap: t.$space-3;

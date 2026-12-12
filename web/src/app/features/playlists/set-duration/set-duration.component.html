@@ -67,7 +67,8 @@
       <p>
         Retirer {{ toRemove().length }} morceau{{ toRemove().length > 1 ? 'x' : '' }} (−{{
           format(p.total_ms - p.total_after_ms)
-        }}) → {{ format(p.total_after_ms) }} · enchaînements ⚠ : {{ p.refused_before }} →
+        }}) → {{ format(p.total_after_ms) }} · enchaînements éloignés (tempo ou tonalité) :
+        {{ p.refused_before }} →
         {{ p.refused_after }}
       </p>
       <ul>
