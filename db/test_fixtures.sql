@@ -37,9 +37,9 @@ SELECT t.title, s.bpm, s.camelot, s.key_move, s.half_double AS "demi/double", s.
 FROM suggest_tracks(NULL, (SELECT id FROM tid WHERE title = 'Where Have You Been')) s
 JOIN track t ON t.id = s.track_id;
 
-\echo '=== 2. Katia importe son rekordbox : TESLA y est en 7B ==='
+\echo '=== 2. Katia corrige TESLA en 7B pour elle ==='
 INSERT INTO track_analysis (track_id, source, user_id, bpm, camelot_num, camelot_letter)
-VALUES ((SELECT id FROM tid WHERE title = 'TESLA'), 'rekordbox',
+VALUES ((SELECT id FROM tid WHERE title = 'TESLA'), 'manual',
         '00000000-0000-0000-0000-00000000000a', 132.0, 7, 'B');
 
 SELECT 'Katia' AS vue, t.title, s.camelot, s.key_move, s.score
@@ -67,9 +67,10 @@ DO $$
 DECLARE tesla uuid := (SELECT id FROM track WHERE title = 'TESLA');
 BEGIN
   BEGIN
-    INSERT INTO track_analysis (track_id, source, bpm) VALUES (tesla, 'rekordbox', 130);
-    RAISE NOTICE 'ACCEPTÉ (bug) : rekordbox global';
-  EXCEPTION WHEN check_violation THEN RAISE NOTICE 'REFUSÉ : rekordbox sans utilisateur';
+    INSERT INTO track_analysis (track_id, source, user_id, bpm)
+    VALUES (tesla, 'essentia', '00000000-0000-0000-0000-00000000000a', 130);
+    RAISE NOTICE 'ACCEPTÉ (bug) : Essentia personnel';
+  EXCEPTION WHEN check_violation THEN RAISE NOTICE 'REFUSÉ : valeur Essentia propre à un utilisateur';
   END;
   BEGIN
     INSERT INTO track_analysis (track_id, source, bpm) VALUES (tesla, 'essentia', 131);

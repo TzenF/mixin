@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 **Mixin** : plateforme web d'aide à la préparation de sets DJ : suggestions de morceaux compatibles (BPM + tonalité
-Camelot), playlists exportées vers Spotify (visibles ensuite dans rekordbox), analyse audio maison.
+Camelot), playlists exportées vers Spotify, analyse audio maison.
 Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autrice est aussi la première utilisatrice.
 
 ## Règles absolues

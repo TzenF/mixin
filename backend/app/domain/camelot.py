@@ -40,7 +40,7 @@ class CamelotKey:
 
     @classmethod
     def parse(cls, text: str) -> CamelotKey:
-        """Accepte '8A', '11b', 'Am', 'F#m', 'Dbmin', 'Gb'... (formats rekordbox / Essentia)."""
+        """Accepte '8A', '11b', 'Am', 'F#m', 'Dbmin', 'Gb'... (dont le format d'Essentia)."""
         s = text.strip()
         if m := re.fullmatch(r"(\d{1,2})\s*([ABab])", s):
             return cls(int(m.group(1)), m.group(2).upper())

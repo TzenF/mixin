@@ -27,11 +27,11 @@ Ne pas reproposer ces alternatives sans élément nouveau.
 
 | Choix | Pourquoi | Écarté |
 |---|---|---|
-| **Python / FastAPI** pour le back | Tout l'écosystème audio est en Python (Essentia, librosa, pyrekordbox) ; un seul langage serveur | Quarkus/Java (maîtrisé, mais imposerait un 2e langage pour l'analyse) |
+| **Python / FastAPI** pour le back | Tout l'écosystème audio est en Python (Essentia, librosa) ; un seul langage serveur | Quarkus/Java (maîtrisé, mais imposerait un 2e langage pour l'analyse) |
 | **Angular** | Choix d'apprentissage de l'autrice ; structure imposée | React |
 | **PostgreSQL** (+ pgvector en V3) | Relationnel + fonctions SQL + vecteurs dans une seule base | Base graphe, base vectorielle séparée |
 | **Redis + arq** | Analyses longues hors requête HTTP ; simple | Celery (plus lourd) |
-| **Spotify** fournisseur principal | Usage réel de l'autrice ; ses playlists apparaissent dans rekordbox | Passer à Deezer (possible plus tard grâce à `MusicProvider` + ISRC) |
+| **Spotify** fournisseur principal | Usage réel de l'autrice | Passer à Deezer (possible plus tard grâce à `MusicProvider` + ISRC) |
 | **Deezer** en coulisses | Extraits de 30 s et recherche par ISRC, sans compte utilisateur | — |
 | **Essentia** (profil `edma`) | Meilleur résultat mesuré, couverture 100 % via Deezer | ReccoBeats (59 % de couverture, tonalité 3/9) |
 | **LLM** (hors V2) | Uniquement pour **traduire une demande en filtres** ; le moteur choisit les morceaux | Laisser le LLM choisir les morceaux (enchaînements faux) |
@@ -46,7 +46,7 @@ Ne pas reproposer ces alternatives sans élément nouveau.
 - **Comptes utilisateurs à nous** ; les services musicaux sont *associés* (`music_account`), jetons chiffrés.
 - **BPM / tonalité : une ligne par source dans `track_analysis`, jamais écrasée.** La valeur affichée est
   calculée à la lecture par `effective_features(user)` avec la priorité :
-  correction perso > rekordbox perso (inutilisé : import rekordbox retiré) > correction admin (globale) > Essentia.
+  correction perso > correction admin (globale) > Essentia.
 - Tonalité stockée en Camelot (`camelot_num` 1–12 + `camelot_letter` A=mineur / B=majeur).
 - **Règle d'enchaînement** (fonction SQL `transition`, seul endroit où elle est écrite) et score de tonalité :
   même tonalité 1.00, ±1 cran 0.90, relative (même numéro, autre lettre) 0.85, **diagonale** (±1 cran et autre

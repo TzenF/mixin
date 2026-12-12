@@ -230,7 +230,7 @@ async def suggestions(
 ) -> list[Suggestion]:
     """Liste les morceaux (les miens, ou tous avec scope=all) qui s'enchaînent bien après `track_id`."""
     await _ensure_exists(tracks, track_id)
-    # Avec l'utilisateur : ses valeurs rekordbox et ses corrections passent avant Essentia.
+    # Avec l'utilisateur : ses corrections passent avant Essentia.
     rows = await tracks.suggestions(
         track_id,
         user_id=user_id,

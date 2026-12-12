@@ -4,8 +4,8 @@ Deux scripts jetables pour valider les hypothèses du plan avant d'écrire le vr
 
 | Test | Question | Bloquant si KO ? |
 |---|---|---|
-| `spike_spotify.py` | L'API Spotify (mode dev) permet-elle de lire mes playlists et d'en **créer** ? | Oui : l'export vers rekordbox repose dessus |
-| `spike_reccobeats.py` | ReccoBeats connaît-il mes morceaux, et ses BPM/tonalités sont-ils justes ? | Oui : toute la logique de suggestion en dépend |
+| `spike_spotify.py` | L'API Spotify (mode dev) permet-elle de lire mes playlists et d'en **créer** ? | Oui : l'export repose dessus |
+| `spike_reccobeats.py` | ReccoBeats connaît-il mes morceaux ? | Oui : toute la logique de suggestion en dépend |
 
 ## 0. Préparer l'application Spotify (5 min)
 
@@ -34,22 +34,14 @@ docker run --rm -it -v "$PWD/data:/app/data" -e SPOTIFY_CLIENT_ID=TON_CLIENT_ID 
 Le script affiche une URL : ouvre-la, accepte, puis colle l'URL de la page (qui ne charge pas) dans le terminal.
 Choisis ensuite une **playlist DJ** à toi.
 
-À vérifier après coup : la playlist `[TEST plateforme DJ] ...` apparaît-elle dans rekordbox ? (Tu peux la supprimer ensuite.)
+À vérifier après coup : la playlist `[TEST plateforme DJ] ...` apparaît-elle dans Spotify ? (Tu peux la supprimer ensuite.)
 
-## 3. Exporter ta collection rekordbox (pour mesurer la précision)
-
-Dans rekordbox : *Fichier > Exporter la collection au format XML*, enregistre-le dans `spikes/data/rekordbox.xml`.
-
-Ouvre-le dans un éditeur et cherche un morceau Spotify : note ce que contient l'attribut `Location`. C'est la réponse à la question « que contient l'XML pour un morceau en streaming ? ».
-
-## 4. Test ReccoBeats
+## 3. Test ReccoBeats
 
 ```bash
 docker run --rm -it -v "$PWD/data:/app/data" dj-spikes \
-  python spike_reccobeats.py --rekordbox data/rekordbox.xml
+  python spike_reccobeats.py
 ```
-
-Sans XML rekordbox, retire `--rekordbox ...` : tu n'auras que la couverture.
 
 Résultat : bilan dans le terminal + `data/reccobeats.csv` (une ligne par morceau).
 
@@ -57,9 +49,9 @@ Résultat : bilan dans le terminal + `data/reccobeats.csv` (une ligne par morcea
 
 | Résultat | Conclusion |
 |---|---|
-| E (création de playlist) OK + visible dans rekordbox | Export Spotify → rekordbox validé |
-| E KO | Export en M3U/XML seulement ; on revoit le flux |
-| Couverture ReccoBeats ≥ 80 % et tonalité « identique » ≥ 70 % | ReccoBeats suffit pour la V1 |
-| Couverture faible ou tonalités souvent fausses | Les valeurs rekordbox deviennent la source principale, l'analyse maison (Essentia) remonte en priorité |
+| E (création de playlist) OK | Export Spotify validé |
+| E KO | On revoit le flux d'export |
+| Couverture ReccoBeats ≥ 80 % | ReccoBeats suffit pour la V1 |
+| Couverture faible | L'analyse maison (Essentia) remonte en priorité |
 
 Note : `data/` contient ton jeton Spotify, ne le commite pas.

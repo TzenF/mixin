@@ -1,7 +1,7 @@
 # DJ Platform
 
 Plateforme web d'aide à la préparation de sets DJ : suggestions de morceaux compatibles (BPM et tonalité
-Camelot), playlists exportées vers Spotify (et donc rekordbox), analyse audio maison.
+Camelot), playlists exportées vers Spotify, analyse audio maison.
 
 > Projet personnel — inspiré de [Mixgraph](https://www.mixgraph.io), en gratuit et avec ses propres choix.
 
@@ -51,7 +51,7 @@ Schéma complet : [`db/migrations/001_init.sql`](db/migrations/001_init.sql). Po
 - **Nos propres identifiants** ; Spotify/Deezer dans `track_external_id`, l'ISRC sert de clé commune.
 - **Les playlists vivent ici** ; Spotify n'est qu'une destination d'export.
 - **BPM et tonalité : une ligne par source** (`track_analysis`), jamais écrasée. La valeur affichée est
-  choisie à la lecture par `effective_features(user)` : correction perso > rekordbox perso > correction admin > Essentia.
+  choisie à la lecture par `effective_features(user)` : correction perso > correction admin > Essentia.
 - **Suggestions** : `suggest_tracks(user, morceau)` — roue Camelot, ±6 % de BPM, demi/double tempo,
   score pondéré par la confiance de la tonalité.
 
@@ -70,4 +70,4 @@ docker compose exec -T db psql -U dj -d dj < db/test_fixtures.sql
 - [ ] Connexion Spotify (OAuth) et import des playlists
 - [ ] Worker : Deezer par ISRC + Essentia
 - [ ] Catalogue filtrable, suggestions, playlists, favoris
-- [ ] Export Spotify / TXT / M3U, import rekordbox, corrections manuelles
+- [ ] Export Spotify / TXT, corrections manuelles

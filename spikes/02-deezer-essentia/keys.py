@@ -19,7 +19,7 @@ def camelot_from_pitch(key: int | None, mode: int | None) -> str | None:
 
 
 def camelot_from_text(text: str | None) -> str | None:
-    """Accepte '8A', '11B', 'Am', 'A#m', 'Dbm', 'F#', 'Abmin'... (formats rekordbox)."""
+    """Accepte '8A', '11B', 'Am', 'A#m', 'Dbm', 'F#', 'Abmin'...."""
     if not text:
         return None
     s = text.strip()

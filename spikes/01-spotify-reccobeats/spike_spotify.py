@@ -123,7 +123,7 @@ def main() -> None:
         if sample:
             resp = request(client, "POST", f"{API}/playlists/{new_id}/items", json={"uris": [t["uri"] for t in sample]})
             check("E'. Ajout de morceaux (POST /playlists/{id}/items)", resp.status_code in (200, 201), f"HTTP {resp.status_code}")
-        print(f"   -> Vérifie qu'elle apparaît dans rekordbox : « {name} »")
+        print(f"   -> Vérifie qu'elle apparaît dans Spotify : « {name} »")
     else:
         print(resp.text[:500])
 

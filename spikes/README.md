@@ -28,7 +28,7 @@ sur « Von dutch » face à la transcription humaine.
 ## Décisions qui en découlent
 
 - Source principale : **Essentia sur l'extrait Deezer**, retrouvé par ISRC. ReccoBeats abandonné.
-- Tonalité stockée avec **source et confiance** ; corrections manuelles et import rekordbox prioritaires.
+- Tonalité stockée avec **source et confiance** ; corrections manuelles prioritaires.
 - Bouton « inverser majeur/mineur » : corrige l'erreur la plus fréquente en un clic.
 - Essentia n'a **pas de version Linux ARM** : le worker doit tourner sur x86_64.
 
@@ -90,7 +90,7 @@ spécification dise lequel**. Présents : titre, durée, ISRC, `popularity`, `ex
 `availability: ["STREAM", "DJ"]`. Jeton : `scope` vide, valable 4 h, aucun en-tête de limite de débit.
 
 **Décision** : Tidal n'apporte pas de second avis avec un accès tiers ordinaire. Non testé : un jeton utilisateur
-(connexion PKCE), et les niveaux d'accès supérieurs (demande à Tidal). Le reste (playlists, rekordbox) reste à voir
+(connexion PKCE), et les niveaux d'accès supérieurs (demande à Tidal). Le reste (playlists) reste à voir
 si l'on veut Tidal comme destination d'export.
 
 ## 05 — Énergie mesurée sur l'extrait (29 novembre 2026)
