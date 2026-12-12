@@ -61,6 +61,7 @@ $eq-bar-gap: 2px;
 
 // --- Superpositions ---
 $z-topbar: 10; // menu collé en haut
+$z-video: 8; // lecteur YouTube, dans le coin (sous le menu, qu'il ne touche pas)
 $z-compact-bar: 9; // barre fine d'une page, juste sous le menu
 $duration-spin: 1.8s; // un tour du petit disque (33 tours ≈ 1,8 s)
 $opacity-placeholder: 0.4; // place libérée pendant un glisser-déposer
@@ -71,6 +72,8 @@ $breakpoint-phone: 34rem; // en dessous, les pages du menu passent sous le nom
 $breakpoint-side-panel: 64rem; // en dessous, le panneau d'ajout d'un set est une feuille en bas de l'écran
 $width-title-min: 8rem; // titre d'un morceau dans un set : en dessous, les boutons passent à la ligne
 $width-side-panel: 23rem; // panneau d'ajout, à côté de la liste
+$width-video: 30rem; // lecteur YouTube : 480 px conseillés par YouTube, 200 au moins
+$height-video-min: 12.5rem; // 200 px : minimum imposé par YouTube (téléphone)
 $height-compact-bar: 5.5rem; // place de la barre fine d'une page, sous le menu
 $height-sheet: 60vh; // feuille en bas de l'écran : le haut de la liste reste visible
 $width-field-sm: 5.5rem; // petit champ numérique (BPM)
