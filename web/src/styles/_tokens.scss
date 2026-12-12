@@ -40,9 +40,9 @@ $font-weight-display: 800;
 $letter-spacing-display: 0.06em; // capitales des titres et des boutons
 $font-size-button: 1.125rem; // police de titre, plus petite à taille égale : remontée d'un cran
 $font-size-lg: 1.25rem; // titres de section (h2), légendes des graphiques
-$font-size-names: 1.75rem; // noms des autres playlists sur l'accueil
+$font-size-names: 1.75rem; // noms des autres sets sur l'accueil
 $font-size-xl: 2.75rem; // titre de page (h1)
-$font-size-hero: clamp(2.75rem, 7vw, 5rem); // nom du set sur l'accueil
+$font-size-welcome: clamp(2.75rem, 7vw, 6rem); // « Prépare ton set », quand il n'y en a pas encore
 $font-size-xs: 0.6875rem; // noms des tonalités dans la roue de Camelot
 $font-size-sm: 0.875rem;
 $font-size-md: 1rem;
@@ -70,14 +70,23 @@ $opacity-placeholder: 0.4; // place libérée pendant un glisser-déposer
 $opacity-disabled: 0.5; // bouton désactivé
 
 // --- Largeurs ---
+$breakpoint-phone: 34rem; // en dessous, les pages du menu passent sous le nom
+$breakpoint-side-panel: 64rem; // en dessous, le panneau d'ajout d'un set est une feuille en bas de l'écran
+$width-title-min: 8rem; // titre d'un morceau dans un set : en dessous, les boutons passent à la ligne
+$width-side-panel: 23rem; // panneau d'ajout, à côté de la liste
+$height-compact-bar: 5.5rem; // place de la barre fine d'une page, sous le menu
+$height-sheet: 60vh; // feuille en bas de l'écran : le haut de la liste reste visible
 $width-field-sm: 5.5rem; // petit champ numérique (BPM)
 $width-card: 14rem; // largeur minimale d'une carte de l'accueil
 $width-narrow: 32rem;
 $width-tooltip: 16rem; // infobulle d'un graphique
 $width-page: 72rem;
 $width-vinyl: 13rem; // vinyle de l'en-tête d'une playlist
-$width-disc: 30rem; // vinyle du set sur l'accueil
-$width-disc-min: 18rem; // en dessous, le texte passe sous le vinyle
+$breakpoint-stage: 56rem; // accueil : en dessous, le texte passe sous le grand disque
+$width-disc: min(67.5rem, 75vw); // grand disque de l'accueil, coupé par le bord gauche
+$width-disc-phone: 150vw; // le même sur téléphone, coupé par le haut et les côtés
+$width-mini-disc: 9rem; // disque d'un autre set, sur l'accueil
+$size-round-button: 3.5rem; // bouton d'écoute de l'accueil
 $width-vinyl-mini: 3.5rem; // platine de la barre fine, sous le menu
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---
@@ -98,6 +107,14 @@ $chart-bar-max-width: 24px; // une barre ne remplit jamais toute sa place (méth
 $arm-width: 4px; // bras de lecture
 $arm-rest-angle: -6deg; // bras écarté du disque, au repos
 $arm-play-angle: 14deg; // tête posée sur les sillons
+
+// --- Grand disque irisé de l'accueil (SVG, unités du viewBox de 1000) ---
+$disc-bars-inset: 11.2%; // place des barres de BPM autour du disque
+$disc-scratch-width: 3px; // rayure d'un enchaînement refusé
+$disc-engraving-size: 22px; // titre gravé autour de l'étiquette
+$duration-turn: 900ms; // le disque amène un morceau sous le bras
+$ease-turn: cubic-bezier(0.2, 0.7, 0.2, 1);
+$duration-engraving: 14s; // un tour du titre gravé pendant l'écoute
 
 // --- Ombre des cartes ---
 $shadow-card: 0 1px 3px rgb(0 0 0 / 40%);

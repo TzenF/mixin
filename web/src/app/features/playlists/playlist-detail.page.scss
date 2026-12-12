@@ -5,9 +5,7 @@ main {
   @include m.page;
 }
 
-.hint,
-.clock,
-.duration {
+.hint {
   @include m.text-muted;
 }
 
@@ -17,6 +15,34 @@ main {
 
 ol {
   @include m.reset-list;
+}
+
+// Panneau d'ajout ouvert : la liste garde le reste de la largeur ; sur petit écran, il est posé en bas.
+.workspace.adding {
+  @media (min-width: t.$breakpoint-side-panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) t.$width-side-panel;
+    align-items: start;
+    gap: t.$space-4;
+  }
+
+  @media (max-width: t.$breakpoint-side-panel) {
+    padding-bottom: t.$height-sheet;
+  }
+}
+
+// Ajouter avant le premier morceau, ou après le dernier : aligné sur les enchaînements.
+.edge {
+  padding: t.$space-2 0 t.$space-2 t.$space-16;
+}
+
+button.add {
+  @include m.icon-button;
+
+  &.on {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
 }
 
 .entry {
@@ -45,7 +71,7 @@ button.handle {
   display: flex;
   flex-wrap: wrap; // écran étroit : les boutons passent sous le titre au lieu de l'écraser
   align-items: center;
-  gap: t.$space-3;
+  gap: t.$space-2;
 }
 
 // Numéro dans un petit disque, comme l'étiquette d'un vinyle.
@@ -64,7 +90,7 @@ button.handle {
 
 .what {
   display: flex;
-  flex: 1 1 t.$width-card;
+  flex: 1 1 t.$width-title-min;
   flex-direction: column;
 }
 
@@ -82,49 +108,6 @@ button.handle {
   @include m.key-pill;
 }
 
-// Entre deux morceaux : un trait vertical, cyan si ça passe, rouge pointillé si c'est refusé.
-.transition {
-  position: relative;
-  margin: 0;
-  padding: t.$space-2 0 t.$space-2 t.$space-16;
-  font-size: t.$font-size-sm;
-  @include m.transition-kinds;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: t.$space-8;
-    border-left: t.$chart-stroke-width solid var(--color-border-strong);
-  }
-
-  &.ok::before {
-    border-left-color: var(--color-primary);
-  }
-
-  &.warn::before {
-    border-left: t.$chart-stroke-width dashed var(--color-danger-text);
-  }
-
-  // En écoute : une lumière descend le long du trait, de A vers B.
-  &.playing::before {
-    width: t.$chart-stroke-width;
-    border: 0;
-    // Fond sombre et une lumière vive qui descend : sur un trait déjà cyan, elle ne se verrait pas.
-    background: linear-gradient(transparent, var(--color-primary-hover), transparent) 0 0 / 100% 60%
-      repeat-y var(--color-accent-soft);
-    box-shadow: var(--glow-md);
-    animation: flow t.$duration-flow linear infinite;
-  }
-}
-
-@keyframes flow {
-  to {
-    background-position-y: 200%;
-  }
-}
-
 app-hero h1 {
   @include m.neon-title;
 }
@@ -140,8 +123,12 @@ app-hero h1 {
 }
 
 // Renommer : un champ et deux boutons sur une ligne (pas besoin de toute la barre de filtres).
-.rename {
+.rename,
+.actions {
   @include m.toolbar;
+}
+
+.rename {
   margin-bottom: t.$space-4;
 
   input {
@@ -150,27 +137,8 @@ app-hero h1 {
   }
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: t.$space-2;
-}
-
 .badge,
 .result {
   @include m.badge;
   @include m.status(success);
-}
-
-.result {
-  display: inline-block;
-}
-
-.badge.current {
-  @include m.status(accent);
-}
-
-.toolbar {
-  @include m.toolbar;
 }

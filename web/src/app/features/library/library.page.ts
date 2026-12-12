@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { CatalogService, LibraryMap } from '../../core/api/catalog.service';
+import { TrackViewsComponent } from '../../shared/track-views/track-views.component';
 import { BpmHistogramComponent } from './bpm-histogram/bpm-histogram.component';
 import { KeyHeatmapComponent } from './key-heatmap/key-heatmap.component';
 
@@ -12,10 +13,10 @@ type State =
   | { kind: 'ready'; map: LibraryMap }
   | { kind: 'error'; message: string };
 
-/** Page « Ma bibliothèque » : mes morceaux par tonalité et par BPM, et où il m'en manque. */
+/** Page « Morceaux », vue carte : mes morceaux par tonalité et par BPM, et où il m'en manque. */
 @Component({
   selector: 'app-library-page',
-  imports: [KeyHeatmapComponent, BpmHistogramComponent],
+  imports: [KeyHeatmapComponent, BpmHistogramComponent, TrackViewsComponent],
   templateUrl: './library.page.html',
   styleUrl: './library.page.scss',
 })
@@ -52,7 +53,7 @@ export class LibraryPage {
             ? { kind: 'disconnected' }
             : {
                 kind: 'error',
-                message: apiErrorMessage(err, 'Impossible de charger ta bibliothèque.'),
+                message: apiErrorMessage(err, 'Impossible de charger la carte de tes morceaux.'),
               },
         ),
     });

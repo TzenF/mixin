@@ -1,17 +1,16 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Me, AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { CatalogQuery, CatalogService } from '../../core/api/catalog.service';
-import {
-  PlaylistDetail,
-  PlaylistItem,
-  PlaylistService,
-  PlaylistSummary,
-} from '../../core/api/playlist.service';
+import { PlaylistDetail, PlaylistItem, PlaylistService } from '../../core/api/playlist.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
+import { CAMELOT_KEYS } from '../../shared/camelot-geometry';
 import { formatDuration, playedDuration } from '../../shared/duration';
+import { hueOf, mainHue } from '../../shared/iris';
+import { IrisDiscComponent } from '../../shared/iris-disc/iris-disc.component';
 import { describeTransition } from '../../shared/key-moves';
-import { VinylComponent } from '../../shared/vinyl/vinyl.component';
 import { SetDiscComponent } from './set-disc/set-disc.component';
 
 /** Mes morceaux en attente d'analyse : on ne lit que le total. */
@@ -31,144 +30,212 @@ const PENDING_QUERY: CatalogQuery = {
   fitsOnly: false,
 };
 
-/** Nombre d'enchaînements à réparer montrés sur l'accueil (le reste est dans la playlist). */
-const MAX_REFUSED = 3;
+/** Nombre d'enchaînements refusés montrés sur l'accueil (le reste est dans le set). */
+const MAX_REFUSED = 2;
 
-/** Nombre d'autres playlists proposées sous le set. */
-const MAX_OTHERS = 6;
+/** Nombre d'autres sets proposés en petits disques ; au-delà, un lien vers tous les sets. */
+const MAX_OTHERS = 12;
 
-/** Un enchaînement refusé : place du premier morceau, les deux titres et la raison. */
+/** Un enchaînement refusé : place du premier morceau (0 = le premier du set) et les deux titres. */
 interface RefusedTransition {
   place: number;
   from: string;
   to: string;
-  reason: string;
 }
 
-/** Le set montré sur l'accueil : ma playlist en cours, sinon la plus récente. */
+/** Le set montré sur le grand disque. */
 interface HomeSet {
   id: string;
   name: string;
-  isCurrent: boolean;
+  titleSize: string;
   items: PlaylistItem[];
   duration: string;
   /** « 96 à 130 BPM », ou null si aucun morceau n'est analysé. */
   bpmRange: string | null;
+  /** Teinte la plus jouée (degrés), ou null. */
+  hue: number | null;
   refused: RefusedTransition[];
 }
 
-/** Page d'accueil : mon set en cours (sinon ma dernière playlist) sur un vinyle, et ce qui n'y passe pas. */
+/** Page d'accueil : mon set en cours sur un grand disque irisé, et mes autres sets à choisir en petits disques. */
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, SetDiscComponent, VinylComponent],
+  imports: [DecimalPipe, RouterLink, IrisDiscComponent, SetDiscComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
 export class HomePage {
-  private readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
   private readonly playlists = inject(PlaylistService);
   private readonly currentPlaylist = inject(CurrentPlaylistService);
+  private readonly player = inject(AudioPlayerService);
 
   protected readonly maxRefused = MAX_REFUSED;
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
-  /** Utilisateur connecté ; null pendant le chargement ; 'out' si personne n'est connecté. */
-  protected readonly user = signal<Me | 'out' | null>(null);
+  /** Les 24 tonalités : le disque montré tant qu'il n'y a pas de set. */
+  protected readonly allKeys = [...CAMELOT_KEYS];
+  /** Vrai si personne n'est connecté. */
+  protected readonly loggedOut = signal(false);
   /** Nombre de mes morceaux en attente d'analyse, ou null tant qu'il n'est pas connu. */
   protected readonly pending = signal<number | null>(null);
-  /** Mes playlists, les plus récentes d'abord ; null tant qu'elles ne sont pas chargées. */
-  private readonly all = signal<PlaylistSummary[] | null>(null);
-  /** Le set montré, ou null (aucune playlist, ou pas encore chargé). */
+  /** Tonalités de chacun de mes sets (couleurs des petits disques). */
+  private readonly keys = signal<Record<string, (string | null)[]>>({});
+  /** Le set montré, ou null (aucun, ou pas encore chargé). */
   protected readonly set = signal<HomeSet | null>(null);
+  /** Vrai si le set choisi n'a pas pu être chargé. */
+  protected readonly failed = signal(false);
 
-  /** Playlist à montrer : celle en cours, sinon la plus récente ; null tant que les deux ne sont pas connues. */
-  private readonly shownId = computed(() => {
-    const all = this.all();
-    if (all === null || this.currentPlaylist.editable() === null) {
-      return null;
-    }
-    return this.currentPlaylist.current()?.id ?? all.at(0)?.id ?? null;
-  });
+  private readonly currentId = computed(() => this.currentPlaylist.current()?.id ?? null);
 
-  /** Vrai quand on sait qu'il n'y a aucune playlist à montrer, ou que son chargement a échoué. */
-  protected readonly loaded = signal(false);
-
-  /** Mes autres playlists, proposées sous le set. */
-  protected readonly others = computed(() =>
-    (this.all() ?? []).filter((p) => p.id !== this.shownId()).slice(0, MAX_OTHERS),
+  /** Vrai quand il n'y a rien à montrer : pas connectée, ou aucun set. */
+  protected readonly empty = computed(
+    () => this.loggedOut() || this.currentPlaylist.sets()?.length === 0,
   );
 
-  constructor() {
-    this.auth.me().subscribe({
-      next: (me) => {
-        this.user.set(me);
-        this.currentPlaylist.refresh();
-        this.playlists.list().subscribe({
-          next: (all) => {
-            this.all.set(all);
-            this.loaded.set(all.length === 0);
-          },
-          error: () => this.loaded.set(true),
-        });
-        this.catalog.tracks(PENDING_QUERY).subscribe({
-          next: (page) => this.pending.set(page.total),
-          error: () => this.pending.set(null),
-        });
-      },
-      error: () => this.user.set('out'),
-    });
+  /** Mes autres sets, avec leurs couleurs. */
+  private readonly allOthers = computed(() =>
+    (this.currentPlaylist.sets() ?? []).filter((p) => p.id !== this.currentId()),
+  );
+  protected readonly others = computed(() =>
+    this.allOthers()
+      .slice(0, MAX_OTHERS)
+      .map((p) => ({ ...p, name: breakable(p.name), keys: this.keys()[p.id] ?? [] })),
+  );
+  protected readonly hasMore = computed(() => this.allOthers().length > MAX_OTHERS);
 
-    // Charge le set à montrer dès qu'on sait lequel ; un choix plus récent annule la demande précédente.
+  /** Place du morceau sous le bras de lecture : au départ celui qui joue s'il est dans ce set, sinon le premier. */
+  protected readonly place = linkedSignal<string | null, number>({
+    source: () => this.set()?.id ?? null,
+    computation: () => {
+      const playing = this.player.current();
+      const id = playing?.kind === 'track' ? playing.trackId : null;
+      return Math.max(0, this.set()?.items.findIndex((i) => i.track.id === id) ?? 0);
+    },
+  });
+
+  /** Morceau sous le bras, ou null si le set est vide. */
+  protected readonly track = computed(() => this.set()?.items.at(this.place())?.track ?? null);
+  protected readonly trackHue = computed(
+    () => hueOf(this.track()?.camelot) ?? this.set()?.hue ?? null,
+  );
+
+  /** Vrai pendant que le morceau sous le bras joue. */
+  protected readonly playing = computed(() => {
+    const current = this.player.current();
+    return (
+      current?.kind === 'track' &&
+      current.trackId === this.track()?.id &&
+      this.player.state() === 'playing'
+    );
+  });
+
+  /** Pourquoi ce morceau ne s'écoute pas, ou null. */
+  protected readonly playError = computed(() => {
+    const track = this.track();
+    if (track?.analysis_status === 'no_preview') {
+      return "Pas d'extrait Deezer pour ce morceau";
+    }
+    const error = this.player.error();
+    return error !== null && error.trackId === track?.id ? error.message : null;
+  });
+
+  constructor() {
+    inject(AuthService)
+      .me()
+      .subscribe({
+        next: () => this.loadSets(),
+        error: () => this.loggedOut.set(true),
+      });
+
+    // Charge le set en cours ; en choisir un autre entre-temps annule la demande précédente.
     effect((onCleanup) => {
-      const id = this.shownId();
+      const id = this.currentId();
       if (id === null) {
         return;
       }
-      const isCurrent = this.currentPlaylist.current()?.id === id;
       const request = this.playlists.get(id).subscribe({
-        next: (detail) => this.set.set(summarize(detail, isCurrent)),
-        error: () => this.loaded.set(true),
+        next: (detail) => {
+          this.failed.set(false);
+          this.set.set(summarize(detail));
+        },
+        error: () => this.failed.set(true),
       });
       onCleanup(() => request.unsubscribe());
     });
   }
 
-  /** Nom affiché, ou null si personne n'est connecté (ou pas encore chargé). */
-  protected readonly displayName = computed(() => {
-    const user = this.user();
-    return user === null || user === 'out' ? null : user.display_name;
-  });
+  /** Fait de ce set le set en cours, et remonte au grand disque. */
+  protected choose(id: string): void {
+    this.currentPlaylist.select(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Amène sous le bras le morceau d'avant (-1) ou d'après (+1) ; après le dernier, on revient au premier. */
+  protected step(by: number): void {
+    const count = this.set()?.items.length ?? 0;
+    this.place.update((place) => (place + by + count) % count);
+  }
+
+  /** Écoute l'extrait du morceau sous le bras, ou le met en pause. */
+  protected togglePlay(): void {
+    const track = this.track();
+    if (track !== null) {
+      this.player.toggle(track.id);
+    }
+  }
+
+  /** Charge mes sets, leurs couleurs et le nombre d'analyses en attente. */
+  private loadSets(): void {
+    this.currentPlaylist.refresh();
+    this.playlists.keys().subscribe({
+      next: (keys) => this.keys.set(keys),
+      error: () => this.keys.set({}), // les petits disques restent gris
+    });
+    this.catalog.tracks(PENDING_QUERY).subscribe({
+      next: (page) => this.pending.set(page.total),
+      error: () => this.pending.set(null),
+    });
+  }
 }
 
-/** Durée jouée, plage de BPM et enchaînements refusés d'une playlist. */
-function summarize(detail: PlaylistDetail, isCurrent: boolean): HomeSet {
+/** Durée jouée, plage de BPM, couleur et enchaînements refusés d'un set. */
+function summarize(detail: PlaylistDetail): HomeSet {
   const items = detail.items;
   const total = items.reduce(
     (sum, item) => sum + playedDuration(item.track.duration_ms, detail.played_percent),
     0,
   );
-  const refused = items.slice(0, -1).flatMap((item, i) => {
-    const view = describeTransition(item.transition_to_next);
-    return view.kind === 'warn'
-      ? [
-          {
-            place: i + 1,
-            from: item.track.title,
-            to: items[i + 1].track.title,
-            reason: view.text.replace(/^⚠ /, ''),
-          },
-        ]
-      : [];
-  });
   return {
     id: detail.id,
-    name: detail.name,
-    isCurrent,
+    name: breakable(detail.name),
+    titleSize: titleSize(detail.name),
     items,
     duration: formatDuration(total),
     bpmRange: bpmRange(items),
-    refused,
+    hue: mainHue(items.map((i) => i.track.camelot)),
+    refused: items
+      .slice(0, -1)
+      .flatMap((item, i) =>
+        describeTransition(item.transition_to_next).kind === 'warn'
+          ? [{ place: i, from: item.track.title, to: items[i + 1].track.title }]
+          : [],
+      ),
   };
+}
+
+/** Taille du nom : la plus grande qui garde le mot le plus long sur une ligne et le nom au-dessus du bras. */
+function titleSize(name: string): string {
+  const words = name.split(/[\s/]+/).filter((word) => word !== '');
+  const longest = Math.max(1, ...words.map((word) => word.length));
+  const count = Math.max(1, words.length);
+  const fluid = Math.min(11.4, 78 / longest, 28 / count).toFixed(2);
+  const max = Math.min(10.75, 70 / longest, 25 / count).toFixed(2);
+  return `clamp(2.5rem, ${fluid}vw, max(2.5rem, ${max}rem))`;
+}
+
+/** Nom qui peut passer à la ligne après un « / », plutôt qu'au milieu d'un mot. */
+function breakable(name: string): string {
+  return name.replaceAll('/', '/\u200b');
 }
 
 /** Plage de BPM d'un set (« 96 à 130 BPM »), ou null si aucun morceau n'est analysé. */

@@ -1,0 +1,12 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+nav {
+  @include m.toolbar;
+  margin-bottom: t.$space-6;
+}
+
+a.button.active {
+  @include m.status(accent);
+  border-color: var(--color-primary);
+}

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AudioPlayerService } from './core/audio-player.service';
+import { AccountMenuComponent } from './shared/account-menu/account-menu.component';
 
 /** Une entrée du menu principal. */
 interface NavLink {
@@ -21,14 +22,11 @@ interface NavPill {
   slide: boolean;
 }
 
-/** Pages du menu (l'accueil est le nom « Mixin »). */
+/** Pages du menu (l'accueil est le nom « Mixin » ; Spotify et l'état des services sont dans le menu du compte). */
 export const NAV_LINKS: readonly NavLink[] = [
-  { path: '/catalog', label: 'Catalogue' },
+  { path: '/playlists', label: 'Sets' },
+  { path: '/catalog', label: 'Morceaux' },
   { path: '/explore', label: 'Explorer' },
-  { path: '/playlists', label: 'Playlists' },
-  { path: '/library', label: 'Bibliothèque' },
-  { path: '/spotify', label: 'Spotify' },
-  { path: '/status', label: 'État' },
 ];
 
 /** Chemin d'une URL, sans les paramètres ni le fragment (`/explore?source=x` → `/explore`). */
@@ -38,7 +36,7 @@ export function pagePath(url: string): string {
 
 /** Composant racine : barre de menu, puis la page correspondant à l'URL. */
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AccountMenuComponent],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',

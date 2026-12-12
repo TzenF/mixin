@@ -1,38 +1,13 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
-// Sous l'enchaînement refusé, aligné sur son texte.
-:host {
-  display: block;
-  margin: 0 0 t.$space-2 t.$space-16;
-  font-size: t.$font-size-sm;
-}
-
-.panel {
-  @include m.panel;
-  margin-top: t.$space-2;
-  border: t.$border-width solid var(--color-border);
-}
-
-// Sur un enchaînement qui passe déjà : petit bouton, pour ne pas charger chaque ligne.
-.add-bridge {
-  @include m.icon-button;
-}
-
 .toggle {
   @include m.checkbox-label;
+  font-size: t.$font-size-sm;
 }
 
 .hint {
   @include m.text-muted;
-}
-
-.meta {
-  @include m.meta-line;
-}
-
-.key {
-  @include m.key-pill;
 }
 
 .error {
@@ -51,22 +26,7 @@ ol {
 }
 
 .step {
+  @include m.text-muted;
   padding-left: t.$space-6;
-}
-
-.bridge {
-  display: flex;
-  align-items: center;
-  gap: t.$space-3;
-  padding: t.$space-2 0;
-}
-
-.what {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.title {
-  font-weight: t.$font-weight-bold;
+  font-size: t.$font-size-sm;
 }

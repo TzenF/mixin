@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { TransitionRating } from '../../core/api/catalog.service';
 import { RatingService } from '../../core/api/rating.service';
@@ -23,6 +23,9 @@ export class TransitionRatingComponent {
   /** Ma note reçue de l'API au chargement de la page. */
   readonly rating = input<TransitionRating | null>(null);
 
+  /** Vrai : les boutons n'apparaissent qu'après l'écoute de l'enchaînement (une note déjà donnée reste lisible). */
+  readonly afterListening = input(false);
+
   protected readonly scale = SCALE;
   /** Note affichée : suit `rating`, et change tout de suite au clic. */
   protected readonly current = linkedSignal(() => this.rating());
@@ -34,6 +37,17 @@ export class TransitionRatingComponent {
     const last = this.player.lastFinished();
     return last?.fromId === this.fromId() && last.toId === this.toId();
   });
+
+  /** Vrai une fois l'enchaînement écouté en entier, ou ma note rouverte : les boutons restent. */
+  protected readonly opened = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.justListened()) {
+        this.opened.set(true);
+      }
+    });
+  }
 
   /** Donne cette note (en gardant le commentaire déjà saisi). */
   protected rate(value: number): void {

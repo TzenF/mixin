@@ -15,12 +15,12 @@ export const routes: Routes = [
     path: 'spotify',
     loadComponent: () =>
       import('./features/spotify/spotify-playlists.page').then((m) => m.SpotifyPlaylistsPage),
-    title: 'Mes playlists Spotify · Mixin',
+    title: 'Importer de Spotify · Mixin',
   },
   {
     path: 'catalog',
     loadComponent: () => import('./features/catalog/catalog.page').then((m) => m.CatalogPage),
-    title: 'Catalogue · Mixin',
+    title: 'Morceaux · Mixin',
   },
   {
     path: 'suggestions/:trackId',
@@ -34,20 +34,22 @@ export const routes: Routes = [
     title: 'Explorer · Mixin',
   },
   {
-    path: 'library',
+    path: 'catalog/map',
     loadComponent: () => import('./features/library/library.page').then((m) => m.LibraryPage),
-    title: 'Ma bibliothèque · Mixin',
+    title: 'Carte de mes morceaux · Mixin',
   },
+  // Ancienne adresse de la carte (favoris du navigateur).
+  { path: 'library', redirectTo: 'catalog/map' },
   {
     path: 'playlists',
     loadComponent: () => import('./features/playlists/playlists.page').then((m) => m.PlaylistsPage),
-    title: 'Playlists · Mixin',
+    title: 'Sets · Mixin',
   },
   {
     path: 'playlists/:playlistId',
     loadComponent: () =>
       import('./features/playlists/playlist-detail.page').then((m) => m.PlaylistDetailPage),
-    title: 'Playlist · Mixin',
+    title: 'Set · Mixin',
   },
   { path: '**', redirectTo: '' },
 ];

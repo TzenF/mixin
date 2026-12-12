@@ -35,7 +35,7 @@
     class="toggle"
     [title]="
       currentPlaylist.current() === null
-        ? 'Choisis une playlist en cours'
+        ? 'Crée d\'abord un set'
         : 'Seulement les morceaux qui s\'enchaînent avec « ' +
           currentPlaylist.current()?.name +
           ' »'
@@ -48,7 +48,7 @@
       (change)="setFitsOnly(checkedOf($event))"
       data-testid="fits-only"
     />
-    S'enchaîne avec ma playlist en cours
+    S'enchaîne avec mon set en cours
   </label>
 
   <label>
@@ -128,7 +128,7 @@
     <p class="hint" data-testid="loading">Chargement…</p>
   }
   @case ('disconnected') {
-    <p class="hint">Connecte-toi avec Spotify pour voir ton catalogue.</p>
+    <p class="hint">Connecte-toi avec Spotify pour voir tes morceaux.</p>
     <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
   }
   @case ('error') {
@@ -190,7 +190,7 @@
                       count +
                       ' morceau' +
                       (count > 1 ? 'x' : '') +
-                      ' de ta playlist en cours'
+                      ' de ton set en cours'
                     "
                     data-testid="fit-badge"
                     >↔ {{ count }} morceau{{ count > 1 ? 'x' : '' }}</span

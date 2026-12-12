@@ -1,0 +1,11 @@
+<p [class]="transition().kind" [class.playing]="playing()" data-testid="transition">
+  <span data-testid="transition-text">{{ transition().text }}</span>
+  <app-play-transition-button [fromId]="fromId()" [toId]="toId()" />
+  <app-transition-rating
+    [fromId]="fromId()"
+    [toId]="toId()"
+    [rating]="rating()"
+    [afterListening]="true"
+  />
+  <ng-content />
+</p>

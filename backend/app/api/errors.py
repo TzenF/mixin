@@ -15,9 +15,9 @@ from app.services.playlist_editor import (
     NothingToUndoError,
     OrderMismatchError,
     PlaylistMissingError,
-    PlaylistReadOnlyError,
     TrackMissingError,
 )
+from app.services.playlist_import import PlaylistEditedError
 from app.services.preview import PreviewUnavailableError
 
 log = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ async def _not_found(request: Request, exc: Exception) -> JSONResponse:
 
 
 async def _conflict(request: Request, exc: Exception) -> JSONResponse:
-    """Réponse 409 : playlist importée (à dupliquer pour la modifier), ou rien à annuler."""
+    """Réponse 409 : réimporter remplacerait mes modifications, ou rien à annuler."""
     return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_409_CONFLICT)
 
 
@@ -88,7 +88,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(TokenCipherError, _cipher_error)
     app.add_exception_handler(PlaylistMissingError, _not_found)
     app.add_exception_handler(TrackMissingError, _not_found)
-    app.add_exception_handler(PlaylistReadOnlyError, _conflict)
+    app.add_exception_handler(PlaylistEditedError, _conflict)
     app.add_exception_handler(NothingToUndoError, _conflict)
     app.add_exception_handler(OrderMismatchError, _stale_order)
     app.add_exception_handler(PreviewUnavailableError, _no_preview)

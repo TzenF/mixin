@@ -1,0 +1,50 @@
+<button
+  type="button"
+  class="avatar"
+  aria-controls="account-panel"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="user() ? 'Compte de ' + user()?.display_name : 'Compte'"
+  (click)="toggle()"
+  data-testid="account"
+>
+  @if (initial(); as letter) {
+    {{ letter }}
+  } @else {
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0z" />
+    </svg>
+  }
+</button>
+
+<ul id="account-panel" [hidden]="!open()" data-testid="account-panel">
+  @if (user(); as me) {
+    <li class="entry soon" data-testid="account-soon">
+      <span>Mon compte</span>
+      <span class="hint">À venir</span>
+    </li>
+    <li>
+      @if (me.spotify_connected) {
+        <a class="entry" routerLink="/spotify" data-testid="account-spotify">
+          <span>Spotify</span>
+          <span class="hint">Relié</span>
+        </a>
+      } @else {
+        <a class="entry" [href]="loginUrl" data-testid="account-connect">Connecter Spotify</a>
+      }
+    </li>
+  } @else {
+    <li><a class="entry" [href]="loginUrl" data-testid="account-connect">Connecter Spotify</a></li>
+  }
+  <li><a class="entry" routerLink="/status" data-testid="account-status">État des services</a></li>
+  @if (user()) {
+    <li>
+      <button type="button" class="entry" (click)="logout()" data-testid="logout">
+        Se déconnecter
+      </button>
+      @if (logoutFailed()) {
+        <p class="error" role="alert" data-testid="logout-error">Déconnexion impossible.</p>
+      }
+    </li>
+  }
+</ul>

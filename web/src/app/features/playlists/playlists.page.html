@@ -1,5 +1,5 @@
 <main>
-  <h1>Playlists</h1>
+  <h1>Sets</h1>
   @if (ratedCount() !== null) {
     <p class="hint" data-testid="rated-count">
       {{ ratedCount() }} enchaînement{{ ratedCount()! > 1 ? 's' : '' }} noté{{
@@ -11,10 +11,13 @@
 
   <form class="create" (submit)="$event.preventDefault(); create(name)">
     <label>
-      Nouvelle playlist
+      Nouveau set
       <input #name type="text" maxlength="100" placeholder="Nom" data-testid="new-playlist-name" />
     </label>
     <button type="submit" data-testid="create-playlist">Créer</button>
+    <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
+      >Importer de Spotify</a
+    >
   </form>
 
   @if (actionError(); as message) {
@@ -38,8 +41,7 @@
   @if (playlists(); as playlists) {
     @if (playlists.length === 0) {
       <p class="hint" data-testid="empty">
-        Aucune playlist pour l'instant : crée-en une, ou importe-en depuis « Mes playlists Spotify
-        ».
+        Aucun set pour l'instant : crée-en un, ou importe une playlist de Spotify.
       </p>
     } @else {
       <ul data-testid="playlists">
@@ -58,18 +60,6 @@
               </span>
             </button>
             <span class="actions">
-              @if (
-                playlist.source_provider === null && currentPlaylist.current()?.id !== playlist.id
-              ) {
-                <button
-                  type="button"
-                  class="secondary small"
-                  (click)="makeCurrent(playlist)"
-                  data-testid="make-current"
-                >
-                  En cours
-                </button>
-              }
               <button
                 type="button"
                 class="secondary small"

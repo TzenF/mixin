@@ -1,0 +1,13 @@
+<nav aria-label="Vues de Morceaux">
+  @for (view of views; track view.path) {
+    <a
+      class="button secondary small"
+      [routerLink]="view.path"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="samePage"
+      ariaCurrentWhenActive="page"
+      [attr.data-testid]="view.testId"
+      >{{ view.label }}</a
+    >
+  }
+</nav>

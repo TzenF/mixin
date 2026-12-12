@@ -1,0 +1,72 @@
+@use 'tokens' as t;
+
+/// Ombre portée sur les couleurs : la couleur du fond, plus ou moins opaque.
+@function shade($amount) {
+  @return color-mix(in srgb, var(--color-bg) $amount, transparent);
+}
+
+/// Reflet : la couleur du texte, presque transparente.
+@function shine($amount) {
+  @return color-mix(in srgb, var(--color-text) $amount, transparent);
+}
+
+// `--needle` : où est le bras de lecture (90deg = à droite). Le reflet s'ouvre autour de lui.
+:host {
+  --light-from: calc(var(--needle, 90deg) - 82deg);
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+div {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.colors {
+  transform: rotate(calc(var(--needle, 90deg) + var(--turn)));
+  transition: transform t.$duration-turn t.$ease-turn;
+}
+
+// De haut en bas : l'éclat, les sillons, puis l'ombre qui ne laisse voir les couleurs que sous la lumière.
+.light {
+  background:
+    conic-gradient(
+      from var(--light-from),
+      transparent 58deg,
+      shine(34%) 74deg,
+      transparent 88deg 246deg,
+      shine(14%) 257deg,
+      transparent 268deg
+    ),
+    repeating-radial-gradient(circle, shade(0%) 0 1px, shade(45%) 2px, shade(0%) 3px),
+    conic-gradient(
+      from var(--light-from),
+      shade(93%) 0deg,
+      shade(90%) 22deg,
+      shade(12%) 62deg,
+      shade(0%) 80deg,
+      shade(20%) 98deg,
+      shade(90%) 138deg,
+      shade(94%) 205deg,
+      shade(30%) 250deg,
+      shade(25%) 262deg,
+      shade(92%) 305deg,
+      shade(93%) 360deg
+    );
+}
+
+// Centre : l'étiquette cyan, son trou, et la zone noire où se grave le titre.
+.label {
+  inset: 26%;
+  background: radial-gradient(
+    circle closest-side,
+    var(--color-bg) 4.5%,
+    var(--color-primary) 5.5% 63%,
+    var(--color-bg) 64%
+  );
+}

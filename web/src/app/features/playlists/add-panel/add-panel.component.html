@@ -1,0 +1,133 @@
+<header>
+  <h2 #heading tabindex="-1">Ajouter un morceau</h2>
+  <button type="button" class="secondary small" (click)="closed.emit()" data-testid="close-panel">
+    Fermer
+  </button>
+</header>
+<p class="place" data-testid="panel-place">
+  @if (before(); as a) {
+    @if (next(); as b) {
+      Entre <strong>{{ a.track.title }}</strong> et <strong>{{ b.track.title }}</strong>
+    } @else {
+      Après <strong>{{ a.track.title }}</strong
+      >, en fin de set
+    }
+  } @else if (next(); as b) {
+    En ouverture, avant <strong>{{ b.track.title }}</strong>
+  } @else {
+    Le premier morceau du set
+  }
+</p>
+
+<div class="tabs" role="group" aria-label="Où chercher">
+  <button
+    type="button"
+    class="secondary small"
+    [disabled]="!canFit()"
+    [title]="canFit() ? '' : 'Il faut un morceau analysé juste avant'"
+    [attr.aria-pressed]="source() === 'fits'"
+    (click)="choose('fits')"
+    data-testid="source-fits"
+  >
+    Ce qui passe ici
+  </button>
+  <button
+    type="button"
+    class="secondary small"
+    [attr.aria-pressed]="source() === 'mine'"
+    (click)="choose('mine')"
+    data-testid="source-mine"
+  >
+    Mes morceaux
+  </button>
+  <button
+    type="button"
+    class="secondary small"
+    [attr.aria-pressed]="source() === 'new'"
+    (click)="choose('new')"
+    data-testid="source-new"
+  >
+    Découvertes
+  </button>
+</div>
+
+@if (source() === 'fits' && bridging()) {
+  <app-bridge-finder
+    [playlistId]="playlistId()"
+    [fromId]="before()!.track.id"
+    [toId]="next()!.track.id"
+    [position]="position()"
+    [compatible]="compatible()"
+    [playlistTrackIds]="trackIds()"
+    (inserted)="inserted.emit($event)"
+  />
+} @else {
+  @if (source() !== 'fits') {
+    <div class="search">
+      <input
+        #search
+        type="search"
+        placeholder="Titre ou artiste"
+        aria-label="Titre ou artiste"
+        (input)="onType(search.value)"
+        data-testid="panel-search"
+      />
+      @if (bpmRange(); as range) {
+        <label>
+          <input
+            #near
+            type="checkbox"
+            [checked]="nearOnly()"
+            (change)="nearOnly.set(near.checked)"
+            data-testid="panel-near"
+          />
+          De {{ range.min }} à {{ range.max }} BPM seulement
+        </label>
+      }
+    </div>
+  }
+
+  @if (insertError(); as message) {
+    <p class="error" data-testid="insert-error">{{ message }}</p>
+  }
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="hint">Recherche…</p>
+    }
+    @case ('error') {
+      <p class="error" data-testid="panel-error">{{ errorMessage() }}</p>
+    }
+  }
+  @if (results(); as r) {
+    <ul>
+      @for (pick of r.picks; track pick.track.id) {
+        <li data-testid="pick">
+          <app-pick-row
+            [track]="pick.track"
+            [notes]="pick.notes"
+            [inSet]="trackIds().has(pick.track.id)"
+          >
+            <button
+              type="button"
+              class="small"
+              [disabled]="inserting()"
+              (click)="insert(pick.track.id)"
+              data-testid="insert-pick"
+            >
+              Ajouter
+            </button>
+          </app-pick-row>
+        </li>
+      } @empty {
+        <li class="hint" data-testid="no-pick">
+          Aucun morceau ici. {{ nearOnly() ? 'Essaie sans la limite de BPM.' : '' }}
+        </li>
+      }
+    </ul>
+    @if (r.total > r.picks.length) {
+      <p class="hint">
+        {{ r.picks.length }} montrés sur {{ r.total }} : précise un titre ou un artiste.
+      </p>
+    }
+  }
+}

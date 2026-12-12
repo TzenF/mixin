@@ -1,9 +1,10 @@
 <main>
-  <h1>Ma bibliothèque</h1>
+  <h1>Morceaux</h1>
+  <app-track-views />
   <p class="hint">
     Où sont tes morceaux (ceux de tes playlists et tes favoris), par tonalité et par BPM. Un clic
-    sur une tonalité ou une tranche ouvre le catalogue filtré dessus, avec les morceaux de
-    l'Explorer que tu n'as pas encore.
+    sur une tonalité ou une tranche ouvre la liste filtrée dessus, avec les morceaux de l'Explorer
+    que tu n'as pas encore.
   </p>
 
   @switch (state().kind) {
@@ -11,7 +12,7 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir ta bibliothèque.</p>
+      <p class="hint">Connecte-toi avec Spotify pour voir tes morceaux.</p>
       <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
     }
     @case ('error') {

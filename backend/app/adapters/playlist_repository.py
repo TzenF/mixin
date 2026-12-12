@@ -135,12 +135,26 @@ class PlaylistRepository:
     async def create_imported(self, owner_id: UUID, name: str, provider: str, external_id: str) -> UUID:
         """Crée une playlist importée d'un service musical et renvoie son identifiant."""
         row = await self._db.fetch_one(
-            """INSERT INTO playlist (owner_id, name, source_provider, source_external_id)
-               VALUES (%(owner)s, %(name)s, %(provider)s::music_provider, %(ext)s) RETURNING id""",
+            """INSERT INTO playlist (owner_id, name, source_provider, source_external_id, imported_at)
+               VALUES (%(owner)s, %(name)s, %(provider)s::music_provider, %(ext)s, now()) RETURNING id""",
             {"owner": owner_id, "name": name, "provider": provider, "ext": external_id},
         )
         assert row is not None
         return row["id"]
+
+    async def mark_imported(self, playlist_id: UUID) -> None:
+        """Note qu'elle vient d'être réimportée, à la même heure que ses écritures : pas modifiée depuis."""
+        await self._db.fetch_one(
+            "UPDATE playlist SET imported_at = now(), updated_at = now() WHERE id = %(id)s",
+            {"id": playlist_id},
+        )
+
+    async def edited_since_import(self, playlist_id: UUID) -> bool:
+        """Vrai si la playlist importée a été modifiée ici depuis son dernier import."""
+        row = await self._db.fetch_one(
+            "SELECT updated_at > imported_at AS edited FROM playlist WHERE id = %(id)s", {"id": playlist_id}
+        )
+        return row is not None and bool(row["edited"])
 
     async def create(self, owner_id: UUID, name: str, forked_from: UUID | None = None) -> UUID:
         """Crée une playlist vide dans l'application (forked_from : playlist dont elle est la copie)."""
@@ -315,6 +329,20 @@ class PlaylistRepository:
             f"{_PLAYLIST_SQL} ORDER BY p.updated_at DESC, lower(p.name)", {"owner": owner_id}
         )
         return [PlaylistRow(**r) for r in rows]
+
+    async def keys_for_owner(self, owner_id: UUID) -> dict[UUID, list[str | None]]:
+        """Tonalités (« 8A », None si inconnue) de chacune de mes playlists, dans l'ordre des morceaux."""
+        rows = await self._db.fetch_all(
+            """SELECT i.playlist_id,
+                      array_agg(f.camelot_num::text || f.camelot_letter ORDER BY i.position) AS keys
+               FROM playlist p
+               JOIN playlist_item i ON i.playlist_id = p.id
+               LEFT JOIN effective_features(%(owner)s::uuid) f ON f.track_id = i.track_id
+               WHERE p.owner_id = %(owner)s::uuid
+               GROUP BY i.playlist_id""",
+            {"owner": owner_id},
+        )
+        return {r["playlist_id"]: r["keys"] for r in rows}
 
     async def get_for_owner(self, owner_id: UUID, playlist_id: UUID) -> PlaylistRow | None:
         """La playlist si elle appartient à cet utilisateur, sinon None (même si elle existe)."""

@@ -20,7 +20,7 @@ export interface OrderProposal {
   steps: { transition: Transition | null; score: number | null }[];
 }
 
-/** Une playlist ; source_provider null = créée ici, sinon importée (lecture seule). */
+/** Une playlist ; source_provider null = créée ici, sinon importée. */
 export interface PlaylistSummary {
   id: string;
   name: string;
@@ -76,8 +76,8 @@ export interface SpotifyExport {
   exported_at: string;
 }
 
-/** Ce que défait « Annuler » : un ajout, un nouvel ordre, un retrait, ou une annulation (= rétablir). */
-export type UndoAction = 'add' | 'reorder' | 'remove' | 'undo';
+/** Ce que défait « Annuler » : un ajout, un nouvel ordre, un retrait, un réimport, ou une annulation (= rétablir). */
+export type UndoAction = 'add' | 'reorder' | 'remove' | 'import' | 'undo';
 
 /** Dernière modification annulable d'une playlist. */
 export interface PlaylistUndo {
@@ -118,6 +118,11 @@ export class PlaylistService {
     return this.http.get<PlaylistSummary[]>('/api/playlists');
   }
 
+  /** Tonalités de chacune de mes playlists (par identifiant), dans l'ordre des morceaux ; null = pas analysé. */
+  keys(): Observable<Record<string, (string | null)[]>> {
+    return this.http.get<Record<string, (string | null)[]>>('/api/playlists/keys');
+  }
+
   /** Une de mes playlists avec ses morceaux et leurs enchaînements ; 404 si elle n'est pas à moi. */
   get(playlistId: string): Observable<PlaylistDetail> {
     return this.http.get<PlaylistDetail>(`/api/playlists/${encodeURIComponent(playlistId)}`);
@@ -128,7 +133,7 @@ export class PlaylistService {
     return this.http.post<PlaylistSummary>('/api/playlists', { name });
   }
 
-  /** Renomme une de mes playlists ; 409 si elle est importée. */
+  /** Renomme une de mes playlists. */
   rename(playlistId: string, name: string): Observable<PlaylistSummary> {
     return this.http.patch<PlaylistSummary>(`/api/playlists/${encodeURIComponent(playlistId)}`, {
       name,
@@ -165,7 +170,7 @@ export class PlaylistService {
     return this.http.delete<void>(`/api/playlists/${encodeURIComponent(playlistId)}`);
   }
 
-  /** Ajoute un morceau en fin de playlist, ou à `position` (0 = en tête) ; 409 si elle est importée. */
+  /** Ajoute un morceau en fin de playlist, ou à `position` (0 = en tête). */
   addTrack(playlistId: string, trackId: string, position?: number): Observable<AddedItem> {
     return this.http.post<AddedItem>(`/api/playlists/${encodeURIComponent(playlistId)}/items`, {
       track_id: trackId,
@@ -181,7 +186,7 @@ export class PlaylistService {
     );
   }
 
-  /** Duplique une de mes playlists (même importée) en une playlist modifiable « X (copie) ». */
+  /** Duplique une de mes playlists sous le nom « X (copie) ». */
   copy(playlistId: string): Observable<PlaylistSummary> {
     return this.http.post<PlaylistSummary>(
       `/api/playlists/${encodeURIComponent(playlistId)}/copy`,
@@ -215,7 +220,7 @@ export class PlaylistService {
     return this.http.post<void>(`/api/playlists/${encodeURIComponent(playlistId)}/undo`, null);
   }
 
-  /** Exporte la playlist vers Spotify (privée) ou met à jour l'export précédent ; 409 si elle est importée. */
+  /** Exporte la playlist vers Spotify (privée) ou met à jour l'export précédent. */
   exportToSpotify(playlistId: string): Observable<ExportOutcome> {
     return this.http.post<ExportOutcome>(
       `/api/playlists/${encodeURIComponent(playlistId)}/export/spotify`,

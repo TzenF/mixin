@@ -1,100 +1,233 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
+// Le disque déborde : la page prend toute la largeur. `--d` : son diamètre ; `--needle` : où est le bras
+// (à droite ; en bas sur téléphone, où le texte passe dessous).
 main {
-  @include m.page;
+  --d: #{t.$width-disc};
+  --needle: 90deg;
+  position: relative;
+  overflow: clip;
+  padding-bottom: t.$space-16;
 }
 
-// Le set sur son vinyle, sans cadre : le disque à gauche, ce qu'il faut en savoir à droite.
 .stage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: t.$space-8 t.$space-16;
-  margin-bottom: t.$space-16;
+  position: relative;
+}
+
+// Lumière du set derrière la page : la tonalité du morceau sous le bras, et celle qui domine le set.
+.aura {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 46% at 50% 26%, hsl(var(--hue-track) 90% 55% / 21%), transparent 70%),
+    radial-gradient(44% 40% at 4% 62%, hsl(var(--hue-set) 90% 55% / 18%), transparent 70%);
+  mask-image: linear-gradient(transparent, black t.$space-16 * 2);
 }
 
 .disc {
-  flex: 1 1 t.$width-disc-min;
-  max-width: t.$width-disc;
+  position: absolute;
+  top: calc(var(--d) * -0.08);
+  left: calc(var(--d) * -0.22);
+  width: var(--d);
+
+  &.bare {
+    scale: 0.78; // sans barres de BPM autour : même taille que le disque d'un set
+  }
 }
 
-.about {
-  flex: 1 1 t.$width-disc-min;
-  min-width: 0;
+.side {
+  box-sizing: border-box;
+  min-height: calc(var(--d) * 0.92);
+  margin-left: calc(var(--d) * 0.79);
+  padding-right: t.$space-8;
+}
+
+// Le nom tient au-dessus du bras ; le morceau écouté est juste en face de lui.
+.top {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(var(--d) * 0.42);
 }
 
 h1 {
-  @include m.neon-title;
-  margin: t.$space-2 0 t.$space-4;
-  font-size: t.$font-size-hero;
-  line-height: 1;
+  margin: 0;
+  line-height: 0.86;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
+
+  &.welcome {
+    font-size: t.$font-size-welcome;
+  }
 }
 
-h2 {
-  margin: t.$space-8 0 t.$space-2;
+.meta {
+  @include m.meta-line;
+  margin: t.$space-4 0 t.$space-6;
+}
+
+.deck {
+  display: flex;
+  align-items: flex-start;
+  gap: t.$space-3;
+  padding-top: t.$space-4;
+  border-top: t.$chart-stroke-width solid var(--color-primary);
+}
+
+.now {
+  flex: 1;
+  min-width: 0;
+
+  .title {
+    margin: 0;
+    font-size: t.$font-size-lg;
+    font-weight: t.$font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    margin: t.$space-1 0 0;
+  }
+}
+
+.key {
+  color: hsl(var(--hue-track) 88% 68%);
+  font-weight: t.$font-weight-bold;
+}
+
+button.round {
+  flex: none;
+  width: t.$control-height;
+  height: t.$control-height;
+  padding: 0;
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+
+  svg {
+    width: t.$space-4;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  &.play {
+    @include m.icon-button-on;
+    width: t.$size-round-button;
+    height: t.$size-round-button;
+
+    svg {
+      width: t.$space-6;
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+}
+
+.scratch-title {
+  margin: t.$space-8 0 t.$space-1;
+  font-weight: t.$font-weight-bold;
+}
+
+ul {
+  @include m.reset-list;
+}
+
+// Boutons sans cadre : une ligne de texte, ou un disque et son nom.
+button.refused,
+button.mini {
+  @include m.card-button;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: var(--color-primary);
+  }
+}
+
+// Une petite rayure rouge devant chaque enchaînement refusé.
+button.refused {
+  display: flex;
+  align-items: center;
+  gap: t.$space-3;
+  min-height: t.$control-height;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: t.$space-4;
+    border-top: t.$chart-stroke-width solid var(--color-danger-text);
+    rotate: -58deg;
+  }
+}
+
+.toolbar {
+  @include m.toolbar;
+  margin-top: t.$space-4;
 }
 
 .hint {
   @include m.text-muted;
 }
 
-.meta {
-  @include m.meta-line;
-}
-
-.toolbar {
-  @include m.toolbar;
-}
-
-ol,
-ul {
-  @include m.reset-list;
-}
-
-ol li {
-  display: flex;
-  gap: t.$space-3;
-  padding: t.$space-2 0;
-}
-
-.place {
-  @include m.text-muted;
-  min-width: t.$space-6;
-  text-align: right;
-}
-
-.reason {
+.error {
   @include m.text-danger;
-  display: block;
-  font-size: t.$font-size-sm;
 }
 
-// Les noms des autres playlists, en grand, comme des tranches de pochettes dans un bac.
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  gap: t.$space-2 t.$space-8;
+.below {
+  position: relative;
+  padding: t.$space-8 t.$space-8 0;
+}
 
-  li {
-    display: flex;
-    align-items: baseline;
-    gap: t.$space-2;
-    min-width: 0;
+.others {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(t.$width-mini-disc, 1fr));
+  gap: t.$space-8 t.$space-6;
+}
+
+.mini-disc {
+  --needle: 0deg;
+  max-width: t.$width-mini-disc;
+  transition: rotate t.$duration-turn t.$ease-turn;
+
+  .mini:hover & {
+    rotate: 50deg;
+  }
+}
+
+.name {
+  @include m.display-text;
+  display: block;
+  margin-top: t.$space-3;
+  font-size: t.$font-size-names;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: t.$breakpoint-stage) {
+  main {
+    --d: #{t.$width-disc-phone};
+    --needle: 180deg;
   }
 
-  a {
-    @include m.display-text;
-    color: var(--color-text);
-    font-size: t.$font-size-names;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-    text-decoration: none;
-    transition: color t.$duration-hover;
+  .disc {
+    top: calc(var(--d) * -0.36);
+    left: calc(var(--d) * -1 / 6);
+  }
 
-    &:hover {
-      color: var(--color-primary);
-    }
+  .side {
+    min-height: 0;
+    margin-left: 0;
+    padding: calc(var(--d) * 0.65) t.$space-4 0;
+  }
+
+  .top {
+    min-height: 0;
+  }
+
+  .below {
+    padding-inline: t.$space-4;
   }
 }

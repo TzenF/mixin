@@ -13,7 +13,7 @@ from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistItemRow, PlaylistRepository
 from app.adapters.track_repository import ScoredTransition, TrackRepository
 from app.domain.placement import find_placements
-from app.services.playlist_editor import TrackMissingError, editable_playlist
+from app.services.playlist_editor import TrackMissingError, owned_playlist
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +30,7 @@ class PlacementResult:
 
 
 class PlacementFinder:
-    """Cherche où insérer un morceau dans une de mes playlists créées ici (une importée : lecture seule)."""
+    """Cherche où insérer un morceau dans une de mes playlists."""
 
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -38,9 +38,9 @@ class PlacementFinder:
     async def placements(
         self, owner_id: UUID, playlist_id: UUID, track_id: UUID, bpm_tolerance: float
     ) -> list[PlacementResult]:
-        """Les meilleures places ; 404 si playlist pas à moi ou morceau inconnu, 409 si importée."""
+        """Les meilleures places ; 404 si playlist pas à moi ou morceau inconnu."""
         repo = PlaylistRepository(self._db)
-        await editable_playlist(repo, owner_id, playlist_id)
+        await owned_playlist(repo, owner_id, playlist_id)
         tracks = TrackRepository(self._db)
         if not await tracks.exists(track_id):
             raise TrackMissingError("Morceau inconnu")

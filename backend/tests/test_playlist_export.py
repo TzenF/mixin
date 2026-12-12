@@ -13,7 +13,7 @@ from app.adapters.spotify_auth import SpotifyAuthError
 from app.api.deps import get_spotify_connection, get_spotify_provider
 from app.config import get_settings
 from app.domain.music_provider import ProviderPlaylist, ProviderTrack
-from app.services.playlist_editor import PlaylistMissingError, PlaylistReadOnlyError
+from app.services.playlist_editor import PlaylistMissingError
 from app.services.playlist_export import PlaylistExporter
 from tests.conftest import requires_services
 
@@ -173,12 +173,14 @@ async def test_reexport_creates_a_new_playlist_if_deleted_on_spotify(
 
 
 @pytest.mark.anyio
-async def test_imported_and_foreign_playlists_are_refused(
-    db: Database, setlists: dict[str, str], user_id: uuid.UUID
+async def test_imported_playlist_goes_to_a_new_one_and_foreign_is_refused(
+    db: Database, setlists: dict[str, str], user_id: uuid.UUID, test_prefix: str
 ) -> None:
-    exporter = PlaylistExporter(db, FakeSpotify())
-    with pytest.raises(PlaylistReadOnlyError):
-        await exporter.export(user_id, uuid.UUID(setlists["imported"]), "jeton")
+    spotify = FakeSpotify()
+    exporter = PlaylistExporter(db, spotify)
+    result = await exporter.export(user_id, uuid.UUID(setlists["imported"]), "jeton")
+    assert result.created and result.external_playlist_id != f"{test_prefix}-imp"
+    assert spotify.replaced == []  # l'originale n'est jamais réécrite
     with pytest.raises(PlaylistMissingError):
         await exporter.export(user_id, uuid.UUID(setlists["other"]), "jeton")
 
@@ -246,7 +248,6 @@ def test_export_route_and_detail(logged_in_client: TestClient, setlists: dict[st
 
 def test_export_route_errors(logged_in_client: TestClient, setlists: dict[str, str]) -> None:
     _with_fake_spotify(logged_in_client)
-    assert logged_in_client.post(f"/playlists/{setlists['imported']}/export/spotify").status_code == 409
     assert logged_in_client.post(f"/playlists/{setlists['other']}/export/spotify").status_code == 404
 
     _with_fake_spotify(logged_in_client, FakeConnection(expired=True))

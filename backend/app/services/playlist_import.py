@@ -2,7 +2,8 @@
 
 Les morceaux sont dédoublonnés par ISRC puis par identifiant externe ; ceux qui n'étaient pas encore analysés
 (nouveaux, ou venus d'un top de l'Explorer) sont mis en file d'analyse. Réimporter la même playlist met à
-jour la playlist déjà importée, sans dupliquer de morceau.
+jour la playlist déjà importée, sans dupliquer de morceau ; si je l'ai modifiée ici depuis, il faut le
+confirmer (`replace`), et l'import s'annule comme une autre modification.
 """
 
 from __future__ import annotations
@@ -17,6 +18,10 @@ from app.adapters.track_repository import TrackRepository
 from app.domain.music_provider import MusicProvider, ProviderTrack
 from app.services.analysis_request import AnalysisQueue, AnalysisRequester
 from app.services.track_import import save_provider_tracks
+
+
+class PlaylistEditedError(Exception):
+    """La playlist a été modifiée ici depuis son import : la réimporter effacerait ces modifications."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,8 +54,12 @@ class PlaylistImporter:
         self._provider = provider
         self._requester = AnalysisRequester(db, queue)
 
-    async def import_playlist(self, user_id: UUID, access_token: str, playlist_id: str) -> ImportResult:
-        """Importe la playlist ; l'import est noté dans import_job, réussi ou non."""
+    async def import_playlist(
+        self, user_id: UUID, access_token: str, playlist_id: str, replace: bool = False
+    ) -> ImportResult:
+        """Importe la playlist, noté dans import_job ; `replace` accepte de perdre mes modifications."""
+        if not replace:
+            await self._refuse_if_edited(user_id, playlist_id)
         jobs = ImportJobRepository(self._db)
         job_id = await jobs.start(user_id, f"{self._provider.name}_playlist")
         try:
@@ -60,7 +69,9 @@ class PlaylistImporter:
                     tx, user_id, source.external_id, source.name
                 )
                 track_ids, new_ids = await self._save_tracks(tx, source.tracks)
-                await PlaylistRepository(tx).replace_items(playlist_id_db, track_ids)
+                playlists = PlaylistRepository(tx)
+                await playlists.replace_items(playlist_id_db, track_ids)
+                await playlists.mark_imported(playlist_id_db)
         except Exception as e:
             await jobs.finish(job_id, "failed", {"playlist": playlist_id, "error": str(e)[:500]})
             raise
@@ -80,6 +91,13 @@ class PlaylistImporter:
         )
         return ImportResult(job_id, playlist_id_db, source.name, created, stats)
 
+    async def _refuse_if_edited(self, user_id: UUID, external_id: str) -> None:
+        """Lève PlaylistEditedError si cette playlist, déjà importée, a été modifiée ici depuis."""
+        playlists = PlaylistRepository(self._db)
+        existing = await playlists.find_by_source(user_id, self._provider.name, external_id)
+        if existing is not None and await playlists.edited_since_import(existing):
+            raise PlaylistEditedError("Tu as modifié ce set depuis son import")
+
     async def _save_playlist(
         self, tx: Queryable, user_id: UUID, external_id: str, name: str
     ) -> tuple[UUID, bool]:
@@ -87,6 +105,8 @@ class PlaylistImporter:
         playlists = PlaylistRepository(tx)
         existing = await playlists.find_by_source(user_id, self._provider.name, external_id)
         if existing is not None:
+            await playlists.lock(existing)
+            await playlists.save_undo(existing, "import")
             await playlists.update(existing, {"name": name})
             return existing, False
         return await playlists.create_imported(user_id, name, self._provider.name, external_id), True

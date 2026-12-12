@@ -3,86 +3,71 @@
 
 :host {
   display: block;
+  position: relative;
+  aspect-ratio: 1;
+}
+
+// Le disque lui-même ; les barres des BPM dépassent tout autour.
+.record {
+  position: absolute;
+  inset: t.$disc-bars-inset;
 }
 
 svg {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   border-radius: 50%;
+}
+
+path {
+  fill: none;
+}
+
+.turning {
+  transform: rotate(calc(var(--needle, 90deg) + var(--turn)));
+  transition: transform t.$duration-turn t.$ease-turn;
+}
+
+.bars {
+  stroke: var(--color-text-muted);
+}
+
+.scratches {
+  stroke: var(--color-danger-text);
+  stroke-width: t.$disc-scratch-width;
+  stroke-linejoin: round;
+
+  &.short {
+    stroke-width: t.$chart-hairline;
+  }
+}
+
+.active {
+  stroke: var(--color-primary);
+  filter: drop-shadow(var(--glow-sm));
+}
+
+.front {
   cursor: pointer;
   touch-action: manipulation;
   @include m.focus-ring;
 }
 
-.record {
+.engraving {
   transform-origin: center;
-}
 
-.groove {
-  fill: none;
-  stroke: var(--color-border);
-  stroke-width: t.$chart-hairline;
-}
-
-.label {
-  fill: var(--color-primary);
-}
-
-.hole {
-  fill: var(--color-bg);
-}
-
-.shine {
-  fill: var(--color-text);
-  opacity: t.$opacity-shine;
-}
-
-// Enchaînements : discrets quand ils passent, rouges quand ils ne passent pas.
-.link {
-  fill: none;
-  stroke: var(--color-seq-1);
-  stroke-width: t.$chart-stroke-width;
-
-  &.warn {
-    stroke: var(--color-danger-text);
-    stroke-width: t.$chart-stroke-width * 2;
+  &.playing {
+    animation: spin t.$duration-engraving linear infinite;
   }
 
-  &.unknown {
-    stroke: var(--color-border);
-  }
-}
-
-// Les barres se dessinent une fois, dans l'ordre du set (délai réglé en ligne).
-.bar {
-  stroke: var(--color-primary);
-  stroke-dasharray: 1;
-  transition: stroke t.$duration-hover;
-  animation: draw t.$duration-draw ease-out backwards;
-
-  &.unknown {
-    stroke: var(--color-border-strong);
-  }
-}
-
-// Un morceau montré ou en écoute : les autres s'éteignent.
-.pointing .bar:not(.active, .playing),
-.spinning .bar:not(.active, .playing) {
-  stroke: var(--color-seq-2);
-}
-
-.bar.playing {
-  filter: drop-shadow(var(--glow-sm));
-}
-
-.spinning .record {
-  animation: spin t.$duration-spin linear infinite;
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
+  text {
+    fill: var(--color-text-muted);
+    font-family: t.$font-display;
+    font-size: t.$disc-engraving-size;
+    font-weight: t.$font-weight-display;
+    letter-spacing: t.$letter-spacing-display;
   }
 }
 
@@ -90,36 +75,4 @@ svg {
   to {
     transform: rotate(1turn);
   }
-}
-
-// Hauteur réservée : la page ne saute pas quand on passe d'un morceau à l'autre.
-.readout {
-  min-height: t.$space-16 + t.$space-6;
-  margin-top: t.$space-4;
-
-  p {
-    margin: 0 0 t.$space-1;
-  }
-}
-
-.title {
-  font-weight: t.$font-weight-bold;
-}
-
-.meta {
-  @include m.meta-line;
-}
-
-.key {
-  @include m.key-pill;
-}
-
-.hint {
-  @include m.text-muted;
-  font-size: t.$font-size-sm;
-}
-
-.warning {
-  @include m.text-danger;
-  font-size: t.$font-size-sm;
 }

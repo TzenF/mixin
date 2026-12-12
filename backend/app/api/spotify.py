@@ -72,9 +72,11 @@ async def import_playlist(
     user_id: CurrentUser,
     connection: Connection,
     importer: Annotated[PlaylistImporter, Depends(get_playlist_importer)],
+    replace: bool = False,
 ) -> ImportOutcome:
-    """Importe (ou réimporte) une playlist Spotify dans notre base."""
-    result = await importer.import_playlist(user_id, await connection.access_token(user_id), playlist_id)
+    """Importe (ou réimporte) une playlist Spotify ; 409 si je l'ai modifiée ici et que `replace` est faux."""
+    token = await connection.access_token(user_id)
+    result = await importer.import_playlist(user_id, token, playlist_id, replace)
     s = result.stats
     return ImportOutcome(
         import_job_id=result.import_job_id,

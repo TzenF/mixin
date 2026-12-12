@@ -1,0 +1,47 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Entre deux morceaux : un trait vertical, cyan si ça passe, rouge pointillé si c'est refusé.
+p {
+  @include m.toolbar;
+  display: flex;
+  position: relative;
+  margin: 0;
+  padding: t.$space-2 0 t.$space-2 t.$space-16;
+  font-size: t.$font-size-sm;
+  @include m.transition-kinds;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: t.$space-8;
+    border-left: t.$chart-stroke-width solid var(--color-border-strong);
+  }
+
+  &.ok::before {
+    border-left-color: var(--color-primary);
+  }
+
+  &.warn::before {
+    border-left: t.$chart-stroke-width dashed var(--color-danger-text);
+  }
+
+  // En écoute : une lumière descend le long du trait, de A vers B.
+  &.playing::before {
+    width: t.$chart-stroke-width;
+    border: 0;
+    // Fond sombre et une lumière vive qui descend : sur un trait déjà cyan, elle ne se verrait pas.
+    background: linear-gradient(transparent, var(--color-primary-hover), transparent) 0 0 / 100% 60%
+      repeat-y var(--color-accent-soft);
+    box-shadow: var(--glow-md);
+    animation: flow t.$duration-flow linear infinite;
+  }
+}
+
+@keyframes flow {
+  to {
+    background-position-y: 200%;
+  }
+}
