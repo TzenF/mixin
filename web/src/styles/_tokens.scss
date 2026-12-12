@@ -108,7 +108,8 @@ $chart-bar-max-width: 24px; // une barre ne remplit jamais toute sa place (méth
 $disc-bars-inset: 11.2%; // place des barres de BPM autour du disque
 $disc-scratch-width: 3px; // rayure d'un enchaînement refusé
 $disc-engraving-size: 22px; // titre gravé autour de l'étiquette
-$duration-turn: 900ms; // le disque amène un morceau sous le bras
+$duration-turn: 900ms; // le disque amène un morceau sous le bras, ou tourne à l'arrivée sur une page
+$disc-arrival-angle: 120deg; // ce que le grand disque parcourt à l'arrivée sur une page
 $ease-turn: cubic-bezier(0.2, 0.7, 0.2, 1);
 $duration-engraving: 14s; // un tour du titre gravé pendant l'écoute
 

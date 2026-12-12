@@ -425,3 +425,13 @@
     @include text-danger;
   }
 }
+
+/// Ce qui tourne sur un disque (couleurs, barres des BPM) : le morceau choisi (`--turn`) vient sous le bras
+/// (`--needle`). Le grand disque d'une page tourne aussi en arrivant : il pose `--disc-arrival` (une durée), dont
+/// héritent ses deux parties ; sans elle, rien. Animation écrite exprès (`@keyframes disc-arrive`, styles.scss) :
+/// la transition seule ne part pas à la création de l'élément, sauf par accident dans Chrome.
+@mixin turning-disc {
+  transform: rotate(calc(var(--needle, 90deg) + var(--turn, 0deg)));
+  transition: transform t.$duration-turn t.$ease-turn;
+  animation: disc-arrive var(--disc-arrival, 0s) t.$ease-turn;
+}

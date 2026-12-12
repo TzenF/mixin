@@ -38,6 +38,7 @@
   top: calc(var(--d) * -0.46);
   right: calc(50% - 50vw - var(--d) * 0.2);
   width: var(--d);
+  --disc-arrival: #{t.$duration-turn};
 
   .tall > & {
     top: calc(var(--d) * -0.22);

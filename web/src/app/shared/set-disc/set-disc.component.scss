@@ -26,8 +26,7 @@ path {
 }
 
 .turning {
-  transform: rotate(calc(var(--needle, 90deg) + var(--turn)));
-  transition: transform t.$duration-turn t.$ease-turn;
+  @include m.turning-disc;
 }
 
 .bars {

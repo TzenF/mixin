@@ -132,6 +132,13 @@ svg:focus:not(:focus-visible) {
   }
 }
 
+// Le grand disque d'une page tourne en arrivant (mixin `turning-disc`).
+@keyframes disc-arrive {
+  from {
+    transform: rotate(calc(var(--needle, 90deg) + var(--turn, 0deg) - #{t.$disc-arrival-angle}));
+  }
+}
+
 // Moins d'animations demandé par le système : tout mouvement s'arrête (disque, barre fine, pastille, fondus).
 @media (prefers-reduced-motion: reduce) {
   *,

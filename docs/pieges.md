@@ -87,6 +87,9 @@
 
 - **Formulaire avec nos propres messages d'erreur** : ajouter `novalidate`, sinon un `<input type="number" max>`
   bloque l'envoi (validation native du navigateur) avant notre contrôle.
+- **Une `transition` ne joue pas à la création d'un élément** (vu le 12/12/2026) : Chrome la lançait par accident sur
+  le disque d'un set (style calculé avant la première valeur de `--turn`), Safari non. Un mouvement voulu à
+  l'arrivée s'écrit en `@keyframes` (mixin `turning-disc`, variable `--disc-arrival`). Vérifier aussi dans Safari.
 - **Prettier** : ne pas le lancer sur tout `web/src`, il reformate des fichiers existants. Le cibler sur les
   fichiers modifiés.
 

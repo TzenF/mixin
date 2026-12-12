@@ -30,6 +30,7 @@ main {
   top: calc(var(--d) * -0.08);
   left: calc(var(--d) * -0.22);
   width: var(--d);
+  --disc-arrival: #{t.$duration-turn};
 
   &.bare {
     scale: 0.78; // sans barres de BPM autour : même taille que le disque d'un set
