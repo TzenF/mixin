@@ -5,7 +5,9 @@ import { HeroComponent } from './hero.component';
 /** Page de test qui place un titre dans l'en-tête. */
 @Component({
   imports: [HeroComponent],
-  template: `<app-hero [spinning]="true" [compactTitle]="title()"><h1>Mon set</h1></app-hero>`,
+  template: `<app-hero [keys]="['6A', '7A']" [spinning]="true" [compactTitle]="title()"
+    ><h1>Mon set</h1></app-hero
+  >`,
 })
 class HostComponent {
   readonly title = signal<string | null>('Mon set');
@@ -49,14 +51,14 @@ describe('HeroComponent', () => {
     return fixture;
   }
 
-  it('affiche le contenu de la page à côté du vinyle, qui tourne', () => {
+  it('affiche le contenu de la page et le disque de ses tonalités', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.body h1')?.textContent).toBe('Mon set');
-    expect(el.querySelector('app-vinyl')?.classList.contains('spinning')).toBe(true);
+    expect(el.querySelector('[data-testid="hero-disc"]')).not.toBeNull();
   });
 
-  it('montre la barre fine, avec le titre et la platine, une fois l’en-tête sorti de l’écran', () => {
+  it('montre la barre fine, avec le titre et le disque qui tourne, une fois l’en-tête sorti de l’écran', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
     const bar = () => el.querySelector('[data-testid="hero-compact"]');
@@ -65,7 +67,7 @@ describe('HeroComponent', () => {
     FakeIntersectionObserver.last!.scroll(false);
     fixture.detectChanges();
     expect(bar()?.textContent).toContain('Mon set');
-    expect(bar()?.querySelector('app-vinyl')?.classList.contains('spinning')).toBe(true);
+    expect(bar()?.querySelector('app-iris-disc')?.classList.contains('spinning')).toBe(true);
 
     FakeIntersectionObserver.last!.scroll(true);
     fixture.detectChanges();

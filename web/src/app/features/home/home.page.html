@@ -66,7 +66,7 @@
                   <span>{{ t.bpm | number: '1.1-1' }} BPM</span>
                 }
                 @if (t.camelot; as key) {
-                  <span class="key" [style.--hue-track]="trackHue()">{{ key }}</span>
+                  <app-key-label [key]="key" />
                 }
               </p>
               @if (playError(); as message) {

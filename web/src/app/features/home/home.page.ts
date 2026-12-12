@@ -10,8 +10,10 @@ import { CAMELOT_KEYS } from '../../shared/camelot-geometry';
 import { formatDuration, playedDuration } from '../../shared/duration';
 import { hueOf, mainHue } from '../../shared/iris';
 import { IrisDiscComponent } from '../../shared/iris-disc/iris-disc.component';
+import { KeyLabelComponent } from '../../shared/key-label/key-label.component';
 import { describeTransition } from '../../shared/key-moves';
-import { SetDiscComponent } from './set-disc/set-disc.component';
+import { breakable, titleSize } from '../../shared/set-title';
+import { SetDiscComponent } from '../../shared/set-disc/set-disc.component';
 
 /** Mes morceaux en attente d'analyse : on ne lit que le total. */
 const PENDING_QUERY: CatalogQuery = {
@@ -60,7 +62,7 @@ interface HomeSet {
 /** Page d'accueil : mon set en cours sur un grand disque irisé, et mes autres sets à choisir en petits disques. */
 @Component({
   selector: 'app-home-page',
-  imports: [DecimalPipe, RouterLink, IrisDiscComponent, SetDiscComponent],
+  imports: [DecimalPipe, RouterLink, IrisDiscComponent, KeyLabelComponent, SetDiscComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -221,21 +223,6 @@ function summarize(detail: PlaylistDetail): HomeSet {
           : [],
       ),
   };
-}
-
-/** Taille du nom : la plus grande qui garde le mot le plus long sur une ligne et le nom au-dessus du bras. */
-function titleSize(name: string): string {
-  const words = name.split(/[\s/]+/).filter((word) => word !== '');
-  const longest = Math.max(1, ...words.map((word) => word.length));
-  const count = Math.max(1, words.length);
-  const fluid = Math.min(11.4, 78 / longest, 28 / count).toFixed(2);
-  const max = Math.min(10.75, 70 / longest, 25 / count).toFixed(2);
-  return `clamp(2.5rem, ${fluid}vw, max(2.5rem, ${max}rem))`;
-}
-
-/** Nom qui peut passer à la ligne après un « / », plutôt qu'au milieu d'un mot. */
-function breakable(name: string): string {
-  return name.replaceAll('/', '/\u200b');
 }
 
 /** Plage de BPM d'un set (« 96 à 130 BPM »), ou null si aucun morceau n'est analysé. */

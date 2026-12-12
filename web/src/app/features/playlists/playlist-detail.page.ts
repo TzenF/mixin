@@ -7,7 +7,15 @@ import {
 } from '@angular/cdk/drag-drop';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
@@ -30,6 +38,10 @@ import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.componen
 import { SetDurationComponent } from './set-duration/set-duration.component';
 import { CamelotWheelComponent } from './camelot-wheel/camelot-wheel.component';
 import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-button.component';
+import { hueOf, keyTextColor } from '../../shared/iris';
+import { KeyLabelComponent } from '../../shared/key-label/key-label.component';
+import { SetDiscComponent } from '../../shared/set-disc/set-disc.component';
+import { breakable, titleSize } from '../../shared/set-title';
 import { HeroComponent } from '../../shared/hero/hero.component';
 import { EqualizerComponent } from '../../shared/equalizer/equalizer.component';
 import { formatClock, playedDuration } from '../../shared/duration';
@@ -52,7 +64,7 @@ type State =
   | { kind: 'ready'; playlist: PlaylistDetail }
   | { kind: 'error'; message: string };
 
-/** Page « Playlist » : morceaux dans l'ordre et qualité de chaque enchaînement. */
+/** Page d'un set : morceaux dans l'ordre et qualité de chaque enchaînement. */
 @Component({
   selector: 'app-playlist-detail-page',
   imports: [
@@ -64,6 +76,8 @@ type State =
     CdkDragHandle,
     FavoriteButtonComponent,
     HeroComponent,
+    KeyLabelComponent,
+    SetDiscComponent,
     EqualizerComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
@@ -138,7 +152,7 @@ export class PlaylistDetailPage {
     () => new Set((this.playlist()?.items ?? []).map((i) => i.track.id)),
   );
 
-  /** Vrai pendant qu'un extrait d'un morceau de cette playlist joue (le vinyle de l'en-tête tourne). */
+  /** Vrai pendant qu'un extrait d'un morceau de cette playlist joue (le petit disque de la barre fine tourne). */
   protected readonly spinning = computed(() => {
     const current = this.player.current();
     if (current === null || this.player.state() !== 'playing') {
@@ -153,6 +167,25 @@ export class PlaylistDetailPage {
     const current = this.player.current();
     return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
   });
+
+  /** Tonalités du set, dans l'ordre (couleurs du disque). */
+  protected readonly keys = computed(() =>
+    (this.playlist()?.items ?? []).map((i) => i.track.camelot),
+  );
+  protected readonly breakable = breakable;
+  protected readonly keyTextColor = keyTextColor;
+  protected readonly titleSize = computed(() => titleSize(this.playlist()?.name ?? ''));
+
+  /** Place du morceau sous le bras du disque : celui qui joue, ou le dernier choisi. */
+  protected readonly place = linkedSignal<number, number>({
+    source: () => {
+      const id = this.playingTrackId();
+      return id === null ? -1 : (this.playlist()?.items.findIndex((i) => i.track.id === id) ?? -1);
+    },
+    computation: (playing, previous) => (playing >= 0 ? playing : (previous?.value ?? 0)),
+  });
+  /** Teinte du morceau sous le bras : elle éclaire la page. */
+  protected readonly litHue = computed(() => hueOf(this.keys().at(this.place())));
 
   /** Éléments apparus au dernier rechargement (pont, chemin, retrait annulé…) : ils s'allument un instant. */
   protected readonly arrived = signal<ReadonlySet<number>>(new Set());
@@ -420,6 +453,18 @@ export class PlaylistDetailPage {
       },
       error: (err: HttpErrorResponse) => this.fail(err, 'Impossible de supprimer la playlist.'),
     });
+  }
+
+  /** Montre dans la liste le morceau cliqué sur le disque : il s'allume un instant. */
+  protected reveal(place: number): void {
+    const item = this.playlist()?.items.at(place);
+    if (item === undefined) {
+      return;
+    }
+    this.arrived.set(new Set([item.item_id]));
+    document
+      .getElementById(`morceau-${item.item_id}`)
+      ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /** Revient à la liste des playlists. */

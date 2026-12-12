@@ -1,33 +1,88 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
-// Vinyle et contenu côte à côte ; sur téléphone, le contenu passe sous le vinyle.
-.hero {
-  @include m.hero-frame;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: t.$space-6 t.$space-8;
-  margin-bottom: t.$space-6;
+// Lumière du disque derrière toute la largeur de la page ; les pages sont centrées, d'où le calcul.
+.aura {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: t.$height-aura;
+  background:
+    radial-gradient(60% 70% at 88% 12%, hsl(var(--hue-lit) 90% 55% / 24%), transparent 72%),
+    radial-gradient(46% 56% at 8% 42%, hsl(var(--hue) 90% 55% / 13%), transparent 72%);
 }
 
-.vinyl {
-  flex: 0 1 t.$width-vinyl;
+.hero {
+  --d: #{t.$width-disc-corner};
+  // Le bras pointe vers le titre : la lumière du disque s'ouvre de ce côté.
+  --needle: 225deg;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--d) * 0.5);
+  margin-bottom: t.$space-8;
+
+  &.tall {
+    --d: #{t.$width-disc-corner-tall};
+    --needle: 250deg;
+    align-items: center;
+    min-height: calc(var(--d) * 0.72);
+  }
+}
+
+// Coupé par le menu et par le bord droit de l'écran, quelle que soit la largeur de la page.
+.corner {
+  position: absolute;
+  top: calc(var(--d) * -0.46);
+  right: calc(50% - 50vw - var(--d) * 0.2);
+  width: var(--d);
+
+  .tall > & {
+    top: calc(var(--d) * -0.22);
+    right: calc(50% - 50vw - var(--d) * 0.24);
+  }
 }
 
 .body {
-  flex: 1 1 t.$width-narrow;
-  min-width: 0;
+  position: relative;
+  // Le texte s'arrête avant le disque ; il ne prend pas ses clics.
+  width: calc(100% - var(--d) * 0.7);
 }
 
-// Barre fine, fixée sous le menu tant que l'en-tête est hors de l'écran : nom et platine toujours visibles.
+@media (max-width: t.$breakpoint-stage) {
+  .hero,
+  .hero.tall {
+    --d: #{t.$width-disc-corner-phone};
+    min-height: 0;
+    padding-top: calc(var(--d) * 0.4);
+  }
+
+  .corner,
+  .tall > .corner {
+    top: calc(var(--d) * -0.42);
+    right: calc(50% - 50vw - var(--d) * 0.34);
+  }
+
+  // Plus haut que les autres : le nom d'un set est long, il passe sous la partie claire.
+  .tall > .corner {
+    top: calc(var(--d) * -0.62);
+  }
+
+  .body {
+    width: 100%;
+  }
+}
+
+// Barre fine, fixée sous le menu tant que l'en-tête est hors de l'écran : nom et disque toujours visibles.
 .compact {
   position: fixed;
   top: var(--topbar-height, 0);
   right: 0;
   left: 0;
   z-index: t.$z-compact-bar;
-  border-bottom: t.$border-width solid var(--color-primary);
+  border-bottom: t.$border-width solid var(--color-border);
   background: var(--color-bg);
   animation: slide-in t.$duration-fast ease-out;
 }
@@ -43,17 +98,25 @@
 
 .mini {
   flex: none;
-  width: t.$width-vinyl-mini;
+  width: t.$width-disc-bar;
+
+  &.spinning {
+    animation: spin t.$duration-spin linear infinite;
+  }
 }
 
 .compact-title {
   @include m.display-text;
   overflow: hidden;
-  // Sans halo : overflow le couperait net, en un rectangle visible.
-  color: var(--color-primary);
   font-size: t.$font-size-lg;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 @keyframes slide-in {

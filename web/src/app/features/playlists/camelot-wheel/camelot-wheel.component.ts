@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { PlaylistItem } from '../../../core/api/playlist.service';
 import { CAMELOT_KEYS, Ring, ringOf, wheelPoint } from '../../../shared/camelot-geometry';
+import { keyColor } from '../../../shared/iris';
 
 /** Taille de la roue (px, carré) et rayons des deux anneaux : B (majeur) dehors, A (mineur) dedans. */
 const SIZE = 300;
@@ -26,6 +27,8 @@ const DRAW_TOTAL_MS = 1500;
 interface WheelKey {
   key: string;
   ring: Ring;
+  /** Sa couleur, la même que sur les disques. */
+  color: string;
   x: number;
   y: number;
   label: { x: number; y: number };
@@ -134,6 +137,7 @@ export class CamelotWheelComponent {
       return {
         key,
         ring,
+        color: keyColor(key),
         ...position(key),
         label: at(Number.parseInt(key, 10), RADIUS[ring] + LABEL_OFFSET[ring]),
         tag,

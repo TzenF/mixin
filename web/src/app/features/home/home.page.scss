@@ -91,11 +91,6 @@ h1 {
   }
 }
 
-.key {
-  color: hsl(var(--hue-track) 88% 68%);
-  font-weight: t.$font-weight-bold;
-}
-
 button.round {
   flex: none;
   width: t.$control-height;
@@ -136,15 +131,7 @@ ul {
 // Boutons sans cadre : une ligne de texte, ou un disque et son nom.
 button.refused,
 button.mini {
-  @include m.card-button;
-  padding: 0;
-  border: 0;
-  background: transparent;
-
-  &:hover:not(:disabled) {
-    background: transparent;
-    color: var(--color-primary);
-  }
+  @include m.bare-button;
 }
 
 // Une petite rayure rouge devant chaque enchaînement refusé.

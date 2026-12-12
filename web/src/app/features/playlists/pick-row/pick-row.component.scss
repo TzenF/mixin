@@ -25,10 +25,6 @@
   @include m.meta-line;
 }
 
-.key {
-  @include m.key-pill;
-}
-
 .note {
   @include m.text-muted;
 }

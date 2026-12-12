@@ -1,6 +1,9 @@
 <main>
-  <p><a class="button secondary" routerLink="/playlists" data-testid="back">← Sets</a></p>
-  <h1>Importer de Spotify</h1>
+  <app-hero [keys]="allKeys">
+    <p><a class="button secondary small" routerLink="/playlists" data-testid="back">← Sets</a></p>
+    <h1>Importer de Spotify</h1>
+    <p class="hint">Seules les playlists dont tu es propriétaire sont listées.</p>
+  </app-hero>
 
   @if (loginError; as message) {
     <p class="error" data-testid="login-error">{{ message }}</p>
@@ -21,7 +24,6 @@
   }
 
   @if (playlists(); as playlists) {
-    <p class="hint">Seules les playlists dont tu es propriétaire sont listées.</p>
     <ul data-testid="playlists">
       @for (playlist of playlists; track playlist.id) {
         <li [attr.data-testid]="'playlist-' + playlist.id">
@@ -29,9 +31,11 @@
             <div>
               <span class="name">{{ playlist.name }}</span>
               <span class="meta">
-                {{ playlist.track_count }} titre{{ playlist.track_count > 1 ? 's' : '' }}
+                <span
+                  >{{ playlist.track_count }} titre{{ playlist.track_count > 1 ? 's' : '' }}</span
+                >
                 @if (playlist.imported) {
-                  · déjà importée
+                  <span>déjà importée</span>
                 }
               </span>
             </div>

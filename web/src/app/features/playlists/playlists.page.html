@@ -1,24 +1,32 @@
 <main>
-  <h1>Sets</h1>
-  @if (ratedCount() !== null) {
-    <p class="hint" data-testid="rated-count">
-      {{ ratedCount() }} enchaînement{{ ratedCount()! > 1 ? 's' : '' }} noté{{
-        ratedCount()! > 1 ? 's' : ''
-      }}
-      (il en faudra quelques dizaines pour régler le score des suggestions)
-    </p>
-  }
+  <app-hero [keys]="currentKeys()">
+    <h1>Sets</h1>
+    @if (ratedCount() !== null) {
+      <p class="hint" data-testid="rated-count">
+        {{ ratedCount() }} enchaînement{{ ratedCount()! > 1 ? 's' : '' }} noté{{
+          ratedCount()! > 1 ? 's' : ''
+        }}
+        (il en faudra quelques dizaines pour régler le score des suggestions)
+      </p>
+    }
 
-  <form class="create" (submit)="$event.preventDefault(); create(name)">
-    <label>
-      Nouveau set
-      <input #name type="text" maxlength="100" placeholder="Nom" data-testid="new-playlist-name" />
-    </label>
-    <button type="submit" data-testid="create-playlist">Créer</button>
-    <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
-      >Importer de Spotify</a
-    >
-  </form>
+    <form class="create" (submit)="$event.preventDefault(); create(name)">
+      <label>
+        Nouveau set
+        <input
+          #name
+          type="text"
+          maxlength="100"
+          placeholder="Nom"
+          data-testid="new-playlist-name"
+        />
+      </label>
+      <button type="submit" data-testid="create-playlist">Créer</button>
+      <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
+        >Importer de Spotify</a
+      >
+    </form>
+  </app-hero>
 
   @if (actionError(); as message) {
     <p class="error" data-testid="action-error">{{ message }}</p>
@@ -29,7 +37,7 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir tes playlists.</p>
+      <p class="hint">Connecte-toi avec Spotify pour voir tes sets.</p>
       <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
     }
     @case ('error') {
@@ -48,32 +56,30 @@
         @for (playlist of playlists; track playlist.id) {
           <li class="row" data-testid="playlist-row">
             <button type="button" class="playlist" (click)="open(playlist)" data-testid="playlist">
-              <span class="name">{{ playlist.name }}</span>
+              <app-iris-disc class="disc" [keys]="keys()[playlist.id] ?? []" />
+              <span class="name">{{ breakable(playlist.name) }}</span>
               <span class="meta">
-                {{ playlist.track_count }} titre{{ playlist.track_count > 1 ? 's' : '' }}
+                <span
+                  >{{ playlist.track_count }} titre{{ playlist.track_count > 1 ? 's' : '' }}</span
+                >
                 @if (playlist.source_provider === 'spotify') {
-                  <span class="badge" data-testid="imported">Spotify</span>
+                  <span data-testid="imported">Spotify</span>
                 }
                 @if (currentPlaylist.current()?.id === playlist.id) {
-                  <span class="badge current" data-testid="is-current">En cours</span>
+                  <span class="current" data-testid="is-current">En cours</span>
                 }
               </span>
             </button>
             <span class="actions">
               <button
                 type="button"
-                class="secondary small"
+                class="quiet"
                 (click)="duplicate(playlist)"
                 data-testid="duplicate"
               >
                 Dupliquer
               </button>
-              <button
-                type="button"
-                class="secondary small"
-                (click)="remove(playlist)"
-                data-testid="delete"
-              >
+              <button type="button" class="quiet" (click)="remove(playlist)" data-testid="delete">
                 Supprimer
               </button>
             </span>

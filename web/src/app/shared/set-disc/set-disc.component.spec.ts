@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlaylistItem, Transition } from '../../../core/api/playlist.service';
-import { AudioPlayerService } from '../../../core/audio-player.service';
-import { FakeAudioPlayerService } from '../../../core/audio-player.service.fake';
+import { PlaylistItem, Transition } from '../../core/api/playlist.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
+import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { SetDiscComponent } from './set-disc.component';
 
 /** Enchaînement refusé : tempo trop éloigné. */
@@ -118,8 +118,11 @@ describe('SetDiscComponent', () => {
     vi.spyOn(disc, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
     disc.dispatchEvent(new MouseEvent('click', { clientX: 50, clientY: 55 }));
     expect(fixture.componentInstance.place()).toBe(0);
+    const picked: number[] = [];
+    fixture.componentInstance.picked.subscribe((place) => picked.push(place));
     disc.dispatchEvent(new MouseEvent('click', { clientX: 5, clientY: 50 })); // en face du bras
     expect(fixture.componentInstance.place()).toBe(1);
+    expect(picked).toEqual([1]); // la page d'un set y fait défiler sa liste
   });
 
   it('ne lance rien pour un morceau sans extrait, et accepte un set vide', () => {

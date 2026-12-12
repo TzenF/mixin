@@ -6,6 +6,7 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { ExploreService, ExploreSource } from '../../core/api/explore.service';
 import { CurrentPlaylistBarComponent } from '../../shared/current-playlist-bar/current-playlist-bar.component';
+import { HeroComponent } from '../../shared/hero/hero.component';
 import { TrackBrowserComponent } from '../../shared/track-browser/track-browser.component';
 
 /** Tant que des morceaux attendent leur analyse, les compteurs sont relus à cet intervalle. */
@@ -20,7 +21,7 @@ type State =
 /** Page « Explorer » : découvrir de nouveaux morceaux dans les tops et playlists éditoriales Deezer. */
 @Component({
   selector: 'app-explore-page',
-  imports: [DatePipe, CurrentPlaylistBarComponent, TrackBrowserComponent],
+  imports: [DatePipe, CurrentPlaylistBarComponent, HeroComponent, TrackBrowserComponent],
   templateUrl: './explore.page.html',
   styleUrl: './explore.page.scss',
 })
@@ -33,6 +34,8 @@ export class ExplorePage {
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Source choisie (dans l'URL : ?source=…), ou la première. */
   private readonly chosen = signal<string | null>(this.route.snapshot.queryParamMap.get('source'));
+  /** Tonalités des morceaux affichés (couleurs du disque). */
+  protected readonly keys = signal<(string | null)[]>([]);
   /** Message après « Actualiser » ou « Retirer », ou null. */
   protected readonly notice = signal<string | null>(null);
   /** Vrai pendant l'ajout d'une source (Deezer peut mettre quelques secondes à répondre). */

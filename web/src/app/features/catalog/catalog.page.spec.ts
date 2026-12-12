@@ -136,6 +136,18 @@ describe('CatalogPage', () => {
     expect(byTestId(fixture, 'range')?.textContent).toContain('1–2 sur 2');
   });
 
+  it('donne au disque du haut les tonalités des morceaux affichés', async () => {
+    setup();
+    const fixture = TestBed.createComponent(CatalogPage);
+    fixture.detectChanges();
+    const colors = () =>
+      byTestId(fixture, 'hero-disc')?.querySelector<HTMLElement>('.colors')?.style.background;
+    const before = colors();
+    pending().flush({ total: 2, items: [ALPHA, PENDING] });
+    await fixture.whenStable();
+    expect(colors()).not.toBe(before);
+  });
+
   it('allume la ligne du morceau dont l’extrait joue, pas pendant le chargement', async () => {
     setup();
     const fixture = await render();

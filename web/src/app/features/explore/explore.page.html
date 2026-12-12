@@ -1,12 +1,19 @@
 <main>
-  <h1>Explorer</h1>
-  <p class="hint">
-    Des morceaux à découvrir dans les tops et les playlists éditoriales de Deezer, mis à jour chaque
-    jour. Un morceau « Nouveau » n'est encore ni dans tes playlists ni dans tes favoris. Dans une
-    source « sur demande », un morceau n'est analysé (et n'entre au catalogue) que si tu cliques «
-    Analyser », l'ajoutes à une playlist ou le mets en favori. Une playlist ajoutée ici apparaît
-    dans l'Explorer de tout le monde.
-  </p>
+  <app-hero [keys]="keys()">
+    <h1>Explorer</h1>
+    <p class="hint">
+      Des morceaux à découvrir dans les tops et les playlists éditoriales de Deezer, mis à jour
+      chaque jour. Une playlist ajoutée ici apparaît dans l'Explorer de tout le monde.
+    </p>
+    <details class="hint">
+      <summary>« Nouveau », « sur demande » : ce que ça veut dire</summary>
+      <p>
+        Un morceau « Nouveau » n'est encore ni dans tes sets ni dans tes favoris. Dans une source «
+        sur demande », un morceau n'est analysé (et n'entre dans Morceaux) que si tu cliques «
+        Analyser », l'ajoutes à un set ou le mets en favori.
+      </p>
+    </details>
+  </app-hero>
 
   @switch (state().kind) {
     @case ('loading') {
@@ -55,14 +62,14 @@
           <span class="name">{{ source.title }}</span>
           <span class="count">
             @if (source.last_synced_at === null) {
-              en préparation…
+              <span>en préparation…</span>
             } @else {
-              {{ source.track_count }} titres
+              <span>{{ source.track_count }} titres</span>
               @if (source.pending_count > 0) {
-                · {{ source.pending_count }} en cours d'analyse
+                <span>{{ source.pending_count }} en cours d'analyse</span>
               }
               @if (source.not_requested_count > 0) {
-                · {{ source.not_requested_count }} non analysés
+                <span>{{ source.not_requested_count }} non analysés</span>
               }
             }
           </span>
@@ -106,7 +113,7 @@
 
       <app-current-playlist-bar />
       @for (id of browserKeys(); track id) {
-        <app-track-browser mode="explore" [source]="id" />
+        <app-track-browser mode="explore" [source]="id" (shownKeys)="keys.set($event)" />
       }
     }
   }

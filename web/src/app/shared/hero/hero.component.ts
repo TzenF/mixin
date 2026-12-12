@@ -1,18 +1,41 @@
-import { Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
-import { VinylComponent } from '../vinyl/vinyl.component';
+import {
+  Component,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  effect,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { mainHue } from '../iris';
+import { IrisDiscComponent } from '../iris-disc/iris-disc.component';
 
-/** Grand cadre d'en-tête d'une page : le vinyle à gauche, le contenu fourni par la page à droite. */
+/**
+ * Haut d'une page : un disque irisé coupé par le coin de l'écran, fait de ce que la page montre, et sa lumière
+ * derrière la page. Le contenu est fourni par la page ; un élément `disc` remplace le disque.
+ */
 @Component({
   selector: 'app-hero',
-  imports: [VinylComponent],
+  imports: [IrisDiscComponent],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })
 export class HeroComponent {
-  /** Vrai pendant qu'un extrait de la page joue : le vinyle tourne. */
+  /** Tonalités de ce que la page montre, dans l'ordre (null : morceau pas analysé). */
+  readonly keys = input.required<(string | null)[]>();
+  /** Teinte du morceau qui joue, ajoutée à la lumière de la page ; null : celle du disque. */
+  readonly lit = input<number | null>(null);
+  /** Disque plus grand et moins coupé, pour un disque qu'on lit et qu'on clique. */
+  readonly tall = input(false, { transform: booleanAttribute });
+  /** Vrai pendant qu'un extrait de la page joue : le petit disque de la barre fine tourne. */
   readonly spinning = input(false);
   /** Titre de la barre fine qui reste sous le menu une fois l'en-tête sorti de l'écran (null : pas de barre). */
   readonly compactTitle = input<string | null>(null);
+
+  /** Teinte la plus présente sur la page, ou null. */
+  protected readonly hue = computed(() => mainHue(this.keys()));
+  protected readonly litHue = computed(() => this.lit() ?? this.hue());
 
   /** Vrai quand l'en-tête est passé sous le menu : la barre fine s'affiche. */
   protected readonly compact = signal(false);

@@ -1,7 +1,13 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
-// Barre du haut, collée en haut : le petit vinyle et le nom, puis les pages dans une pilule ; la page active
+:host {
+  display: block;
+  min-height: 100vh;
+  overflow-x: clip; // les grands disques débordent à droite sans élargir la page
+}
+
+// Barre du haut, collée en haut : le petit disque et le nom, puis les pages dans une pilule ; la page active
 // est remplie de cyan, avec un halo.
 .topbar {
   position: sticky;
@@ -32,28 +38,9 @@
   @include m.focus-ring;
 }
 
-// Petit vinyle : disque sombre, sillons, étiquette cyan.
+// Petit disque irisé, aux couleurs de toutes les tonalités.
 .logo {
   width: t.$control-height-sm;
-  height: t.$control-height-sm;
-
-  .disc {
-    fill: var(--color-surface-raised);
-  }
-
-  .groove {
-    fill: none;
-    stroke: var(--color-border-strong);
-    stroke-width: t.$chart-hairline;
-  }
-
-  .label {
-    fill: var(--color-primary);
-  }
-
-  .hole {
-    fill: var(--color-bg);
-  }
 }
 
 // Le rond du compte, au bout de la barre ; sur téléphone il reste à côté du nom et les pages passent dessous.

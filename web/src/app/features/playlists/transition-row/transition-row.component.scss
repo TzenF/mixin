@@ -1,7 +1,7 @@
 @use 'mixins' as m;
 @use 'tokens' as t;
 
-// Entre deux morceaux : un trait vertical, cyan si ça passe, rouge pointillé si c'est refusé.
+// Entre deux morceaux : un trait vertical d'un numéro à l'autre, cyan si ça passe, rouge pointillé si c'est refusé.
 p {
   @include m.toolbar;
   display: flex;
@@ -16,7 +16,7 @@ p {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: t.$space-8;
+    left: t.$control-height-sm * 1.5 + t.$space-2; // milieu du numéro, après la poignée
     border-left: t.$chart-stroke-width solid var(--color-border-strong);
   }
 

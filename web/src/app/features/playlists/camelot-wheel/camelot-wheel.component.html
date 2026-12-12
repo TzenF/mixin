@@ -60,6 +60,7 @@
               <circle class="hit" [attr.cx]="k.x" [attr.cy]="k.y" [attr.r]="hitRadius" />
               <circle
                 class="node"
+                [style.fill]="active() === k.key ? null : k.color"
                 [attr.cx]="k.x"
                 [attr.cy]="k.y"
                 [attr.r]="nodeRadius"

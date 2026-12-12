@@ -17,34 +17,36 @@ main {
   @include m.text-danger;
 }
 
-// Pastilles des sources : la source affichée est en jaune.
+// Les sources, en grandes lettres ; celle qu'on regarde est en cyan.
 .sources {
   display: flex;
   flex-wrap: wrap;
-  gap: t.$space-2;
+  gap: t.$space-4 t.$space-8;
   margin-bottom: t.$space-4;
 }
 
 button.source {
-  @include m.card-button;
-  display: inline-flex;
-  flex-direction: column;
+  @include m.bare-button;
   width: auto;
-  padding: t.$space-2 t.$space-3;
 
-  &.active {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
+  &.active .name {
+    color: var(--color-primary);
   }
 }
 
 .name {
-  font-weight: t.$font-weight-bold;
+  @include m.display-text;
+  font-size: t.$font-size-names;
+  line-height: 1.05;
 }
 
 .count {
+  @include m.meta-line;
   font-size: t.$font-size-sm;
+}
+
+summary {
+  cursor: pointer;
 }
 
 .toolbar {

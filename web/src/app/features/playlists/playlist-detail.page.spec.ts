@@ -192,6 +192,23 @@ describe('PlaylistDetailPage', () => {
     }
   });
 
+  it('un clic sur le disque montre le morceau dans la liste', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    const last = all(fixture, 'item')[2];
+    const scroll = vi.fn();
+    last.scrollIntoView = scroll;
+    document.body.append(fixture.nativeElement as HTMLElement);
+
+    const disc = all(fixture, 'set-disc')[0];
+    vi.spyOn(disc, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+    // Juste avant le bras (à droite par défaut) : le dernier morceau du set.
+    disc.dispatchEvent(new MouseEvent('click', { clientX: 93, clientY: 35 }));
+    fixture.detectChanges();
+
+    expect(scroll).toHaveBeenCalled();
+    expect(last.classList).toContain('arrived');
+  });
+
   it('ouvrir un set en fait le set en cours', async () => {
     await render((req) => req.flush(PLAYLIST));
     const current = TestBed.inject(CurrentPlaylistService) as unknown as FakeCurrentPlaylistService;

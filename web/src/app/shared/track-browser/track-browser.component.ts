@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -30,6 +31,7 @@ import { PlacementFinderComponent } from '../placement-finder/placement-finder.c
 import { TrackCorrectionComponent } from '../track-correction/track-correction.component';
 import { PlayButtonComponent } from '../play-button/play-button.component';
 import { FavoriteButtonComponent } from '../favorite-button/favorite-button.component';
+import { KeyLabelComponent } from '../key-label/key-label.component';
 import { EqualizerComponent } from '../equalizer/equalizer.component';
 
 const PAGE_SIZE = 50;
@@ -74,6 +76,7 @@ type State =
     AddToPlaylistComponent,
     FavoriteButtonComponent,
     EqualizerComponent,
+    KeyLabelComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
     PlacementFinderComponent,
@@ -86,6 +89,9 @@ export class TrackBrowserComponent implements OnInit {
   readonly mode = input<BrowserMode>('catalog');
   /** Source de l'Explorer à afficher (mode explore), ou null. */
   readonly source = input<string | null>(null);
+
+  /** Tonalités des morceaux affichés, dans l'ordre, à chaque page chargée (disque en haut de la page). */
+  readonly shownKeys = output<(string | null)[]>();
 
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
@@ -155,6 +161,12 @@ export class TrackBrowserComponent implements OnInit {
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.searchTimer);
       this.request?.unsubscribe();
+    });
+    effect(() => {
+      const page = this.page();
+      if (page !== null) {
+        this.shownKeys.emit(page.items.map((track) => track.camelot));
+      }
     });
     // La playlist en cours arrive après le chargement (ou change) : les liens sont recomptés.
     effect(() => {

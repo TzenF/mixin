@@ -18,20 +18,16 @@
   }
 }
 
-// Sur téléphone, le tableau défile dans sa carte au lieu d'élargir toute la page.
+// Sur téléphone, le tableau défile dans son cadre au lieu d'élargir toute la page.
 .table-scroll {
   overflow-x: auto;
-  border-radius: t.$radius-card;
 }
 
-// Tableau posé dans une grande carte ; séparateurs discrets entre les lignes.
+// Tableau posé sur la lumière de la page ; séparateurs discrets entre les lignes.
 table {
   width: 100%;
   border-spacing: 0;
-  border-radius: t.$radius-card;
-  background: var(--color-surface);
   font-size: t.$font-size-sm;
-  overflow: hidden;
 }
 
 th,
@@ -54,11 +50,6 @@ th {
 // Le morceau qui joue : ligne teintée (l'égaliseur fait le reste).
 tr.playing td {
   background: var(--color-accent-soft);
-}
-
-// Tonalité en pastille cyan pleine, comme dans une playlist.
-.key-pill {
-  @include m.key-pill;
 }
 
 .number {

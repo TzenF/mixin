@@ -1,11 +1,16 @@
-<section class="hero" #frame>
-  <app-vinyl class="vinyl" [spinning]="spinning()" />
+<div class="aura" aria-hidden="true" [style.--hue]="hue()" [style.--hue-lit]="litHue()"></div>
+<section class="hero" [class.tall]="tall()" #frame>
+  <div class="corner">
+    <ng-content select="[disc]"
+      ><app-iris-disc [keys]="keys()" data-testid="hero-disc"
+    /></ng-content>
+  </div>
   <div class="body"><ng-content /></div>
 </section>
 @if (compact()) {
   <div class="compact" data-testid="hero-compact">
     <div class="compact-inner">
-      <app-vinyl class="mini" [spinning]="spinning()" />
+      <app-iris-disc class="mini" [class.spinning]="spinning()" [keys]="keys()" />
       <span class="compact-title">{{ compactTitle() }}</span>
     </div>
   </div>

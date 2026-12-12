@@ -45,11 +45,11 @@ button.add {
   }
 }
 
-.entry {
+// Pendant le glisser-déposer : la place libérée est atténuée, les autres morceaux glissent en douceur.
+.cdk-drag-preview {
   background: var(--color-bg);
 }
 
-// Pendant le glisser-déposer : la place libérée est atténuée, les autres morceaux glissent en douceur.
 .cdk-drag-placeholder {
   opacity: t.$opacity-placeholder;
 }
@@ -67,14 +67,14 @@ button.handle {
 }
 
 .track {
-  @include m.panel;
   display: flex;
   flex-wrap: wrap; // écran étroit : les boutons passent sous le titre au lieu de l'écraser
   align-items: center;
   gap: t.$space-2;
+  border-radius: t.$radius-row;
 }
 
-// Numéro dans un petit disque, comme l'étiquette d'un vinyle.
+// Numéro cerclé de la couleur de sa tonalité ; le trait de l'enchaînement relie un numéro au suivant.
 .index {
   display: inline-grid;
   flex: none;
@@ -82,8 +82,7 @@ button.handle {
   width: t.$control-height-sm;
   height: t.$control-height-sm;
   border-radius: t.$radius-pill;
-  border: t.$border-width solid var(--color-border-strong);
-  color: var(--color-primary);
+  border: t.$chart-stroke-width solid var(--color-border-strong);
   font-size: t.$font-size-sm;
   font-weight: t.$font-weight-bold;
 }
@@ -102,14 +101,6 @@ button.handle {
   @include m.toolbar;
   flex-wrap: nowrap;
   font-size: t.$font-size-sm;
-}
-
-.key {
-  @include m.key-pill;
-}
-
-app-hero h1 {
-  @include m.neon-title;
 }
 
 .meta {

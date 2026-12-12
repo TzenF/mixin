@@ -18,9 +18,13 @@ main {
 }
 
 .seed {
-  @include m.panel;
   margin-bottom: t.$space-6;
-  border: t.$border-width solid var(--color-border);
+  padding-top: t.$space-4;
+  border-top: t.$chart-stroke-width solid var(--color-primary); // le bras, comme sur l'accueil
+
+  .title {
+    font-size: t.$font-size-lg;
+  }
 
   p {
     margin: 0 0 t.$space-1;
@@ -35,11 +39,8 @@ ol {
   @include m.reset-list;
 }
 
-li {
-  margin-bottom: t.$space-2;
-}
-
 .suggestion-row {
+  @include m.open-row;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -47,14 +48,10 @@ li {
 }
 
 button.suggestion {
-  @include m.card-button;
+  @include m.bare-button;
   display: flex;
   flex-direction: column;
   gap: t.$space-1;
-}
-
-.key {
-  @include m.key-pill;
 }
 
 .details {
