@@ -111,7 +111,13 @@ export class App {
     const list = this.linkList().nativeElement;
     const active = list.querySelector<HTMLElement>('a.active');
     if (active === null) {
-      this.pill.update((pill) => ({ ...pill, visible: false, slide: false }));
+      // Changement de page : elle s'efface sur place. Changement de taille : repliée, sinon l'ancienne place,
+      // devenue hors de l'écran, élargirait la page (téléphone qu'on tourne).
+      this.pill.update((pill) => ({
+        ...(slide ? pill : { x: 0, y: 0, width: 0, height: 0 }),
+        visible: false,
+        slide: false,
+      }));
       return;
     }
     const link = active.getBoundingClientRect();

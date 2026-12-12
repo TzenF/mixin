@@ -1,6 +1,6 @@
 @use 'tokens' as t;
 
-// Disque sombre, sillons fins, étiquette cyan lumineuse ; le bras pivote sur le disque pendant l'écoute.
+// Disque sombre, sillons fins, étiquette cyan ; pendant l'écoute, elle s'allume et le bras pivote sur le disque.
 :host {
   display: block;
 }
@@ -26,7 +26,6 @@ svg {
 
 .label {
   fill: var(--color-primary);
-  filter: drop-shadow(var(--glow-sm));
 }
 
 // Reflet : montre que le disque tourne.
@@ -58,6 +57,10 @@ svg {
 }
 
 :host(.spinning) {
+  .label {
+    filter: drop-shadow(var(--glow-sm));
+  }
+
   .arm {
     transform: rotate(t.$arm-play-angle);
   }

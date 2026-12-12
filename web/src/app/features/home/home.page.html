@@ -1,66 +1,92 @@
 <main>
-  <app-hero>
-    @if (displayName(); as name) {
-      <p class="eyebrow" data-testid="greeting">Salut {{ name }}</p>
-    }
-    <h1>Prépare ton set</h1>
-    <p class="intro">BPM, tonalités, enchaînements, puis export vers Spotify.</p>
-    <p class="toolbar">
-      @if (user() === 'out') {
-        <a class="button accent" [href]="loginUrl" data-testid="connect-spotify"
-          >Connecter Spotify</a
-        >
-      } @else {
-        <a class="button accent" routerLink="/catalog" data-testid="open-catalog"
-          >Ouvrir le catalogue →</a
-        >
-        <a class="button secondary" routerLink="/explore">Explorer</a>
-      }
-    </p>
-  </app-hero>
-
-  @if (user() !== null && user() !== 'out') {
-    <div class="tiles">
-      <section class="tile" data-testid="resume">
-        <h2>Reprendre ma playlist en cours</h2>
-        @if (current(); as c) {
-          <a class="name" [routerLink]="['/playlists', c.id]" data-testid="resume-link">{{
-            c.name
-          }}</a>
-          <p class="hint">
-            {{ c.trackCount }} morceau{{ c.trackCount > 1 ? 'x' : '' }} · {{ c.duration }}
+  @if (displayName() === null || (loaded() && set() === null)) {
+    <section class="stage">
+      <app-vinyl class="disc" />
+      <div class="about">
+        <h1>Prépare ton set</h1>
+        <p class="hint">BPM, tonalités, enchaînements, puis export vers Spotify.</p>
+        @if (user() === 'out') {
+          <a class="button accent" [href]="loginUrl" data-testid="connect-spotify"
+            >Connecter Spotify</a
+          >
+        } @else if (loaded()) {
+          <p class="toolbar">
+            <a class="button accent" routerLink="/spotify" data-testid="import-playlist"
+              >Importer une playlist</a
+            >
+            <a class="button secondary" routerLink="/explore">Explorer</a>
           </p>
-          @if (c.warnCount > 0) {
-            <p class="warn" data-testid="resume-warn">
-              ⚠ {{ c.warnCount }} enchaînement{{ c.warnCount > 1 ? 's' : '' }} à réparer
+        }
+      </div>
+    </section>
+  } @else if (set(); as s) {
+    <section class="stage" data-testid="resume">
+      <app-set-disc class="disc" [items]="s.items" />
+      <div class="about">
+        <p class="hint" data-testid="greeting">
+          Salut {{ displayName() }}, voici
+          {{ s.isCurrent ? 'ton set en cours.' : 'ta dernière playlist.' }}
+        </p>
+        <h1>{{ s.name }}</h1>
+        <p class="meta">
+          <span>{{ s.items.length }} morceau{{ s.items.length > 1 ? 'x' : '' }}</span>
+          <span>{{ s.duration }}</span>
+          @if (s.bpmRange; as range) {
+            <span>{{ range }}</span>
+          }
+        </p>
+        <p class="toolbar">
+          <a class="button accent" [routerLink]="['/playlists', s.id]" data-testid="resume-link">{{
+            s.isCurrent ? 'Reprendre mon set' : 'Ouvrir la playlist'
+          }}</a>
+          <a class="button secondary" routerLink="/explore">Explorer</a>
+        </p>
+
+        @if (s.refused.length > 0) {
+          <h2 data-testid="resume-warn">
+            {{ s.refused.length }} enchaînement{{ s.refused.length > 1 ? 's' : '' }} ne
+            {{ s.refused.length > 1 ? 'passent' : 'passe' }} pas
+          </h2>
+          <ol>
+            @for (r of s.refused.slice(0, maxRefused); track r.place) {
+              <li data-testid="refused">
+                <span class="place">{{ r.place }}</span>
+                <span>
+                  <strong>{{ r.from }} → {{ r.to }}</strong>
+                  <span class="reason">{{ r.reason }}</span>
+                </span>
+              </li>
+            }
+          </ol>
+          @if (s.refused.length > maxRefused) {
+            <p class="hint" data-testid="refused-more">
+              Et {{ s.refused.length - maxRefused }} de plus dans la playlist.
             </p>
           }
         } @else {
-          <p class="hint">
-            Aucune pour l'instant. <a routerLink="/playlists">Choisis une playlist en cours</a>.
-          </p>
+          <p class="hint" data-testid="nothing-to-fix">Aucun enchaînement à réparer.</p>
         }
-      </section>
-      <section class="tile" data-testid="analyses">
-        <h2>Analyses</h2>
-        @if (pending(); as count) {
-          <p class="big" data-testid="pending-count">{{ count }} en attente</p>
-          <p class="hint">Essentia mesure BPM et tonalité sur l'extrait de 30 s.</p>
-        } @else if (pending() === 0) {
-          <p class="big" data-testid="pending-count">Tout est analysé</p>
-        }
-      </section>
-    </div>
+      </div>
+    </section>
   }
 
-  <ul class="cards" data-testid="home-links">
-    @for (link of links; track link.path) {
-      <li>
-        <a class="card" [routerLink]="link.path" [attr.data-testid]="'link-' + link.path.slice(1)">
-          <h2>{{ link.label }}</h2>
-          <span class="hint">{{ link.description }}</span>
-        </a>
-      </li>
-    }
-  </ul>
+  @if (others().length > 0) {
+    <section data-testid="others">
+      <h2>Mes autres playlists</h2>
+      <ul class="others">
+        @for (p of others(); track p.id) {
+          <li>
+            <a [routerLink]="['/playlists', p.id]" data-testid="other-playlist">{{ p.name }}</a>
+            <span class="hint">{{ p.track_count }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (pending(); as count) {
+    <p class="hint" data-testid="pending-count">
+      {{ count }} morceau{{ count > 1 ? 'x' : '' }} en attente d'analyse.
+    </p>
+  }
 </main>

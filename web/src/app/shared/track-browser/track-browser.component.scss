@@ -51,21 +51,14 @@ th {
   padding-top: t.$space-4;
 }
 
-// Le morceau qui joue : ligne teintée, trait cyan lumineux à gauche.
+// Le morceau qui joue : ligne teintée (l'égaliseur fait le reste).
 tr.playing td {
   background: var(--color-accent-soft);
-
-  &:first-child {
-    box-shadow: inset t.$chart-stroke-width * 2 0 var(--color-primary);
-  }
 }
 
 // Tonalité en pastille cyan pleine, comme dans une playlist.
 .key-pill {
-  @include m.badge;
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  font-weight: t.$font-weight-bold;
+  @include m.key-pill;
 }
 
 .number {
@@ -76,8 +69,10 @@ tr.playing td {
 .badge {
   @include m.badge;
 
+  // « Analysé » est le cas normal : simple texte, seuls les problèmes ressortent.
   &.done {
-    @include m.status(success);
+    @include m.text-muted;
+    padding: 0;
   }
 
   &.failed,

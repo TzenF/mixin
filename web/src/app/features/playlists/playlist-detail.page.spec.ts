@@ -273,6 +273,26 @@ describe('PlaylistDetailPage', () => {
     http.expectOne('/api/playlists/set').flush(PLAYLIST);
   });
 
+  it('déplace un morceau avec les flèches, un déplacement à la fois', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    /** Appuie sur une touche depuis la poignée de la ligne `row`. */
+    const press = (row: number, key: string): void => {
+      all(fixture, 'move-handle')[row].dispatchEvent(new KeyboardEvent('keydown', { key }));
+      fixture.detectChanges();
+    };
+
+    press(0, 'ArrowUp'); // déjà en tête : rien
+    http.expectNone('/api/playlists/set/order');
+
+    press(0, 'ArrowDown');
+    expect(titles(fixture)).toEqual(['Rock That Body', 'Losing It', 'Trop rapide']);
+    press(1, 'ArrowDown'); // ignoré : le premier n'est pas encore enregistré
+    const req = http.expectOne('/api/playlists/set/order');
+    expect(req.request.body).toEqual({ item_ids: [2, 1, 3] });
+    req.flush(null, { status: 204, statusText: '' });
+    http.expectOne('/api/playlists/set').flush(PLAYLIST);
+  });
+
   it('déplace un morceau glissé sur la courbe du BPM', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
     const curve = fixture.debugElement.query(By.directive(PlaylistCurveComponent))

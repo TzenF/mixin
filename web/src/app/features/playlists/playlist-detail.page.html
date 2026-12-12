@@ -38,18 +38,17 @@
           <button type="button" class="secondary" (click)="renaming.set(false)">Annuler</button>
         </form>
       } @else {
-        <p class="eyebrow">Playlist</p>
         <h1>{{ playlist.name }}</h1>
       }
 
-      <p class="hint" data-testid="summary">
-        {{ playlist.items.length }} titre{{ playlist.items.length > 1 ? 's' : '' }} ·
-        {{ counts().warn }} enchaînement{{ counts().warn > 1 ? 's' : '' }} ⚠
+      <p class="meta" data-testid="summary">
+        <span>{{ playlist.items.length }} titre{{ playlist.items.length > 1 ? 's' : '' }}</span>
+        <span>{{ counts().warn }} enchaînement{{ counts().warn > 1 ? 's' : '' }} ⚠</span>
         @if (counts().unknown > 0) {
-          · {{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}
+          <span>{{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}</span>
         }
         @if (playlist.source_provider === 'spotify') {
-          · <span class="badge" data-testid="imported">Importée de Spotify : lecture seule</span>
+          <span class="badge" data-testid="imported">Importée de Spotify : lecture seule</span>
         }
       </p>
 
@@ -181,13 +180,19 @@
           <li cdkDrag [cdkDragData]="row.item" class="entry">
             <div class="track" [class.arrived]="arrived().has(row.item.item_id)" data-testid="item">
               @if (playlist.source_provider === null) {
-                <span
+                <button
+                  type="button"
                   cdkDragHandle
                   class="handle"
-                  title="Glisser pour déplacer"
-                  aria-label="Glisser pour déplacer"
-                  >⠿</span
+                  title="Glisser pour déplacer (ou flèches haut et bas)"
+                  [attr.aria-label]="
+                    'Déplacer ' + row.item.track.title + ' : flèches haut et bas, place ' + (i + 1)
+                  "
+                  (keydown)="onHandleKeydown($event, i)"
+                  data-testid="move-handle"
                 >
+                  ⠿
+                </button>
               }
               <span class="index">{{ i + 1 }}</span>
               <span class="clock" title="Heure de passage" data-testid="start-time">{{
@@ -209,13 +214,13 @@
                 <span class="hint">{{ row.item.track.artists.join(', ') }}</span>
               </span>
               <span class="values">
-                <span class="pill"
+                <span
                   >{{
                     row.item.track.bpm === null ? '—' : (row.item.track.bpm | number: '1.1-1')
                   }}
                   BPM</span
                 >
-                <span class="pill key">{{ row.item.track.camelot ?? '—' }}</span>
+                <span class="key">{{ row.item.track.camelot ?? '—' }}</span>
                 @if (row.duration) {
                   <span class="duration">{{ row.duration }}</span>
                 }

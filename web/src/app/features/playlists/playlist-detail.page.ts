@@ -7,7 +7,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
@@ -163,6 +163,10 @@ export class PlaylistDetailPage {
   /** Éléments apparus au dernier rechargement (pont, chemin, retrait annulé…) : ils s'allument un instant. */
   protected readonly arrived = signal<ReadonlySet<number>>(new Set());
 
+  private readonly injector = inject(Injector);
+  /** Vrai entre un déplacement et le rechargement qui le suit. */
+  private reordering = false;
+
   /** Nombre d'enchaînements à vérifier (⚠) et inconnus. */
   protected readonly counts = computed(() => {
     const transitions = this.rows().flatMap((r) => (r.transition ? [r.transition] : []));
@@ -222,6 +226,7 @@ export class PlaylistDetailPage {
   private reload(): void {
     this.service.get(this.playlistId).subscribe({
       next: (playlist) => {
+        this.reordering = false;
         const before = this.playlist();
         const known = new Set(before?.items.map((i) => i.item_id));
         // Au premier chargement, rien n'« arrive » : tout est déjà là.
@@ -233,6 +238,7 @@ export class PlaylistDetailPage {
         this.state.set({ kind: 'ready', playlist });
       },
       error: (err: HttpErrorResponse) => {
+        this.reordering = false;
         if (err.status === 401) {
           this.state.set({ kind: 'disconnected' });
         } else if (err.status === 404) {
@@ -275,6 +281,23 @@ export class PlaylistDetailPage {
     this.moveItem(event.previousIndex, event.currentIndex);
   }
 
+  /** Déplace un morceau d'une place avec les flèches, en gardant le focus sur sa poignée. */
+  protected onHandleKeydown(event: KeyboardEvent, index: number): void {
+    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (step === 0) {
+      return;
+    }
+    event.preventDefault();
+    const to = index + step;
+    // Un déplacement à la fois : sinon une réponse en retard remettrait un ordre plus ancien.
+    if (this.reordering || to < 0 || to >= (this.playlist()?.items.length ?? 0)) {
+      return;
+    }
+    const handle = event.currentTarget as HTMLElement;
+    this.moveItem(index, to);
+    afterNextRender(() => handle.focus(), { injector: this.injector });
+  }
+
   /** Déplace un morceau (liste ou courbe) : affiché tout de suite, enregistré, puis enchaînements recalculés. */
   protected moveItem(from: number, to: number): void {
     const playlist = this.playlist();
@@ -285,6 +308,7 @@ export class PlaylistDetailPage {
     moveItemInArray(items, from, to);
     this.state.set({ kind: 'ready', playlist: { ...playlist, items } });
     this.actionError.set(null);
+    this.reordering = true;
     this.service
       .reorder(
         this.playlistId,

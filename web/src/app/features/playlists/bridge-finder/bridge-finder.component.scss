@@ -27,6 +27,14 @@
   @include m.text-muted;
 }
 
+.meta {
+  @include m.meta-line;
+}
+
+.key {
+  @include m.key-pill;
+}
+
 .error {
   @include m.text-danger;
 }

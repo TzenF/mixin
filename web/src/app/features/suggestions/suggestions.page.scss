@@ -53,14 +53,18 @@ button.suggestion {
   gap: t.$space-1;
 }
 
+.key {
+  @include m.key-pill;
+}
+
 .details {
+  @include m.meta-line;
   font-size: t.$font-size-sm;
 }
 
 .badge {
   @include m.badge;
   @include m.status(success);
-  margin-left: t.$space-1;
 }
 
 button.flip {

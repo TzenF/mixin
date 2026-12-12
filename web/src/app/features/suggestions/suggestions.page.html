@@ -68,8 +68,8 @@
         <span data-testid="seed-bpm">{{
           seed.bpm === null ? '—' : (seed.bpm | number: '1.1-1')
         }}</span>
-        BPM ·
-        <span data-testid="seed-camelot">{{ seed.camelot ?? '—' }}</span>
+        BPM
+        <span class="key" data-testid="seed-camelot">{{ seed.camelot ?? '—' }}</span>
         @if (seed.key_source === 'manual') {
           <span class="hint">(corrigée)</span>
         }
@@ -99,7 +99,7 @@
           Aucun morceau compatible. Élargis l'écart de BPM ou affiche tous les morceaux.
         </p>
       } @else {
-        <p class="hint" data-testid="listen-disclaimer">🎧 {{ disclaimer }}</p>
+        <p class="hint" data-testid="listen-disclaimer">{{ disclaimer }}</p>
         <ol data-testid="suggestions">
           @for (s of suggestions; track s.track_id) {
             <li class="suggestion-row">
@@ -113,8 +113,14 @@
                 <span class="title">{{ s.title }}</span>
                 <span class="hint">{{ s.artists.join(', ') }}</span>
                 <span class="details">
-                  {{ s.bpm | number: '1.1-1' }} BPM ({{ s.bpm_diff_pct | number: '1.1-1' }} %) ·
-                  {{ s.camelot }} · {{ moveLabels[s.key_move] }}
+                  <span class="key">{{ s.camelot }}</span>
+                  <span>{{ moveLabels[s.key_move] }}</span>
+                  <span
+                    >{{ s.bpm | number: '1.1-1' }} BPM ({{
+                      s.bpm_diff_pct | number: '1.1-1'
+                    }}
+                    %)</span
+                  >
                   @if (s.half_double) {
                     <span class="badge" data-testid="half-double">½ / ×2 tempo</span>
                   }
