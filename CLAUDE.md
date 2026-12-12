@@ -61,7 +61,10 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 - Thème **sombre « platine »** (piste X des maquettes, appliqué le 11/12/2026 ; remplace le bleu et jaune temporaire) :
   une seule couleur vive, le cyan ; rouge-orangé réservé aux refus. **Texte foncé sur le cyan, jamais clair.** Halos
   (`--glow-sm`, `--glow-md`, `--glow-text`) réservés au titre, à l'action phare, à la page active et à ce qui joue :
-  partout, ils deviennent un cliché. Polices **Inter** (texte, chiffres tabulaires) et **Big Shoulders Display**
+  partout, ils deviennent un cliché (pas sur un cadre, un champ, un filtre coché ni une carte survolée).
+  Retirés le 12/12/2026 (clichés d'interface « faite par une IA ») : surtitres, « · » entre les infos d'un morceau
+  (`meta-line`), emoji en guise d'icône, flèche dans un bouton (sauf retour), grille de cartes qui répète le menu.
+  Polices **Inter** (texte, chiffres tabulaires) et **Big Shoulders Display**
   (titres, boutons, menu, en capitales), servies depuis `web/public/fonts/` (licences OFL à côté), sans dépendance
   npm ni Google Fonts. **Pas de police à chasse fixe.** Maquettes : artefact « Design canvas » (piste X, CatalogueX,
   AccueilX).
@@ -125,7 +128,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Morceau pont entre A et B | SQL `bridge_tracks(user, a, b, tolerance, limit)` (score = le plus faible des deux enchaînements), via `TrackRepository.bridges` ; route `GET /tracks/{a}/bridges/{b}` ; front `CatalogService.bridges`, composant `features/playlists/bridge-finder/` (sur chaque enchaînement analysé ; `[compatible]` : petit bouton « + Pont », sans recherche de chemin) |
 | SQL partagé du dépôt des morceaux | `track_repository.py` → `_ARTISTS_SQL` (artistes dans l'ordre), `_MINE_SQL` (« mes morceaux » = mes playlists + mes favoris), `_FAVORITE_SQL`, `_FAVORITES_ONLY_SQL` |
 | Favoris | `TrackRepository.set_favorite` ; routes `PUT` / `DELETE /tracks/{id}/favorite` ; champ `favorite` et filtre `favorites=true` (catalogue, suggestions) |
-| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `display-text` (police de titre en capitales), `hero-frame`, `neon-title`, `eyebrow` (surtitre), `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `button-small`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `checkbox-label` (case à cocher et libellé sur une ligne), `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (cyan, du sombre au lumineux, validée sur fond sombre) ; jetons `$font-size-xs`, `$font-display`, `$radius-row` / `-card` / `-hero` / `-pill`, `--color-surface-raised`, `--color-border-strong` (contour d'un champ, 3,4:1) |
+| Styles | `web/src/styles/_tokens.scss`, `_mixins.scss` (`page`, `panel`, `display-text` (police de titre en capitales), `hero-frame`, `neon-title`, `meta-line` (infos séparées par l'espace), `key-pill` (tonalité), `status`, `reset-list`, `control`, `button-primary`, `button-secondary`, `button-accent`, `button-small`, `icon-button`, `icon-button-on`, `toolbar`, `card-button`, `badge`, `status(success | danger | accent)`, `progress-bar`, `field`, `filter-bar`, `checkbox-label` (case à cocher et libellé sur une ligne), `focus-ring`, `text-muted`, `text-danger`, `transition-kinds` (texte d'un enchaînement), `chart-transition-color(propriété)` (trait / flèche / légende d'un enchaînement dans un graphique), `chart-figure` (cadre + titre d'un graphique), `chart-tooltip`, `chart-row` (graphiques côte à côte, `.grow`), `heat-step(propriété)` (paliers d'une carte de chaleur)) ; gamme `--color-seq-1` à `5` (cyan, du sombre au lumineux, validée sur fond sombre) ; jetons `$font-size-xs`, `$font-display`, `$radius-row` / `-card` / `-hero` / `-pill`, `--color-surface-raised`, `--color-border-strong` (contour d'un champ, 3,4:1) |
 | Message d'erreur d'API (front) | `web/src/app/core/api/api-error.ts` → `apiErrorMessage` |
 | Session côté front | `web/src/app/core/api/auth.service.ts` → `AuthService`, `SPOTIFY_LOGIN_URL` |
 | Menu principal | `web/src/app/app.ts` → `NAV_LINKS` (ajouter une page ici et dans `app.routes.ts`) |
@@ -133,6 +136,7 @@ Projet personnel et de portfolio, développé seule, 15–20 h/semaine. L'autric
 | Playlists côté front | `web/src/app/core/api/playlist.service.ts` → `PlaylistService` |
 | Playlist « en cours » (front) | `web/src/app/core/current-playlist.service.ts` → `CurrentPlaylistService` (`add(trackId, position?)`) ; pour les tests des pages : `FakeCurrentPlaylistService` (`current-playlist.service.fake.ts`) |
 | En-tête de page avec le vinyle (front) | `web/src/app/shared/hero/` (`[spinning]`, contenu projeté ; `[compactTitle]` : barre fine fixée sous le menu une fois l'en-tête sorti de l'écran, calée sur `--topbar-height` publiée par `App` ; style `hero-frame`, titre `neon-title`) ; vinyle seul : `shared/vinyl/` (tourne et pose son bras seulement pendant l'écoute, immobile si `prefers-reduced-motion`) |
+| Set dessiné sur un vinyle (accueil) | `web/src/app/features/home/set-disc/` (`[items]` : une barre par morceau, longueur = BPM ; anneau rouge = enchaînement refusé ; survol, clavier, clic = écouter). Accueil = playlist en cours, sinon la plus récente |
 | Bouton ★ / ☆ (front) | `web/src/app/shared/favorite-button/` |
 | Égaliseur sur ce qui joue (front) | `web/src/app/shared/equalizer/` (Catalogue, Explorer, playlist) |
 | Élément qui vient d'arriver (s'allume puis s'éteint) | classe globale `.arrived` (`styles.scss`), posée par `PlaylistDetailPage.arrived` (éléments nouveaux au rechargement) |
@@ -359,6 +363,19 @@ ni de `watchfiles`, aucun port de base ou de Redis publié, reverse proxy HTTPS 
 la même origine, avec rate limiting sur `/auth/spotify/login` (sans session, il écrit une clé Redis à chaque
 appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser `media-src` et `connect-src https://cdnt-preview.dzcdn.net` pour les
 extraits : le fondu les lit en `<audio>`, l'enchaînement calé les télécharge par `fetch`), sauvegardes PostgreSQL, worker sur x86_64.
+
+Ajouté le 12/12/2026 (revue de sécurité, de coût et juridique ; rien n'est codé) :
+- **Coût plafonné** : hébergeur à prix fixe, ou plafond qui coupe vraiment le service (une alerte de budget n'arrête
+  rien).
+- **Limites d'appels** par adresse IP et par utilisateur, pas seulement sur la connexion Spotify : aucune n'existe
+  aujourd'hui. En priorité les routes coûteuses : chemin entre deux morceaux (jusqu'à 1,8 s), import, analyse.
+- **Quota par personne**, à l'ouverture des comptes : sources Deezer ajoutées (jusqu'à 2 000 titres chacune, nombre
+  illimité aujourd'hui) et analyses demandées.
+- **Pages légales** : confidentialité (dont cookies de connexion, et Deezer qui reçoit l'adresse IP à l'écoute),
+  conditions d'utilisation, identité de l'éditeur. À faire relire : ce fichier n'est pas un avis juridique.
+- **Suppression de compte** et de ses données : n'existe pas encore.
+- **À vérifier avant de choisir l'hébergeur** : conditions de Deezer et de Spotify (surtout l'analyse des extraits,
+  fonction centrale) et licence d'Essentia.
 
 ## Analyse audio (résultats des spikes, voir spikes/README.md)
 

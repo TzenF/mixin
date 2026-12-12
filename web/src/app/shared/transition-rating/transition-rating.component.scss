@@ -22,6 +22,16 @@ button.value {
   }
 }
 
+// Bulle de commentaire, dessinée au trait dans la couleur du bouton.
+svg {
+  width: t.$font-size-md;
+  height: t.$font-size-md;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: t.$chart-hairline;
+  stroke-linejoin: round;
+}
+
 .comment {
   display: inline-flex;
   gap: t.$space-1;

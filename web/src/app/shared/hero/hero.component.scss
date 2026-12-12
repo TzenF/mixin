@@ -29,7 +29,6 @@
   z-index: t.$z-compact-bar;
   border-bottom: t.$border-width solid var(--color-primary);
   background: var(--color-bg);
-  box-shadow: var(--glow-sm);
   animation: slide-in t.$duration-fast ease-out;
 }
 
@@ -49,11 +48,9 @@
 
 .compact-title {
   @include m.display-text;
-  @include m.neon-title;
   overflow: hidden;
-  // Marge intérieure pour le halo (sinon coupé net par overflow, un rectangle visible), compensée dehors.
-  margin: -(t.$space-2) 0;
-  padding: t.$space-2 t.$space-2;
+  // Sans halo : overflow le couperait net, en un rectangle visible.
+  color: var(--color-primary);
   font-size: t.$font-size-lg;
   text-overflow: ellipsis;
   white-space: nowrap;

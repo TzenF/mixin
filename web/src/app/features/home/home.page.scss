@@ -5,85 +5,96 @@ main {
   @include m.page;
 }
 
-.intro,
+// Le set sur son vinyle, sans cadre : le disque à gauche, ce qu'il faut en savoir à droite.
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: t.$space-8 t.$space-16;
+  margin-bottom: t.$space-16;
+}
+
+.disc {
+  flex: 1 1 t.$width-disc-min;
+  max-width: t.$width-disc;
+}
+
+.about {
+  flex: 1 1 t.$width-disc-min;
+  min-width: 0;
+}
+
+h1 {
+  @include m.neon-title;
+  margin: t.$space-2 0 t.$space-4;
+  font-size: t.$font-size-hero;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: t.$space-8 0 t.$space-2;
+}
+
 .hint {
   @include m.text-muted;
 }
 
-.eyebrow {
-  @include m.eyebrow;
-}
-
-app-hero h1 {
-  @include m.neon-title;
+.meta {
+  @include m.meta-line;
 }
 
 .toolbar {
   @include m.toolbar;
 }
 
-.warn {
-  @include m.text-danger;
-  margin: 0;
-}
-
-// Deux tuiles d'état côte à côte (l'une sous l'autre sur téléphone).
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(t.$width-card, 1fr));
-  gap: t.$space-4;
-  margin-bottom: t.$space-6;
-}
-
-.tile {
-  @include m.panel;
-  padding: t.$space-4 t.$space-6;
-  border-radius: t.$radius-card;
-
-  h2 {
-    @include m.eyebrow;
-  }
-
-  p {
-    margin: t.$space-1 0 0;
-  }
-}
-
-.name,
-.big {
-  @include m.display-text;
-  color: var(--color-text);
-  font-size: t.$font-size-lg;
-  text-decoration: none;
-}
-
-.name:hover {
-  color: var(--color-primary);
-}
-
-// Pages de l'appli : petites cartes entièrement cliquables.
-.cards {
+ol,
+ul {
   @include m.reset-list;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(t.$width-card, 1fr));
-  gap: t.$space-3;
 }
 
-.card {
-  @include m.card-button;
+ol li {
   display: flex;
-  flex-direction: column;
-  gap: t.$space-1;
-  height: 100%;
-  box-sizing: border-box;
-  text-decoration: none;
+  gap: t.$space-3;
+  padding: t.$space-2 0;
+}
 
-  h2 {
-    margin: 0;
-    font-size: t.$font-size-md;
+.place {
+  @include m.text-muted;
+  min-width: t.$space-6;
+  text-align: right;
+}
+
+.reason {
+  @include m.text-danger;
+  display: block;
+  font-size: t.$font-size-sm;
+}
+
+// Les noms des autres playlists, en grand, comme des tranches de pochettes dans un bac.
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: t.$space-2 t.$space-8;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: t.$space-2;
+    min-width: 0;
   }
 
-  .hint {
-    font-size: t.$font-size-sm;
+  a {
+    @include m.display-text;
+    color: var(--color-text);
+    font-size: t.$font-size-names;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    transition: color t.$duration-hover;
+
+    &:hover {
+      color: var(--color-primary);
+    }
   }
 }

@@ -11,6 +11,7 @@ button {
 
   &.on {
     @include m.icon-button-on;
+    box-shadow: var(--glow-sm);
   }
 
   &.error {

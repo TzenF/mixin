@@ -40,7 +40,9 @@ $font-weight-display: 800;
 $letter-spacing-display: 0.06em; // capitales des titres et des boutons
 $font-size-button: 1.125rem; // police de titre, plus petite à taille égale : remontée d'un cran
 $font-size-lg: 1.25rem; // titres de section (h2), légendes des graphiques
+$font-size-names: 1.75rem; // noms des autres playlists sur l'accueil
 $font-size-xl: 2.75rem; // titre de page (h1)
+$font-size-hero: clamp(2.75rem, 7vw, 5rem); // nom du set sur l'accueil
 $font-size-xs: 0.6875rem; // noms des tonalités dans la roue de Camelot
 $font-size-sm: 0.875rem;
 $font-size-md: 1rem;
@@ -74,6 +76,8 @@ $width-narrow: 32rem;
 $width-tooltip: 16rem; // infobulle d'un graphique
 $width-page: 72rem;
 $width-vinyl: 13rem; // vinyle de l'en-tête d'une playlist
+$width-disc: 30rem; // vinyle du set sur l'accueil
+$width-disc-min: 18rem; // en dessous, le texte passe sous le vinyle
 $width-vinyl-mini: 3.5rem; // platine de la barre fine, sous le menu
 
 // --- Contrôles : boutons et champs ont la même hauteur, pour s'aligner sur une ligne ---

@@ -31,13 +31,12 @@
   text-transform: uppercase;
 }
 
-/// Grand cadre d'en-tête d'une page : surface arrondie, liseré cyan et halo (un seul par page).
+/// Grand cadre d'en-tête d'une page : surface arrondie et liseré cyan (le halo reste au titre).
 @mixin hero-frame {
   padding: t.$space-6 t.$space-8;
   border: t.$border-width solid var(--color-primary);
   border-radius: t.$radius-hero;
   background: var(--color-surface);
-  box-shadow: var(--glow-md);
 }
 
 /// Titre néon : cyan, avec un halo (le titre d'un cadre d'en-tête, pas tous les titres).
@@ -46,14 +45,13 @@
   text-shadow: var(--glow-text);
 }
 
-/// Petit surtitre en capitales espacées, discret (« Playlist » au-dessus du nom).
-@mixin eyebrow {
-  margin: 0 0 t.$space-1;
-  color: var(--color-text-muted);
-  font-size: t.$font-size-sm;
-  font-weight: t.$font-weight-bold;
-  letter-spacing: t.$letter-spacing-display * 2;
-  text-transform: uppercase;
+/// Petites informations sur une ligne (artistes, BPM, durée…), séparées par l'espace et non par des « · ».
+@mixin meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$space-1 t.$space-3;
+  @include text-muted;
 }
 
 /// Couleurs d'état : success | danger | accent (jaune pâle, pour « en cours », « note cet enchaînement »).
@@ -204,12 +202,11 @@
   gap: t.$space-2;
 }
 
-/// Petit bouton allumé (★ favori, ▶ en cours) : pastille cyan lumineuse, texte foncé (jamais de texte clair sur le cyan).
+/// Petit bouton allumé (★ favori, ▶ en cours) : pastille cyan, texte foncé (jamais de texte clair sur le cyan).
 @mixin icon-button-on {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
-  box-shadow: var(--glow-sm);
 
   &:hover:not(:disabled) {
     border-color: var(--color-primary-hover);
@@ -232,7 +229,6 @@
 
   &:focus {
     border-color: var(--color-primary);
-    box-shadow: var(--glow-sm);
   }
 }
 
@@ -269,7 +265,6 @@
     &:has(input:checked) {
       border-color: var(--color-primary);
       color: var(--color-primary);
-      box-shadow: var(--glow-sm);
     }
 
     &:has(input:focus-visible) {
@@ -308,7 +303,6 @@
     border-color: var(--color-primary);
     background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: var(--glow-sm);
   }
 }
 
@@ -319,6 +313,14 @@
   padding: 0 t.$space-2;
   border-radius: t.$radius-pill;
   white-space: nowrap;
+}
+
+/// Tonalité, ce qu'on regarde pour enchaîner : pastille cyan pleine.
+@mixin key-pill {
+  @include badge;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: t.$font-weight-bold;
 }
 
 /// Fine barre d'avancement sous un bouton de lecture (largeur réglée en ligne : [style.width.%]).

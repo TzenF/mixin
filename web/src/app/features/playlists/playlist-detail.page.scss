@@ -5,7 +5,9 @@ main {
   @include m.page;
 }
 
-.hint {
+.hint,
+.clock,
+.duration {
   @include m.text-muted;
 }
 
@@ -31,8 +33,10 @@ ol {
   transition: transform t.$duration-fast;
 }
 
-.handle {
+button.handle {
+  @include m.icon-button;
   @include m.text-muted;
+  border-color: transparent;
   cursor: grab;
 }
 
@@ -58,11 +62,6 @@ ol {
   font-weight: t.$font-weight-bold;
 }
 
-.clock,
-.duration {
-  @include m.text-muted;
-}
-
 .what {
   display: flex;
   flex: 1 1 t.$width-card;
@@ -79,19 +78,11 @@ ol {
   font-size: t.$font-size-sm;
 }
 
-// BPM et tonalité en pastilles ; la tonalité, ce qu'on regarde pour enchaîner, en cyan plein.
-.pill {
-  @include m.badge;
-  background: var(--color-surface-raised);
+.key {
+  @include m.key-pill;
 }
 
-.pill.key {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  font-weight: t.$font-weight-bold;
-}
-
-// Entre deux morceaux : un trait vertical, cyan lumineux si ça passe, rouge pointillé si c'est refusé.
+// Entre deux morceaux : un trait vertical, cyan si ça passe, rouge pointillé si c'est refusé.
 .transition {
   position: relative;
   margin: 0;
@@ -110,7 +101,6 @@ ol {
 
   &.ok::before {
     border-left-color: var(--color-primary);
-    box-shadow: var(--glow-sm);
   }
 
   &.warn::before {
@@ -139,8 +129,8 @@ app-hero h1 {
   @include m.neon-title;
 }
 
-.eyebrow {
-  @include m.eyebrow;
+.meta {
+  @include m.meta-line;
 }
 
 // Courbe et roue côte à côte sur grand écran, l'une sous l'autre sur téléphone.
@@ -167,15 +157,14 @@ app-hero h1 {
   gap: t.$space-2;
 }
 
+.badge,
 .result {
-  @include m.status(success);
   @include m.badge;
-  display: inline-block;
+  @include m.status(success);
 }
 
-.badge {
-  @include m.badge;
-  @include m.status(success);
+.result {
+  display: inline-block;
 }
 
 .badge.current {

@@ -1,0 +1,65 @@
+<svg
+  [attr.viewBox]="'0 0 ' + size + ' ' + size"
+  role="img"
+  [attr.aria-label]="summary()"
+  tabindex="0"
+  [class.pointing]="active() !== null"
+  [class.spinning]="playingIndex() !== null"
+  (pointermove)="onPointerMove($event)"
+  (pointerleave)="active.set(null)"
+  (click)="onClick($event)"
+  (keydown)="onKeydown($event)"
+  (blur)="active.set(null)"
+  data-testid="set-disc"
+>
+  <g class="record">
+    @for (r of grooves; track r) {
+      <circle class="groove" [attr.cx]="center" [attr.cy]="center" [attr.r]="r" />
+    }
+    <path class="shine" d="M200 200 L200 92 A108 108 0 0 1 276 123 Z" />
+    <circle class="label" [attr.cx]="center" [attr.cy]="center" r="42" />
+    <circle class="hole" [attr.cx]="center" [attr.cy]="center" r="5" />
+  </g>
+  @for (link of links(); track $index) {
+    <path [attr.class]="'link ' + link.kind" [attr.d]="link.path" data-testid="disc-link" />
+  }
+  @for (bar of bars(); track $index) {
+    <line
+      class="bar"
+      [class.unknown]="bar.unknown"
+      [class.active]="active() === $index"
+      [class.playing]="playingIndex() === $index"
+      [attr.x1]="bar.x1"
+      [attr.y1]="bar.y1"
+      [attr.x2]="bar.x2"
+      [attr.y2]="bar.y2"
+      [attr.stroke-width]="barWidth()"
+      [style.animation-delay.ms]="bar.delay"
+      pathLength="1"
+      data-testid="disc-bar"
+    />
+  }
+</svg>
+
+<div class="readout" role="status" data-testid="disc-readout">
+  @if (shown(); as s) {
+    <p class="title">{{ s.place }}. {{ s.track.title }}</p>
+    <p class="meta">
+      <span>{{ s.track.artists.join(', ') }}</span>
+      @if (s.track.bpm !== null) {
+        <span>{{ s.track.bpm | number: '1.1-1' }} BPM</span>
+      }
+      @if (s.track.camelot; as key) {
+        <span class="key">{{ key }}</span>
+      }
+    </p>
+    @if (s.error ?? s.warning; as message) {
+      <p class="warning">{{ message }}</p>
+    }
+  } @else {
+    <p class="hint">
+      Une barre par morceau : plus elle est longue, plus le BPM est élevé. L'anneau passe au rouge
+      quand un enchaînement ne passe pas. Clique une barre pour l'écouter.
+    </p>
+  }
+</div>

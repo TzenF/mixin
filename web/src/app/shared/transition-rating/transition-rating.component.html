@@ -1,4 +1,10 @@
-<span class="rating" [class.invite]="justListened()" data-testid="transition-rating">
+<span
+  class="rating"
+  role="group"
+  aria-label="Ma note pour cet enchaînement"
+  [class.invite]="justListened()"
+  data-testid="transition-rating"
+>
   @if (justListened() && current() === null) {
     <span class="label" data-testid="rating-invite">Note cet enchaînement :</span>
   }
@@ -9,6 +15,7 @@
       [class.on]="current()?.rating === value"
       [attr.aria-pressed]="current()?.rating === value"
       [title]="'Noter ' + value + ' sur 5'"
+      [attr.aria-label]="'Noter ' + value + ' sur 5'"
       (click)="rate(value)"
       [attr.data-testid]="'rate-' + value"
     >
@@ -20,16 +27,21 @@
     class="value"
     [class.on]="current()?.comment"
     [title]="current()?.comment ?? 'Ajouter un commentaire'"
+    [attr.aria-label]="current()?.comment ? 'Modifier mon commentaire' : 'Ajouter un commentaire'"
+    [attr.aria-expanded]="commenting()"
     (click)="commenting.set(!commenting())"
     data-testid="rating-comment-toggle"
   >
-    💬
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 3h12v8H7l-3 3v-3H2z" />
+    </svg>
   </button>
   @if (current() !== null) {
     <button
       type="button"
       class="value"
       title="Effacer ma note"
+      aria-label="Effacer ma note"
       (click)="clear()"
       data-testid="rating-clear"
     >
@@ -43,6 +55,7 @@
         type="text"
         maxlength="500"
         placeholder="Pourquoi ? (facultatif)"
+        aria-label="Commentaire sur cet enchaînement"
         [value]="current()?.comment ?? ''"
         data-testid="rating-comment"
       />
