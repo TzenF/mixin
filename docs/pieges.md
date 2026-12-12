@@ -72,7 +72,9 @@
   `track.analysis_status`.
 - **Machine en veille plus d'un jour** : arq fait expirer les tâches en file depuis plus d'un jour, et la tâche en
   cours est coupée au réveil (durée comptée en heures). Relancer `make analyze-pending` ou `make analyze-beats` (vu le
-  29/10/2026 pendant la réanalyse des temps). Au réveil, le cron de l'Explorer peut aussi tourner plusieurs fois.
+  29/10/2026 pendant la réanalyse des temps). Depuis le 12/12/2026, le worker remet seul en file les
+  morceaux `pending`, à son démarrage et chaque heure : un conteneur Redis recréé vide la file (195 morceaux
+  bloqués le 11/12/2026). Au réveil, le cron de l'Explorer peut aussi tourner plusieurs fois.
 - **Progression d'analyse = morceaux `pending`**, pas « non `done` » : un morceau sans extrait ne sera jamais analysé.
 - **Un morceau créé par un service est `not_requested`** (sans analyse, caché du catalogue hors vue de sa source) :
   tout nouveau chemin qui en fait « un morceau à moi » doit appeler `AnalysisRequester.request` après le commit.

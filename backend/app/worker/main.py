@@ -19,9 +19,10 @@ from app.adapters.deezer_client import DeezerClient, DeezerUnavailableError
 from app.adapters.essentia_analyzer import EssentiaAnalyzer
 from app.adapters.explore_repository import ExploreRepository
 from app.adapters.queue import TaskQueue
+from app.adapters.track_repository import TrackRepository
 from app.config import get_settings
 from app.services.explore import ExploreSourceMissingError, ExploreSync
-from app.services.track_analysis import TrackAnalyzer
+from app.services.track_analysis import TrackAnalyzer, enqueue_pending
 
 log = logging.getLogger("worker")
 settings = get_settings()
@@ -40,6 +41,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     # Sources ajoutées (migration ou utilisateur) mais jamais recopiées : on s'en occupe tout de suite.
     for source_id in await ExploreRepository(ctx["db"]).ids(never_synced_only=True):
         await ctx["queue"].enqueue_explore_sync(str(source_id))
+    await requeue_pending(ctx)
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
@@ -84,12 +86,24 @@ async def sync_all_explore_sources(ctx: dict[str, Any]) -> int:
     return len(ids)
 
 
+async def requeue_pending(ctx: dict[str, Any]) -> int:
+    """Remet en file les morceaux en attente que la file a perdus ; renvoie leur nombre."""
+    # Redis n'est pas sauvegardé, et arq jette une tâche restée plus d'un jour en file (machine en veille).
+    queued, _ = await enqueue_pending(TrackRepository(ctx["db"]), ctx["queue"])
+    if queued:
+        log.warning("%s morceau(x) en attente remis en file d'analyse", queued)
+    return queued
+
+
 class WorkerSettings:
     """Configuration lue par arq : tâches disponibles, connexion Redis, parallélisme."""
 
     functions = [analyze_track, sync_explore_source]
     # Les tops changent chaque semaine : une mise à jour par jour suffit (une requête Deezer par source).
-    cron_jobs = [cron(sync_all_explore_sources, hour={5}, minute={0})]
+    cron_jobs = [
+        cron(sync_all_explore_sources, hour={5}, minute={0}),
+        cron(requeue_pending, minute={30}),  # chaque heure
+    ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
