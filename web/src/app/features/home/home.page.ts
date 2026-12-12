@@ -175,7 +175,27 @@ export class HomePage {
   /** Amène sous le bras le morceau d'avant (-1) ou d'après (+1) ; après le dernier, on revient au premier. */
   protected step(by: number): void {
     const count = this.set()?.items.length ?? 0;
-    this.place.update((place) => (place + by + count) % count);
+    this.goTo((this.place() + by + count) % count);
+  }
+
+  /** Amène ce morceau sous le bras ; si un son est en cours, c'est lui qu'on entend à la place. */
+  protected goTo(place: number): void {
+    this.place.set(place);
+    const track = this.track();
+    const current = this.player.current();
+    const state = this.player.state();
+    if (
+      track === null ||
+      (state !== 'playing' && state !== 'loading') ||
+      (current?.kind === 'track' && current.trackId === track.id)
+    ) {
+      return;
+    }
+    if (track.analysis_status === 'no_preview') {
+      this.player.stop();
+    } else {
+      this.player.toggle(track.id);
+    }
   }
 
   /** Écoute l'extrait du morceau sous le bras, ou le met en pause. */

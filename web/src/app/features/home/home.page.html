@@ -29,7 +29,7 @@
       [style.--hue-set]="s.hue"
     ></div>
     <section class="stage" data-testid="resume">
-      <app-set-disc class="disc" [items]="s.items" [(place)]="place" />
+      <app-set-disc class="disc" [items]="s.items" [(place)]="place" (picked)="goTo($event)" />
       <div class="side">
         <div class="top">
           <h1 [style.font-size]="s.titleSize">{{ s.name }}</h1>
@@ -111,7 +111,7 @@
           <ul>
             @for (r of s.jumps.slice(0, maxJumps); track r.place) {
               <li>
-                <button type="button" class="jump" (click)="place.set(r.place)" data-testid="jump">
+                <button type="button" class="jump" (click)="goTo(r.place)" data-testid="jump">
                   <span>{{ r.from }} <span class="hint">puis</span> {{ r.to }}</span>
                 </button>
               </li>

@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { CatalogTrack } from '../../core/api/catalog.service';
 import { PlaylistDetail, PlaylistItem, Transition } from '../../core/api/playlist.service';
@@ -11,6 +12,7 @@ import {
   FAKE_PLAYLIST,
   FakeCurrentPlaylistService,
 } from '../../core/current-playlist.service.fake';
+import { SetDiscComponent } from '../../shared/set-disc/set-disc.component';
 import { HomePage } from './home.page';
 
 /** Saut de tempo : une rayure. */
@@ -192,6 +194,43 @@ describe('HomePage', () => {
     fixture.detectChanges();
     expect(player.calls).toEqual(['toggle:t2']);
     expect(all(fixture, 'home-play')[0].getAttribute('aria-label')).toBe('Mettre en pause');
+  });
+
+  it('pendant l’écoute, changer de morceau lance le nouveau', () => {
+    const fixture = render();
+    currentPlaylist.select('current');
+    connect(fixture);
+    const silent = item(4, false);
+    silent.track.analysis_status = 'no_preview';
+    flushSet(fixture, 'current', [item(1, false), item(2, true), item(3, false), silent]);
+
+    all(fixture, 'next')[0].click(); // rien ne joue : le disque tourne en silence
+    expect(player.calls).toEqual([]);
+
+    all(fixture, 'home-play')[0].click();
+    all(fixture, 'next')[0].click();
+    player.state.set('loading'); // clics rapprochés : l'extrait précédent n'a pas fini de charger
+    all(fixture, 'previous')[0].click();
+    all(fixture, 'jump')[0].click(); // déjà sous le bras : il continue
+    expect(player.calls).toEqual(['toggle:t2', 'toggle:t3', 'toggle:t2']);
+
+    fixture.debugElement.query(By.directive(SetDiscComponent)).triggerEventHandler('picked', 0);
+    expect(player.calls.at(-1)).toBe('toggle:t1');
+
+    all(fixture, 'previous')[0].click(); // sans extrait : silence, pas l'ancien morceau
+    expect(player.state()).toBe('idle');
+    expect(player.calls.length).toBe(4);
+  });
+
+  it('en pause, changer de morceau ne relance pas le son', () => {
+    const fixture = render();
+    currentPlaylist.select('current');
+    connect(fixture);
+    flushSet(fixture, 'current', [item(1, false), item(2, false)]);
+    all(fixture, 'home-play')[0].click();
+    player.state.set('paused');
+    all(fixture, 'next')[0].click();
+    expect(player.calls).toEqual(['toggle:t1']);
   });
 
   it('dit quand le set n’a pas pu être chargé', () => {
