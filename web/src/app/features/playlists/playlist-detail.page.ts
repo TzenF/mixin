@@ -9,12 +9,15 @@ import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
+  ElementRef,
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
@@ -101,8 +104,12 @@ export class PlaylistDetailPage {
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
   protected readonly state = signal<State>({ kind: 'loading' });
-  /** Vrai pendant la modification du nom. */
+  private readonly titleElement = viewChild<ElementRef<HTMLElement>>('title');
+  private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameInput');
+  /** Vrai pendant la modification du nom (double-clic sur le titre). */
   protected readonly renaming = signal(false);
+  /** Vrai si le nom a été ouvert au clavier : le focus revient au titre ensuite. */
+  private renamingByKeyboard = false;
   /** Vrai pendant l'export vers Spotify. */
   protected readonly exporting = signal(false);
   /** Bilan du dernier export fait depuis cette page, ou null. */
@@ -213,6 +220,12 @@ export class PlaylistDetailPage {
   constructor() {
     this.load();
     this.currentPlaylist.refresh();
+    // Le champ du nom apparaît prêt à taper, l'ancien nom sélectionné.
+    effect(() => {
+      const field = this.nameField()?.nativeElement;
+      field?.focus(); // `select()` seul ne donne pas le focus partout
+      field?.select();
+    });
   }
 
   /** Charge la playlist ; 401 = pas connectée, 404 = pas à moi ou inexistante. */
@@ -303,22 +316,48 @@ export class PlaylistDetailPage {
     });
   }
 
-  /** Renomme la playlist. */
+  /** Remplace le titre par un champ ; `byKeyboard` : ouvert avec Entrée plutôt qu'au double-clic. */
+  protected startRename(byKeyboard: boolean): void {
+    this.renamingByKeyboard = byKeyboard;
+    this.renaming.set(true);
+  }
+
+  /** Enregistre le nouveau nom en quittant le champ ; vide ou inchangé, garde l'ancien. */
   protected rename(nameInput: HTMLInputElement): void {
+    if (!this.renaming()) {
+      return; // annulé : le champ perd le focus en disparaissant
+    }
     const name = nameInput.value.trim();
-    if (name === '') {
+    if (name === '' || name === this.playlist()?.name) {
+      this.closeRename();
       return;
     }
     this.service.rename(this.playlistId, name).subscribe({
       next: (renamed) => {
-        this.renaming.set(false);
         this.state.update((s) =>
           s.kind === 'ready' ? { ...s, playlist: { ...s.playlist, name: renamed.name } } : s,
         );
+        this.closeRename();
         this.currentPlaylist.refresh();
       },
       error: (err: HttpErrorResponse) => this.fail(err, 'Impossible de renommer la playlist.'),
     });
+  }
+
+  /** Remet le titre à la place du champ, et lui rend le focus au clavier si rien d'autre ne l'a pris. */
+  protected closeRename(): void {
+    this.renaming.set(false);
+    if (!this.renamingByKeyboard) {
+      return;
+    }
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) {
+          this.titleElement()?.nativeElement.focus({ preventScroll: true });
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   /** Déplace un morceau glissé dans la liste. */

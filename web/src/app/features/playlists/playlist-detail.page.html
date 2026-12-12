@@ -32,20 +32,32 @@
     >
       <app-set-disc disc [items]="playlist.items" [(place)]="place" (picked)="reveal($event)" />
       @if (renaming()) {
-        <form class="rename" (submit)="$event.preventDefault(); rename(name)">
-          <input
-            #name
-            type="text"
-            maxlength="100"
-            [value]="playlist.name"
-            aria-label="Nom de la playlist"
-            data-testid="rename-input"
-          />
-          <button type="submit" data-testid="rename-save">Enregistrer</button>
-          <button type="button" class="secondary" (click)="renaming.set(false)">Annuler</button>
-        </form>
+        <input
+          #nameInput
+          class="rename"
+          type="text"
+          maxlength="100"
+          [value]="playlist.name"
+          [style.font-size]="titleSize()"
+          aria-label="Nom du set"
+          title="Entrée pour enregistrer, Échap pour annuler"
+          (keydown.enter)="nameInput.blur()"
+          (keydown.escape)="closeRename()"
+          (blur)="rename(nameInput)"
+          data-testid="rename-input"
+        />
       } @else {
-        <h1 [style.font-size]="titleSize()">{{ breakable(playlist.name) }}</h1>
+        <h1
+          #title
+          tabindex="0"
+          title="Double-clique (ou Entrée) pour renommer"
+          [style.font-size]="titleSize()"
+          (dblclick)="startRename(false)"
+          (keydown.enter)="startRename(true)"
+          data-testid="set-name"
+        >
+          {{ breakable(playlist.name) }}
+        </h1>
       }
 
       <p class="meta" data-testid="summary">
@@ -63,16 +75,6 @@
         @if (undoLabel(); as label) {
           <button type="button" class="secondary small" (click)="undo()" data-testid="undo">
             {{ label }}
-          </button>
-        }
-        @if (!renaming()) {
-          <button
-            type="button"
-            class="secondary small"
-            (click)="renaming.set(true)"
-            data-testid="rename"
-          >
-            Renommer
           </button>
         }
         <button

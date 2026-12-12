@@ -113,19 +113,32 @@ button.handle {
   margin-bottom: t.$space-4;
 }
 
-// Renommer : un champ et deux boutons sur une ligne (pas besoin de toute la barre de filtres).
-.rename,
 .actions {
   @include m.toolbar;
 }
 
-.rename {
-  margin-bottom: t.$space-4;
+h1 {
+  @include m.focus-ring;
+}
 
-  input {
-    @include m.field;
-    flex: 1;
-  }
+// Le nom se modifie à sa place, à la taille du titre ; en minuscules aussi, pour voir ce qu'on écrit.
+.rename {
+  @include m.display-text;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  // Un peu plus haut que le titre (0.86 em) pour les jambages, rattrapé par les marges : rien ne bouge autour.
+  height: 1.2em;
+  margin: -0.17em 0 calc(#{t.$space-6} - 0.17em);
+  padding: 0;
+  border: 0;
+  border-bottom: t.$chart-stroke-width solid var(--color-primary);
+  border-radius: 0;
+  outline: none; // le trait cyan montre déjà le champ actif
+  background: transparent;
+  color: var(--color-text);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .badge,

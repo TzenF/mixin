@@ -190,7 +190,7 @@ describe('PlaylistDetailPage', () => {
 
     expect(all(fixture, 'imported')[0].textContent).toContain('Importé de Spotify');
     expect(all(fixture, 'undo')[0].textContent).toContain('Annuler le réimport');
-    for (const id of ['rename', 'export-spotify', 'move-handle', 'remove-item', 'add-here']) {
+    for (const id of ['set-name', 'export-spotify', 'move-handle', 'remove-item', 'add-here']) {
       expect([id, all(fixture, id).length > 0]).toEqual([id, true]);
     }
   });
@@ -227,23 +227,60 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'not-found').length).toBe(1);
   });
 
-  it('renomme une playlist créée ici', async () => {
-    const fixture = await render((req) => req.flush(PLAYLIST));
-    all(fixture, 'rename')[0].click();
-    fixture.detectChanges();
+  /** Double-clique sur le titre et renvoie le champ du nom, déjà dans la page pour recevoir le focus. */
+  async function startRename(
+    fixture: ComponentFixture<PlaylistDetailPage>,
+  ): Promise<HTMLInputElement> {
+    document.body.append(fixture.nativeElement as HTMLElement);
+    all(fixture, 'set-name')[0].dispatchEvent(new MouseEvent('dblclick'));
+    await fixture.whenStable();
+    return all(fixture, 'rename-input')[0] as HTMLInputElement;
+  }
 
-    const input = all(fixture, 'rename-input')[0] as HTMLInputElement;
+  it('renomme le set en double-cliquant sur son titre, Entrée pour enregistrer', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    const input = await startRename(fixture);
+    expect(document.activeElement).toBe(input);
+    expect(input.selectionEnd).toBe(PLAYLIST.name.length); // prêt à remplacer l'ancien nom
+
     input.value = 'Set du dimanche';
-    all(fixture, 'rename-save')[0].click();
-    const req = http.expectOne('/api/playlists/set');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    const req = http.expectOne('/api/playlists/set'); // une seule requête
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ name: 'Set du dimanche' });
     req.flush({ ...PLAYLIST, name: 'Set du dimanche' });
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe(
-      'Set du dimanche',
-    );
+    expect(all(fixture, 'set-name')[0].textContent?.trim()).toBe('Set du dimanche');
+  });
+
+  it('s’ouvre aussi avec Entrée, puis rend le focus au titre', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    document.body.append(fixture.nativeElement as HTMLElement);
+    const enter = new KeyboardEvent('keydown', { key: 'Enter' });
+    all(fixture, 'set-name')[0].dispatchEvent(enter);
+    await fixture.whenStable();
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape' });
+    all(fixture, 'rename-input')[0].dispatchEvent(escape);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(all(fixture, 'set-name')[0]);
+  });
+
+  it('garde l’ancien nom avec Échap, ou si le champ est vide', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    let input = await startRename(fixture);
+    input.value = 'Autre nom';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(all(fixture, 'set-name')[0].textContent?.trim()).toBe(PLAYLIST.name);
+
+    input = await startRename(fixture);
+    input.value = '  ';
+    input.blur();
+    await fixture.whenStable();
+    expect(all(fixture, 'set-name')[0].textContent?.trim()).toBe(PLAYLIST.name);
+    http.expectNone((r) => r.method === 'PATCH');
   });
 
   it('duplique le set et ouvre la copie', async () => {
