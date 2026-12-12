@@ -208,9 +208,7 @@
               </td>
               <td class="key">
                 <span class="toolbar">
-                  <span [class.key-pill]="track.camelot !== null" data-testid="camelot">{{
-                    track.camelot ?? '—'
-                  }}</span>
+                  <app-key-label [key]="track.camelot" data-testid="camelot" />
                   @if (track.key_source === 'manual') {
                     <span class="corrected" data-testid="corrected" title="Corrigée par toi"
                       >corrigée</span

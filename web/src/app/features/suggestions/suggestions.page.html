@@ -1,11 +1,13 @@
 <main>
-  <p>
-    <button type="button" class="secondary" (click)="backToCatalog()" data-testid="back">
-      ← Morceaux
-    </button>
-  </p>
-  <h1>Suggestions</h1>
-  <app-current-playlist-bar />
+  <app-hero [keys]="keys()" [lit]="seedHue()">
+    <p>
+      <button type="button" class="secondary small" (click)="backToCatalog()" data-testid="back">
+        ← Morceaux
+      </button>
+    </p>
+    <h1>Suggestions</h1>
+    <app-current-playlist-bar />
+  </app-hero>
 
   <form class="options" (submit)="$event.preventDefault()">
     <label class="toggle">
@@ -69,7 +71,7 @@
           seed.bpm === null ? '—' : (seed.bpm | number: '1.1-1')
         }}</span>
         BPM
-        <span class="key" data-testid="seed-camelot">{{ seed.camelot ?? '—' }}</span>
+        <app-key-label [key]="seed.camelot" data-testid="seed-camelot" />
         @if (seed.key_source === 'manual') {
           <span class="hint">(corrigée)</span>
         }
@@ -113,7 +115,7 @@
                 <span class="title">{{ s.title }}</span>
                 <span class="hint">{{ s.artists.join(', ') }}</span>
                 <span class="details">
-                  <span class="key">{{ s.camelot }}</span>
+                  <app-key-label [key]="s.camelot" />
                   <span>{{ moveLabels[s.key_move] }}</span>
                   <span
                     >{{ s.bpm | number: '1.1-1' }} BPM ({{

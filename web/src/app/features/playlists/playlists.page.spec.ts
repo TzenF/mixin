@@ -52,6 +52,7 @@ describe('PlaylistsPage', () => {
   ): Promise<ComponentFixture<PlaylistsPage>> {
     const fixture = TestBed.createComponent(PlaylistsPage);
     fixture.detectChanges();
+    http.expectOne('/api/playlists/keys').flush({ set: ['6A'] });
     respond(http.expectOne('/api/playlists'));
     http.expectOne('/api/transitions/ratings/count').flush({ count });
     await fixture.whenStable();
@@ -106,6 +107,7 @@ describe('PlaylistsPage', () => {
 
     root.querySelector<HTMLInputElement>('[data-testid="new-playlist-name"]')!.value = 'Samedi';
     root.querySelector<HTMLButtonElement>('[data-testid="create-playlist"]')!.click();
+    http.expectOne('/api/playlists/keys').flush({});
     http.expectOne('/api/playlists').flush([]); // la liste est rechargée
 
     const current = TestBed.inject(CurrentPlaylistService) as unknown as FakeCurrentPlaylistService;
@@ -143,6 +145,7 @@ describe('PlaylistsPage', () => {
     const req = http.expectOne('/api/playlists/set');
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: '' });
+    http.expectOne('/api/playlists/keys').flush({});
     http.expectOne('/api/playlists').flush([]);
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Set du samedi'));
     confirm.mockRestore();

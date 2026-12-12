@@ -10,11 +10,11 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir cette playlist.</p>
+      <p class="hint">Connecte-toi avec Spotify pour voir ce set.</p>
       <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
     }
     @case ('not_found') {
-      <p class="error" data-testid="not-found">Cette playlist n'existe pas.</p>
+      <p class="error" data-testid="not-found">Ce set n'existe pas.</p>
     }
     @case ('error') {
       <p class="error" data-testid="error">{{ errorMessage() }}</p>
@@ -23,7 +23,14 @@
   }
 
   @if (playlist(); as playlist) {
-    <app-hero [spinning]="spinning()" [compactTitle]="playlist.name">
+    <app-hero
+      tall
+      [keys]="keys()"
+      [lit]="litHue()"
+      [spinning]="spinning()"
+      [compactTitle]="playlist.name"
+    >
+      <app-set-disc disc [items]="playlist.items" [(place)]="place" (picked)="reveal($event)" />
       @if (renaming()) {
         <form class="rename" (submit)="$event.preventDefault(); rename(name)">
           <input
@@ -38,7 +45,7 @@
           <button type="button" class="secondary" (click)="renaming.set(false)">Annuler</button>
         </form>
       } @else {
-        <h1>{{ playlist.name }}</h1>
+        <h1 [style.font-size]="titleSize()">{{ breakable(playlist.name) }}</h1>
       }
 
       <p class="meta" data-testid="summary">
@@ -54,12 +61,17 @@
 
       <p class="actions">
         @if (undoLabel(); as label) {
-          <button type="button" class="secondary" (click)="undo()" data-testid="undo">
+          <button type="button" class="secondary small" (click)="undo()" data-testid="undo">
             {{ label }}
           </button>
         }
         @if (!renaming()) {
-          <button type="button" class="secondary" (click)="renaming.set(true)" data-testid="rename">
+          <button
+            type="button"
+            class="secondary small"
+            (click)="renaming.set(true)"
+            data-testid="rename"
+          >
             Renommer
           </button>
         }
@@ -80,7 +92,7 @@
         </button>
         <button
           type="button"
-          class="secondary"
+          class="secondary small"
           [disabled]="playlist.items.length === 0"
           (click)="downloadText('detailed')"
           title="BPM, tonalité et enchaînements, pour préparer le set"
@@ -90,7 +102,7 @@
         </button>
         <button
           type="button"
-          class="secondary"
+          class="secondary small"
           [disabled]="playlist.items.length === 0"
           (click)="downloadText('tracklist')"
           title="Artistes et titres seulement, pour partager la tracklist"
@@ -98,10 +110,15 @@
         >
           Tracklist
         </button>
-        <button type="button" class="secondary" (click)="duplicate()" data-testid="duplicate">
+        <button type="button" class="secondary small" (click)="duplicate()" data-testid="duplicate">
           Dupliquer
         </button>
-        <button type="button" class="secondary" (click)="remove(playlist)" data-testid="delete">
+        <button
+          type="button"
+          class="secondary small"
+          (click)="remove(playlist)"
+          data-testid="delete"
+        >
           Supprimer
         </button>
       </p>
@@ -168,6 +185,7 @@
                 <div
                   class="track"
                   [class.arrived]="arrived().has(row.item.item_id)"
+                  [attr.id]="'morceau-' + row.item.item_id"
                   data-testid="item"
                 >
                   <button
@@ -186,7 +204,9 @@
                   >
                     ⠿
                   </button>
-                  <span class="index">{{ i + 1 }}</span>
+                  <span class="index" [style.border-color]="keyTextColor(row.item.track.camelot)">{{
+                    i + 1
+                  }}</span>
                   <span class="hint" title="Heure de passage" data-testid="start-time">{{
                     row.start
                   }}</span>
@@ -212,7 +232,7 @@
                       }}
                       BPM</span
                     >
-                    <span class="key">{{ row.item.track.camelot ?? '—' }}</span>
+                    <app-key-label [key]="row.item.track.camelot" />
                     @if (row.duration) {
                       <span class="hint">{{ row.duration }}</span>
                     }

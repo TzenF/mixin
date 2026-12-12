@@ -3,6 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AudioPlayerService } from './core/audio-player.service';
+import { CAMELOT_KEYS } from './shared/camelot-geometry';
+import { IrisDiscComponent } from './shared/iris-disc/iris-disc.component';
 import { AccountMenuComponent } from './shared/account-menu/account-menu.component';
 
 /** Une entrée du menu principal. */
@@ -36,13 +38,15 @@ export function pagePath(url: string): string {
 
 /** Composant racine : barre de menu, puis la page correspondant à l'URL. */
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AccountMenuComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AccountMenuComponent, IrisDiscComponent],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   protected readonly links = NAV_LINKS;
+  /** Toutes les tonalités, pour le disque du nom « Mixin ». */
+  protected readonly allKeys = [...CAMELOT_KEYS];
   private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');
   private readonly linkList = viewChild.required<ElementRef<HTMLElement>>('linkList');
   protected readonly pill = signal<NavPill>({

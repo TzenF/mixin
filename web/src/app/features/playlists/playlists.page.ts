@@ -6,6 +6,9 @@ import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { PlaylistService, PlaylistSummary } from '../../core/api/playlist.service';
 import { RatingService } from '../../core/api/rating.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
+import { HeroComponent } from '../../shared/hero/hero.component';
+import { IrisDiscComponent } from '../../shared/iris-disc/iris-disc.component';
+import { breakable } from '../../shared/set-title';
 
 type State =
   | { kind: 'loading' }
@@ -16,7 +19,7 @@ type State =
 /** Page « Sets » : mes playlists (créées ici ou importées) ; créer, ouvrir, dupliquer, supprimer. */
 @Component({
   selector: 'app-playlists-page',
-  imports: [RouterLink],
+  imports: [RouterLink, HeroComponent, IrisDiscComponent],
   templateUrl: './playlists.page.html',
   styleUrl: './playlists.page.scss',
 })
@@ -28,6 +31,13 @@ export class PlaylistsPage {
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
   /** Nombre d'enchaînements que j'ai notés, ou null tant qu'il n'est pas connu. */
   protected readonly ratedCount = signal<number | null>(null);
+  /** Tonalités de chacun de mes sets (couleurs de leurs disques). */
+  protected readonly keys = signal<Record<string, (string | null)[]>>({});
+  /** Celles du set en cours : le disque en haut de la page. */
+  protected readonly currentKeys = computed(
+    () => this.keys()[this.currentPlaylist.current()?.id ?? ''] ?? [],
+  );
+  protected readonly breakable = breakable;
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Échec de la dernière action (créer, dupliquer, supprimer), ou null. */
   protected readonly actionError = signal<string | null>(null);
@@ -58,6 +68,10 @@ export class PlaylistsPage {
   /** Charge mes playlists ; 401 = pas connectée. */
   protected load(): void {
     this.state.set({ kind: 'loading' });
+    this.service.keys().subscribe({
+      next: (keys) => this.keys.set(keys),
+      error: () => this.keys.set({}), // les disques restent gris
+    });
     this.service.list().subscribe({
       next: (playlists) => this.state.set({ kind: 'ready', playlists }),
       error: (err: HttpErrorResponse) =>

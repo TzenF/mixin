@@ -1,9 +1,9 @@
-import { Component, computed, inject, input, linkedSignal, model } from '@angular/core';
-import { PlaylistItem } from '../../../core/api/playlist.service';
-import { AudioPlayerService } from '../../../core/audio-player.service';
-import { IrisDiscComponent } from '../../../shared/iris-disc/iris-disc.component';
-import { DISC_GAP, placeAngle } from '../../../shared/iris';
-import { describeTransition } from '../../../shared/key-moves';
+import { Component, computed, inject, input, linkedSignal, model, output } from '@angular/core';
+import { PlaylistItem } from '../../core/api/playlist.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
+import { IrisDiscComponent } from '../iris-disc/iris-disc.component';
+import { DISC_GAP, placeAngle } from '../iris';
+import { describeTransition } from '../key-moves';
 
 /** Côté du dessin, en unités du viewBox ; le centre du disque est au milieu. */
 const SIZE = 1000;
@@ -54,6 +54,9 @@ export class SetDiscComponent {
   readonly items = input.required<PlaylistItem[]>();
   /** Place du morceau sous le bras de lecture (0 = le premier) : le disque tourne pour l'y amener. */
   readonly place = model.required<number>();
+
+  /** Place du morceau cliqué sur le disque. */
+  readonly picked = output<number>();
 
   protected readonly viewBox = `0 0 ${SIZE} ${SIZE}`;
   protected readonly keys = computed(() => this.items().map((i) => i.track.camelot));
@@ -172,6 +175,7 @@ export class SetDiscComponent {
     const pointer = (Math.atan2(x, -y) * 180) / Math.PI;
     const angle = (((pointer - needle - this.turn()) % 360) + 360) % 360;
     this.goTo(Math.floor((angle - DISC_GAP / 2) / this.step()));
+    this.picked.emit(this.place());
   }
 
   /** Clavier : flèches, Début et Fin pour parcourir le set, Entrée ou Espace pour écouter. */

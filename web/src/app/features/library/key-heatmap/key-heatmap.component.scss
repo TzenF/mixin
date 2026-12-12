@@ -34,7 +34,7 @@ svg {
 }
 
 .cell {
-  stroke: var(--color-surface);
+  stroke: var(--color-bg);
   stroke-width: t.$chart-ring-width;
 
   &.step-0 {

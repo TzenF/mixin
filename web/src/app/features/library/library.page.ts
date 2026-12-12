@@ -3,6 +3,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { CatalogService, LibraryMap } from '../../core/api/catalog.service';
+import { CAMELOT_KEYS } from '../../shared/camelot-geometry';
+import { HeroComponent } from '../../shared/hero/hero.component';
 import { TrackViewsComponent } from '../../shared/track-views/track-views.component';
 import { BpmHistogramComponent } from './bpm-histogram/bpm-histogram.component';
 import { KeyHeatmapComponent } from './key-heatmap/key-heatmap.component';
@@ -16,7 +18,7 @@ type State =
 /** Page « Morceaux », vue carte : mes morceaux par tonalité et par BPM, et où il m'en manque. */
 @Component({
   selector: 'app-library-page',
-  imports: [KeyHeatmapComponent, BpmHistogramComponent, TrackViewsComponent],
+  imports: [HeroComponent, KeyHeatmapComponent, BpmHistogramComponent, TrackViewsComponent],
   templateUrl: './library.page.html',
   styleUrl: './library.page.scss',
 })
@@ -30,6 +32,12 @@ export class LibraryPage {
   protected readonly map = computed(() => {
     const s = this.state();
     return s.kind === 'ready' ? s.map : null;
+  });
+
+  /** Mes tonalités dans l'ordre de la roue, chacune autant de fois que j'ai de morceaux (couleurs du disque). */
+  protected readonly keys = computed(() => {
+    const counts = this.map()?.keys ?? {};
+    return CAMELOT_KEYS.flatMap((key) => Array<string>(counts[key] ?? 0).fill(key));
   });
 
   /** Message d'erreur de chargement, ou null. */

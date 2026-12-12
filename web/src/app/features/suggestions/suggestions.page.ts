@@ -22,6 +22,9 @@ import {
 import { TransitionRatingComponent } from '../../shared/transition-rating/transition-rating.component';
 import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-button.component';
 import { CurrentPlaylistBarComponent } from '../../shared/current-playlist-bar/current-playlist-bar.component';
+import { HeroComponent } from '../../shared/hero/hero.component';
+import { hueOf } from '../../shared/iris';
+import { KeyLabelComponent } from '../../shared/key-label/key-label.component';
 import { KEY_MOVE_LABELS } from '../../shared/key-moves';
 
 /** Écarts de BPM proposés (fractions) ; 0.06 = ±6 %, la valeur par défaut de l'API. */
@@ -43,6 +46,8 @@ type State =
     AddToPlaylistComponent,
     CurrentPlaylistBarComponent,
     FavoriteButtonComponent,
+    HeroComponent,
+    KeyLabelComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
     PlayTransitionButtonComponent,
@@ -82,6 +87,13 @@ export class SuggestionsPage {
     const s = this.state();
     return s.kind === 'ready' ? s.suggestions : null;
   });
+
+  /** Tonalités du morceau de départ et de ce qui peut suivre (couleurs du disque). */
+  protected readonly keys = computed(() => [
+    this.seed()?.camelot ?? null,
+    ...(this.suggestions() ?? []).map((s) => s.camelot),
+  ]);
+  protected readonly seedHue = computed(() => hueOf(this.seed()?.camelot));
 
   /** Message d'erreur de chargement, ou null. */
   protected readonly errorMessage = computed(() => {

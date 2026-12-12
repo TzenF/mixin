@@ -45,7 +45,7 @@ svg {
 }
 
 .warn-badge {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
 }
 
 .warn-mark {
@@ -65,8 +65,7 @@ svg {
 
 .played {
   .node {
-    fill: var(--color-primary);
-    stroke: var(--color-surface);
+    stroke: var(--color-bg);
     stroke-width: t.$chart-ring-width;
   }
 

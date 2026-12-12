@@ -1,0 +1,6 @@
+@use 'tokens' as t;
+
+:host {
+  font-weight: t.$font-weight-bold;
+  white-space: nowrap;
+}

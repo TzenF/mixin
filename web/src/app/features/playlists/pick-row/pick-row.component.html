@@ -5,7 +5,7 @@
     <span>{{ track().artists.join(', ') }}</span>
     <span>{{ track().bpm === null ? '—' : (track().bpm | number: '1.1-1') }} BPM</span>
     @if (track().camelot; as key) {
-      <span class="key">{{ key }}</span>
+      <app-key-label [key]="key" />
     }
     @if (inSet()) {
       <span>déjà dans le set</span>

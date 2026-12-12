@@ -40,11 +40,14 @@ h1,
 h2 {
   @include m.display-text;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 h1 {
   margin: 0 0 t.$space-6;
   font-size: t.$font-size-xl;
+  line-height: 0.86;
+  letter-spacing: normal; // en très grand, les capitales se serrent
   color: var(--color-text);
 }
 
@@ -110,7 +113,7 @@ textarea,
   transition-property: color, background-color, border-color, box-shadow, opacity;
 }
 
-// Dessin cliquable (vinyle, courbe, roue) : contour au clavier seulement, pas après un clic.
+// Dessin cliquable (disque, courbe, roue) : contour au clavier seulement, pas après un clic.
 svg:focus:not(:focus-visible) {
   outline: none;
 }
@@ -129,7 +132,7 @@ svg:focus:not(:focus-visible) {
   }
 }
 
-// Moins d'animations demandé par le système : tout mouvement s'arrête (vinyle, barre fine, pastille, fondus).
+// Moins d'animations demandé par le système : tout mouvement s'arrête (disque, barre fine, pastille, fondus).
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

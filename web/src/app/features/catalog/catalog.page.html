@@ -1,6 +1,8 @@
 <main>
-  <h1>Morceaux</h1>
-  <app-track-views />
-  <app-current-playlist-bar />
-  <app-track-browser />
+  <app-hero [keys]="keys()">
+    <h1>Morceaux</h1>
+    <app-track-views />
+    <app-current-playlist-bar />
+  </app-hero>
+  <app-track-browser (shownKeys)="keys.set($event)" />
 </main>

@@ -31,20 +31,6 @@
   text-transform: uppercase;
 }
 
-/// Grand cadre d'en-tête d'une page : surface arrondie et liseré cyan (le halo reste au titre).
-@mixin hero-frame {
-  padding: t.$space-6 t.$space-8;
-  border: t.$border-width solid var(--color-primary);
-  border-radius: t.$radius-hero;
-  background: var(--color-surface);
-}
-
-/// Titre néon : cyan, avec un halo (le titre d'un cadre d'en-tête, pas tous les titres).
-@mixin neon-title {
-  color: var(--color-primary);
-  text-shadow: var(--glow-text);
-}
-
 /// Petites informations sur une ligne (artistes, BPM, durée…), séparées par l'espace et non par des « · ».
 @mixin meta-line {
   display: flex;
@@ -52,6 +38,25 @@
   align-items: center;
   gap: t.$space-1 t.$space-3;
   @include text-muted;
+}
+
+/// Ligne d'une liste posée sur le fond de la page : pas de cadre, un filet fin dessous.
+@mixin open-row {
+  padding: t.$space-3 0;
+  border-bottom: t.$border-width solid var(--color-border);
+}
+
+/// Bouton sans cadre (un disque et son nom, une ligne de texte) : le texte passe au cyan au survol.
+@mixin bare-button {
+  @include card-button;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: var(--color-primary);
+  }
 }
 
 /// Couleurs d'état : success | danger | accent (jaune pâle, pour « en cours », « note cet enchaînement »).
@@ -315,14 +320,6 @@
   white-space: nowrap;
 }
 
-/// Tonalité, ce qu'on regarde pour enchaîner : pastille cyan pleine.
-@mixin key-pill {
-  @include badge;
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
-  font-weight: t.$font-weight-bold;
-}
-
 /// Fine barre d'avancement sous un bouton de lecture (largeur réglée en ligne : [style.width.%]).
 /// Le parent doit être en `position: relative`.
 @mixin progress-bar {
@@ -374,13 +371,10 @@
   }
 }
 
-/// Cadre d'un graphique (`figure` + `figcaption`) : grande carte arrondie, titre en capitales.
+/// Graphique (`figure` + `figcaption`) posé sur le fond de la page, sans cadre : titre en capitales.
 @mixin chart-figure {
   figure {
-    @include panel;
     margin: 0;
-    padding: t.$space-4 t.$space-6;
-    border-radius: t.$radius-card;
   }
 
   figcaption {

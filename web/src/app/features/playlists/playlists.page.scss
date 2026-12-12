@@ -9,8 +9,7 @@ main {
   @include m.filter-bar;
 }
 
-.hint,
-.meta {
+.hint {
   @include m.text-muted;
 }
 
@@ -18,46 +17,62 @@ main {
   @include m.text-danger;
 }
 
+// Un bac à disques : un disque par set, à ses couleurs.
 ul {
   @include m.reset-list;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(#{t.$width-set-disc}, 42%), 1fr));
+  gap: t.$space-8 t.$space-6;
 }
 
 .row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: t.$space-2;
-  margin-bottom: t.$space-2;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 button.playlist {
-  @include m.card-button;
-  display: flex;
-  flex: 1 1 t.$width-card;
-  justify-content: space-between;
-  align-items: center;
+  @include m.bare-button;
+}
+
+.disc {
+  --needle: 0deg;
+  max-width: t.$width-set-disc;
+  transition: rotate t.$duration-turn t.$ease-turn;
+
+  .playlist:hover & {
+    rotate: 50deg;
+  }
 }
 
 .name {
-  font-weight: t.$font-weight-bold;
+  @include m.display-text;
+  display: block;
+  margin: t.$space-3 0 t.$space-1;
+  font-size: t.$font-size-names;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .meta {
+  @include m.meta-line;
   font-size: t.$font-size-sm;
+}
+
+.current {
+  color: var(--color-primary);
 }
 
 .actions {
   display: flex;
-  gap: t.$space-1;
-  white-space: nowrap;
+  gap: t.$space-4;
 }
 
-.badge {
-  @include m.badge;
-  @include m.status(success);
-  margin-left: t.$space-2;
-}
-
-.badge.current {
-  @include m.status(accent);
+// Actions secondaires : du texte, pour que le disque reste la chose à regarder.
+button.quiet {
+  @include m.bare-button;
+  @include m.text-muted;
+  width: auto;
+  min-height: t.$control-height;
+  font-size: t.$font-size-sm;
 }

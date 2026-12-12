@@ -1,11 +1,13 @@
 <main>
-  <h1>Morceaux</h1>
-  <app-track-views />
-  <p class="hint">
-    Où sont tes morceaux (ceux de tes playlists et tes favoris), par tonalité et par BPM. Un clic
-    sur une tonalité ou une tranche ouvre la liste filtrée dessus, avec les morceaux de l'Explorer
-    que tu n'as pas encore.
-  </p>
+  <app-hero [keys]="keys()">
+    <h1>Morceaux</h1>
+    <app-track-views />
+    <p class="hint">
+      Où sont tes morceaux (ceux de tes sets et tes favoris), par tonalité et par BPM. Un clic sur
+      une tonalité ou une tranche ouvre la liste filtrée dessus, avec les morceaux de l'Explorer que
+      tu n'as pas encore.
+    </p>
+  </app-hero>
 
   @switch (state().kind) {
     @case ('loading') {

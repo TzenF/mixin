@@ -4,6 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { ImportOutcome, SpotifyPlaylist, SpotifyService } from '../../core/api/spotify.service';
+import { CAMELOT_KEYS } from '../../shared/camelot-geometry';
+import { HeroComponent } from '../../shared/hero/hero.component';
 
 type State =
   | { kind: 'loading' }
@@ -29,7 +31,7 @@ const LOGIN_ERROR_DEFAULT = 'La connexion à Spotify a été interrompue : recom
 /** Page « Importer de Spotify » : connexion à Spotify, liste des playlists et import. */
 @Component({
   selector: 'app-spotify-playlists-page',
-  imports: [RouterLink],
+  imports: [RouterLink, HeroComponent],
   templateUrl: './spotify-playlists.page.html',
   styleUrl: './spotify-playlists.page.scss',
 })
@@ -37,6 +39,8 @@ export class SpotifyPlaylistsPage {
   private readonly spotify = inject(SpotifyService);
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  /** Tonalités des playlists pas encore importées : inconnues, donc toutes. */
+  protected readonly allKeys = [...CAMELOT_KEYS];
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Avancement des imports, par identifiant de playlist Spotify. */
   protected readonly imports = signal<Record<string, ImportState>>({});

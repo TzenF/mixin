@@ -2,11 +2,10 @@
 @use 'tokens' as t;
 
 main {
-  @include m.page(t.$width-narrow);
+  @include m.page;
 }
 
-.hint,
-.meta {
+.hint {
   @include m.text-muted;
 }
 
@@ -20,9 +19,7 @@ ul {
 }
 
 li {
-  @include m.panel;
-  margin-bottom: t.$space-2;
-  border: t.$border-width solid var(--color-border);
+  @include m.open-row;
 }
 
 .row {
@@ -33,8 +30,18 @@ li {
 }
 
 .name {
-  display: block;
-  font-weight: t.$font-weight-bold;
+  @include m.display-text;
+  font-size: t.$font-size-names;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  @include m.meta-line;
+}
+
+.toolbar {
+  @include m.toolbar;
 }
 
 .meta,

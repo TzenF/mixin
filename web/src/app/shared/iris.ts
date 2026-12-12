@@ -18,6 +18,12 @@ export function keyColor(key: string | null): string {
   return hue === null ? 'hsl(225 18% 43%)' : `hsl(${hue} 88% ${key?.endsWith('B') ? 68 : 56}%)`;
 }
 
+/** Couleur d'une tonalité écrite en texte, toujours assez claire pour être lue ; null (couleur du texte) si inconnue. */
+export function keyTextColor(key: string | null): string | null {
+  const hue = hueOf(key);
+  return hue === null ? null : `hsl(${hue} 88% 72%)`;
+}
+
 /** Angle (degrés, depuis le haut) du milieu de la place `index` d'un set de `count` morceaux. */
 export function placeAngle(index: number, count: number): number {
   return DISC_GAP / 2 + ((index + 0.5) * (360 - DISC_GAP)) / Math.max(1, count);
