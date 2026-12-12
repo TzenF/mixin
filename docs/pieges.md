@@ -1,0 +1,121 @@
+# Pièges connus
+
+> À lire par section, avant de toucher à la zone concernée. Nouveau piège : l'ajouter ici, dans sa section, avec la date.
+
+## Base de données et SQL
+
+- **psycopg + fonctions SQL** : caster les paramètres (`%(x)s::uuid`, `::numeric`, `::integer`), sinon
+  PostgreSQL ne trouve pas la fonction.
+- **`key_confidence` est un `real`** : une fonction SQL qui le reçoit le prend en `double precision` (un paramètre
+  `numeric` n'est pas trouvé, et convertir en `numeric` changerait le calcul du score).
+- **Artistes dédoublonnés par nom** (`lower(name)`) : deux homonymes sont fusionnés (on ne stocke pas l'ID
+  Spotify des artistes).
+- **Écart de BPM : `bpm_diff` (absolu, sert au score) ≠ `bpm_change` (signé en %, sert à l'affichage)**. Un
+  enchaînement refusé garde `key_distance` et `tempo_ok` / `same_mode` pour expliquer pourquoi.
+
+## Playlists et enchaînements
+
+- **Toute nouvelle écriture des morceaux d'une playlist** passe par `PlaylistEditor` et appelle
+  `PlaylistRepository.save_undo` sous le verrou, avant d'écrire : sinon « Annuler » remet un état plus ancien et
+  défait deux modifications d'un coup, sans prévenir.
+- **Choisir des morceaux à retirer** : retirer un bout de set ne coûte qu'un enchaînement, un algorithme glouton
+  retire alors toujours l'ouverture et la fin (vu le 18/10/2026) → les bouts sont protégés. Un enchaînement
+  inconnu (morceau non analysé) compte comme un enchaînement moyen, pas 0 : sinon les morceaux pas encore
+  analysés partent toujours en premier.
+
+## Spotify
+
+- **Spotify, mode développement (règles de février 2026)** : Premium requis pour le propriétaire de l'app,
+  5 utilisateurs max. `POST /me/playlists` et `/playlists/{id}/items` (plus `/tracks`) ; dans les réponses,
+  `tracks` → `items` et `track` → `item`. Plus de `GET /tracks?ids=` groupé ; recherche limitée à 10 résultats.
+  Pas de `audio-features`, `new-releases`, `popularity`. L'ISRC (`external_ids`) est disponible.
+  Redirect URI : `127.0.0.1`, pas `localhost`. Gérer les HTTP 429 (`Retry-After`).
+  Écriture (vérifié le 16/10/2026) : `POST /me/playlists` (`public: false` → droit `playlist-modify-private`,
+  le seul demandé), `POST /playlists/{id}/items` et `PUT /playlists/{id}/items` (remplace tout) : **100 morceaux
+  max par requête**. « Supprimer » une playlist dans Spotify = ne plus la suivre : elle reste modifiable par l'API
+  mais invisible ; avant de réexporter, vérifier qu'elle est encore dans `GET /me/playlists`.
+  Recherche par ISRC (vérifié le 18/10/2026) : `GET /search?q=isrc:<ISRC>&type=track` marche, 75/75 morceaux
+  de l'Explorer retrouvés, environ 0,26 s chacun ; plusieurs résultats possibles (single, album) au même ISRC.
+- **Spotify refuse les playlists des autres** (vérifié le 17/10/2026) : ses playlists éditoriales (Top 50…)
+  répondent 404, une playlist publique d'un autre utilisateur 403. Découverte = **Deezer**
+  (`GET /playlist/{id}/tracks` : ISRC, extrait, mais **artiste principal seulement**, sans les « feat. »).
+- Changer `TOKEN_ENCRYPTION_KEY` rend les jetons stockés illisibles : il faut se reconnecter à Spotify.
+- **Front sur `http://127.0.0.1:4200`, jamais `localhost`** : la redirect URI Spotify et le cookie de session en
+  dépendent. L'OAuth passe par le proxy Angular (`/api/auth/spotify/callback`) pour que front et API partagent
+  la même origine.
+
+## Deezer et écoute des extraits
+
+- **Extraits Deezer** : URL signée valable **15 min** (`hdnea=exp=…`, vérifié le 17/10/2026) → redemandée à
+  l'écoute, gardée seulement en mémoire de la page (jusqu'à 2 min avant l'expiration). Le CDN répond
+  `Access-Control-Allow-Origin: *` et accepte les `Range`. Le **navigateur** garde le MP3 dans son propre cache
+  (`max-age` ≈ 140 jours) : hors de notre serveur, la règle n°5 reste respectée. Fondu par le volume de deux
+  `<audio>` : coupure sèche sur iOS (volume non réglable par le code) ; Safari peut refuser `play()` après une
+  requête (non testé).
+- **Liens Deezer partagés par l'app** (vérifié le 18/10/2026 sur de vrais liens) : `https://link.deezer.com/s/<code>`
+  répond **301** vers `link.deezer.com/?dest=<URL du site encodée>&…` → une seule requête, sans suivre la suite.
+  Lien mort ou expiré : 302 vers `www.deezer.com/deezer-links-404`. L'ancien format `deezer.page.link` est mort
+  (404). Playlist privée : refusée si `public` est faux, **non testé** (pas de compte Deezer). Le créateur d'une
+  playlist d'utilisateur peut s'appeler « Anonymous ».
+- **Enchaînement calé : Web Audio seulement** (spike 03) : le lecteur `<audio>` annonce une position fausse d'environ
+  160 ms quand on change sa vitesse. La vitesse de B vient du **BPM Essentia de la ligne** (`beat_grid.bpm`), pas des
+  écarts entre temps : irréguliers en début d'extrait et arrondis à environ 12 ms. Une dizaine de morceaux ont un
+  temps tous les demi-temps (`gridMatchesBpm` les écarte : fondu simple).
+
+## Analyse, worker et file de tâches
+
+- **Essentia** : aucune version pour Linux ARM → le worker doit tourner en x86_64.
+- Le worker exécute peu de tâches en parallèle (`max_jobs = 2`) : Essentia est gourmand en CPU.
+- **Worker et code monté** : l'image installe `app` dans `site-packages` (`pip install .`). Le worker tourne
+  avec `PYTHONPATH=/app` (code monté prioritaire) et `watchfiles` (relance le processus). Ne pas revenir à
+  `arq --watch` : il redémarre sans réimporter le code, les modifications ne sont jamais prises en compte.
+- **arq dédoublonne aussi sur le résultat gardé** : avec un `_job_id` fixe, une tâche terminée bloque une
+  nouvelle mise en file tant que son résultat existe. D'où `keep_result = 0` ; le statut est dans
+  `track.analysis_status`.
+- **Machine en veille plus d'un jour** : arq fait expirer les tâches en file depuis plus d'un jour, et la tâche en
+  cours est coupée au réveil (durée comptée en heures). Relancer `make analyze-pending` ou `make analyze-beats` (vu le
+  29/10/2026 pendant la réanalyse des temps). Au réveil, le cron de l'Explorer peut aussi tourner plusieurs fois.
+- **Progression d'analyse = morceaux `pending`**, pas « non `done` » : un morceau sans extrait ne sera jamais analysé.
+- **Un morceau créé par un service est `not_requested`** (sans analyse, caché du catalogue hors vue de sa source) :
+  tout nouveau chemin qui en fait « un morceau à moi » doit appeler `AnalysisRequester.request` après le commit.
+  La migration 012 a effacé l'analyse Essentia des morceaux qui ne venaient que des tops (163, le 01/11/2026).
+- **Synchronisations de l'Explorer en série** (`ExploreRepository.lock_sync`) : deux tops qui partagent des morceaux,
+  recopiés en parallèle, donnaient un `DeadlockDetected`. Elles passent **devant** les analyses dans la file
+  (`TaskQueue.enqueue_explore_sync` : heure prévue 6 h dans le passé ; jamais un jour ou plus, Redis refuse).
+
+## Front
+
+- **Formulaire avec nos propres messages d'erreur** : ajouter `novalidate`, sinon un `<input type="number" max>`
+  bloque l'envoi (validation native du navigateur) avant notre contrôle.
+- **Prettier** : ne pas le lancer sur tout `web/src`, il reformate des fichiers existants. Le cibler sur les
+  fichiers modifiés.
+
+## Tests
+
+- **Les tests utilisent la base Redis 15** (forcée dans `tests/conftest.py`) : le worker de dev, sur la
+  base 0, n'exécute pas leurs tâches.
+- **Les tests PostgreSQL tournent sur la base de dev** (choix assumé), qui contient de vrais morceaux
+  analysés : un test ne vérifie que **ses propres lignes** (filtre sur ses ID ou son `test_prefix`), jamais
+  « le résultat entier ». En CI, la base est **vide** (migrations seulement) : vérifié le 29/11/2026, tous passent.
+- **Tests d'intégration ignorés en silence** si PostgreSQL ou Redis ne répondent pas (`requires_services`) :
+  avec `REQUIRE_SERVICES=1` (CI), `conftest.py` échoue au lieu d'ignorer.
+- **Fixtures `client` et `logged_in_client` = le même objet** (la seconde ajoute le cookie à la première) : pour
+  tester un 401, écrire un test séparé qui ne demande que `client`.
+- **Dans un test, `expect((a, b))` ne vérifie que `b`** (opérateur virgule) : comparer un tableau,
+  `expect([a, b]).toEqual([…])`.
+
+## Docker et machine de développement
+
+- **Tous les ports sont publiés sur `127.0.0.1` seulement** (Postgres et Redis : mots de passe de dev, Redis sans
+  authentification ; front : son proxy relaie `/api`, l'ouvrir ouvrirait toute l'API). Docker écrit ses propres
+  règles iptables et **contourne ufw** : seule l'adresse dans `ports:` protège. Le `--host 0.0.0.0` d'uvicorn et
+  de `ng serve` concerne l'intérieur du conteneur : il est nécessaire, ne pas le changer.
+- « address already in use » au `make up` : changer `DB_PORT`, `REDIS_PORT`, `API_PORT` ou `WEB_PORT` dans `.env`
+  (sur la machine de dev, `DB_PORT=5433`). Entre conteneurs, les ports internes ne changent pas.
+- **`pyproject.toml` n'est pas monté** dans le conteneur (seuls `app/` et `tests/` le sont) : après l'avoir
+  modifié, `make up` pour reconstruire. `pip install .` laisse aussi une copie figée du code dans `build/lib`,
+  exclue de ruff (`extend-exclude`).
+- Ruff ne vérifie pas les docstrings dans un module dont le nom commence par `_`.
+- **Sans navigateur** (Chromebook ; sur le Mac, le navigateur intégré de Claude suffit) : pour regarder un
+  graphique, rendre le SVG du composant en image avec `@resvg/resvg-js` installé dans le dossier temporaire
+  (jamais dans le projet), le SVG étant extrait par un test temporaire supprimé ensuite.

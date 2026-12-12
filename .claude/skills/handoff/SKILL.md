@@ -14,11 +14,11 @@ L'enregistrer dans le dossier temporaire de la session (le « scratchpad » s'il
 Y mettre :
 
 - ce qui a été fait, ce qui reste, et ce qui **n'a pas** été vérifié ;
-- les décisions prises dans la conversation qui ne sont pas encore dans le `CLAUDE.md` ;
+- les décisions prises dans la conversation qui ne sont pas encore dans le `CLAUDE.md` ou `docs/` ;
 - l'état de git : branche, ce qui est commité, poussé ou non (sans rien commiter) ;
 - une section « skills conseillées » : celles que la prochaine session devrait charger.
 
-Ne pas recopier ce qui est déjà ailleurs (`CLAUDE.md`, commits, diffs, `spikes/README.md`) : y renvoyer par chemin.
+Ne pas recopier ce qui est déjà ailleurs (`CLAUDE.md`, `docs/`, commits, diffs, `spikes/README.md`) : y renvoyer par chemin.
 
 Masquer toute information sensible : jetons, clés, mots de passe, contenu de `.env`, données personnelles.
 

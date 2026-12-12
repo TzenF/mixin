@@ -9,7 +9,8 @@ disable-model-invocation: true
 Interroger l'autrice sans relâche jusqu'à une compréhension partagée. Organiser cela en **arbre de décisions** :
 chaque décision se ramifie en celles qui en dépendent.
 
-Avant la première question, relire dans le `CLAUDE.md` les décisions et les alternatives écartées du sujet : ne pas
+Avant la première question, relire dans `docs/architecture.md` et `docs/feuille-de-route.md` les décisions et les
+alternatives écartées du sujet : ne pas
 reproposer une alternative écartée sans élément nouveau, et dire quand une réponse reviendrait sur une décision
 inscrite.
 
@@ -44,5 +45,5 @@ Trouver les **faits** est mon travail, jamais celui de l'autrice : code, base, d
 le reste de la frontière tout de suite. Les **décisions** sont les siennes : les lui soumettre et attendre.
 
 C'est fini quand la frontière est vide : chaque branche visitée, rien de supposé en silence. Ne rien coder avant
-que l'autrice confirme qu'on est d'accord. Proposer alors de noter les décisions dans le `CLAUDE.md` (tableau des
-choix, feuille de route).
+que l'autrice confirme qu'on est d'accord. Proposer alors de noter les décisions dans `docs/architecture.md` (tableau
+des choix) ou `docs/feuille-de-route.md`.

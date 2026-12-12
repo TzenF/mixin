@@ -11,7 +11,7 @@ Le TDD, c'est la boucle rouge → vert. Cette skill est la référence qui fait 
 valent d'être gardés : ce qu'est un bon test, où le placer, les pièges, les règles de la boucle. Chaque section
 s'applique à chaque tour : la consulter avant et pendant la boucle, pas après.
 
-Avant d'explorer le code, relire dans le `CLAUDE.md` l'inventaire de l'existant, les décisions et les pièges de la
+Avant d'explorer le code, relire `docs/inventaire.md`, `docs/architecture.md` et `docs/pieges.md` pour la
 zone touchée : les noms de tests reprennent le vocabulaire du domaine (enchaînement, pont, Camelot…).
 
 ## Ce qu'est un bon test
@@ -40,12 +40,12 @@ chemins critiques et la logique difficile plutôt que sur chaque cas limite.
   changer le comportement.
 - **Tautologique** : la valeur attendue est recalculée comme le fait le code (`expect(add(a, b)).toBe(a + b)`),
   donc le test passe par construction. La valeur attendue vient d'une source indépendante : un littéral connu, un
-  exemple calculé à la main, la règle écrite dans le `CLAUDE.md`.
+  exemple calculé à la main, la règle écrite dans `docs/architecture.md`.
 - **Tranches horizontales** : tous les tests d'abord, puis tout le code. On teste alors un comportement
   *imaginé*. Travailler en **tranches verticales** : un test → le code qui le fait passer → recommencer, chaque
   test tenant compte de ce que le tour précédent a appris.
 
-## Pièges propres au projet (voir le `CLAUDE.md`)
+## Pièges propres au projet (les autres : `docs/pieges.md`)
 
 - Les tests PostgreSQL tournent sur la base de dev **et** sur une base vide en CI : ne vérifier que **ses
   propres lignes** (ses ID, son `test_prefix`), jamais le résultat entier, et ne pas dépendre de données

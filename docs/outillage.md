@@ -1,0 +1,42 @@
+# Commandes, CI et outillage Claude Code
+
+> À lire pour lancer une commande inhabituelle, modifier la CI, un hook ou une skill.
+
+Tout tourne dans Docker. Sous Linux (Chromebook / Crostini), **`DOCKER_BUILDKIT=0` est obligatoire** : le
+Makefile l'exporte. Pas sur macOS : le worker y serait construit en ARM, sans Essentia.
+
+```bash
+make up          # construit et démarre tout — front http://127.0.0.1:4200, API :8000/docs
+make test        # tests back (pytest) + front (vitest)
+make lint        # ruff check + ruff format --check (dont docstrings)
+make logs | make down | make psql
+make reset-db    # efface la base et rejoue les migrations
+make analyze-pending  # met en file d'analyse les morceaux restés « pending » (sans doublon)
+make analyze-beats    # réanalyse les morceaux analysés sans leurs temps (migration 011)
+make build-front      # build de production du front (vérifie les budgets, dont 4 ko de style par composant)
+```
+
+CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarre `db redis api web` (sans le
+worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, avec
+`EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
+
+Un test backend seul : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`
+
+Outillage Claude Code (`.claude/`, versionné) :
+- `settings.json` : `make lint` / `test*` / `build-front` et `git status|diff|log` autorisés sans demande.
+- Hooks (`.claude/hooks/`, Python sans dépendance) : `guard_migrations.py` refuse de modifier une migration
+  existante (outils d'édition et `sed -i`, `>`, `mv`, `rm`… dans le shell) ; `guard_git.py` refuse push forcé,
+  `reset --hard`, `rebase`, `checkout -- / .`, `restore`, `clean -f`, suppression de branche ou de stash,
+  `--amend` (l'autrice lance elle-même ces commandes, préfixe `!`) ; `format_file.py` formate le fichier modifié
+  (ruff dans `api`, Prettier dans `web`), sans effet si les conteneurs sont arrêtés. Commit et push simples ne sont
+  pas bloqués : la règle n° 1 reste une consigne. Un message de commit qui cite une commande interdite est refusé.
+- Skills (`.claude/skills/`, adaptées de `mattpocock/skills`, MIT, traduites, ajustées au `CLAUDE.md` ; recopiées et
+  relues, **pas le plugin** qui se met à jour seul) : `tdd`, `diagnosing-bugs`, `/grill-me`, `/handoff`.
+  Ajoutées le 12/12/2026, réécrites pour Mixin : `no-ai-design-slop` (clichés visuels ; `MengTo/Skills`, MIT),
+  `break-ui` (pires données), `mobile-native` (tactile), `/review-animations` (`emilkowalski/skills`, MIT),
+  `/retro` (bilan de session, allège aussi le `CLAUDE.md` ; `mattpocock/skills`). Avec `/` : lancées par l'autrice seulement.
+  Écartées le 12/12/2026 : styles tout faits, 3D et vidéo (contraires à la charte ou hors sujet), skills liées à React,
+  `fix-layout-shift` (demande Playwright).
+  Écartées (29/11/2026) : celles qui commitent (`implement`, `prototype`), font branches / PR / push
+  (`implement-spec`, `wayfinder`), écrivent dans un gestionnaire de tickets (`to-spec`, `to-tickets`, `triage`),
+  doublonnent `/code-review` ou les tableaux de décisions de `docs/` (`domain-modeling`, `grill-with-docs`).

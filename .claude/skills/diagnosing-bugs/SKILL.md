@@ -9,8 +9,8 @@ description: Méthode de diagnostic pour les bugs difficiles et les régressions
 
 Une discipline pour les bugs difficiles. Ne sauter une phase que pour une raison dite explicitement.
 
-Avant d'explorer le code, relire dans le `CLAUDE.md` l'inventaire, les décisions et surtout les **pièges connus**
-de la zone touchée : beaucoup de bugs y sont déjà décrits.
+Avant d'explorer le code, relire `docs/inventaire.md`, `docs/architecture.md` et surtout `docs/pieges.md`
+pour la zone touchée : beaucoup de bugs y sont déjà décrits.
 
 ## Masquer les secrets
 
@@ -135,4 +135,4 @@ Obligatoire avant de dire « c'est fini » :
 - [ ] bancs d'essai jetables supprimés ;
 - [ ] `make lint` et `make test` passent ;
 - [ ] **proposer** un message de commit (sans commiter) qui donne l'hypothèse qui était la bonne ;
-- [ ] si le bug révèle un nouveau piège : **proposer** de l'ajouter aux « Pièges connus » du `CLAUDE.md`.
+- [ ] si le bug révèle un nouveau piège : **proposer** de l'ajouter à `docs/pieges.md`.
