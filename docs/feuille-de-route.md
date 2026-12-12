@@ -10,7 +10,7 @@ Spotify (playlist privée, réexport = mise à jour), export TXT (détaillé ou 
 favoris (★, filtre, comptent dans « mes morceaux » ; pas d'import des titres likés Spotify).
 Corrections manuelles (BPM avec ×2 / ÷2, tonalité, annuler ma correction).
 
-**V1 terminée** (17/10/2026). Vérifié en réel : export Spotify, mise à jour au réexport, visible dans rekordbox.
+**V1 terminée** (17/10/2026). Vérifié en réel : export Spotify, mise à jour au réexport.
 
 V2, dans l'ordre (une étape à la fois, plan validé avant de coder) :
 1. ~~**Écouter les extraits**~~ : fait (17/10/2026). Le navigateur lit directement l'URL Deezer ; le serveur ne
@@ -80,15 +80,33 @@ Idées suivantes (retenues le 18/10/2026, dans l'ordre ; une à la fois, plan va
    réexporter après. Rendu vérifié dans le navigateur (29/11/2026).
 
 Idée suivante (proposée le 26/10/2026, inspirée du « Mix » de Spotify ; plan validé avant de coder) :
-~~**Enchaînement calé sur le tempo**~~ à l'écoute : fait (01/11/2026), rendu vérifié dans le navigateur (29/11/2026).
-Temps gardés (migration 011, `make analyze-beats` : 1 242 morceaux en une vingtaine de minutes), « Écouter
-l'enchaînement » calé en Web Audio jusqu'à 2 % d'écart, sinon le fondu d'avant. Spike 03 fait (26/10/2026, `spikes/README.md`) : tonalité mieux jugée avec la version calée sur
-6 paires sur 6, temps ensemble 5 sur 6. **En Web Audio seulement** (le lecteur `<audio>` annonce une position fausse
-d'environ 160 ms) ; vitesse façon vinyle (la hauteur bouge), donc **calé seulement si l'écart de tempo ≤ 2 %**,
-sinon le fondu actuel. Ensuite, peut-être : styles de transition (fondu, filtre), puis l'écoute du set
-entier en continu. Limites : extraits de 30 s pris au milieu (ce n'est pas le vrai mix), coupure
-sèche sur iOS, rien ne part vers Spotify ni rekordbox (le vrai mix se fait dans rekordbox). Hors sujet : régler et
-enregistrer des courbes d'égaliseur par transition.
+~~**Enchaînement calé sur le tempo**~~ à l'écoute : fait le 01/11/2026, **retiré le 12/12/2026** à la demande de
+l'autrice (bouton « Écouter l'enchaînement », calé ou en fondu : pas convaincant à l'usage). Ne pas reproposer. Les
+temps mesurés (`track_analysis.beats`, `beat_grid`) sont gardés : ils peuvent servir à des animations au rythme.
+Mesures de la spike 03 (calage en Web Audio, écart de tempo de 2 % au plus) : `spikes/README.md`. Les suites
+imaginées (styles de transition, écoute du set entier en continu) tombent avec lui, sauf demande de l'autrice.
+
+## Mise en ligne : vitrine d'abord, ouverture plus tard (décidé le 12/12/2026)
+
+Pourquoi deux temps : les conditions de Deezer (27/10/2026), de Spotify (08/12/2026) et de Tidal interdisent
+d'analyser leur contenu et d'en constituer une base ; l'API Spotify est limitée à 5 utilisateurs sans entreprise
+vérifiée. Lecture des textes officiels, pas un avis juridique.
+
+**B. YouTube pour l'écoute, puis vitrine (choisie, à faire en premier)** : plan complet, décisions de l'autrice et
+lots dans **`docs/plan-youtube-vitrine.md`**. En local, seule l'écoute change ; en ligne, un set, une réserve et YouTube,
+sans Deezer ni Spotify. Un site statique est écarté : il obligerait à réécrire en TypeScript les règles écrites en SQL.
+
+**C. Ouvrir Mixin à tous (plus tard, après B)** : chacun importe et analyse sa musique.
+- Import par fichier CSV (Tidal et autres, par un outil d'export) : sans API, mais n'apporte ni le son ni, sans doute,
+  le BPM et la tonalité. L'API de Tidal est écartée (analyse, mélange et transfert interdits sans accord écrit).
+- BPM et tonalité, **non résolu**. Pistes : les fichiers audio de l'utilisateur analysés dans son navigateur
+  (Essentia.js, dépendance à demander, précision à mesurer ; ne sert pas à qui n'a que du streaming) ; GetSongBPM
+  (clé, lien vers leur site obligatoire, couverture à mesurer). Écartés : ReccoBeats (59 % de couverture, tonalité
+  3/9), AcousticBrainz (arrêté en 2022), YouTube (téléchargement et extraction du son interdits).
+- Comptes (mot de passe, invitations, lien magique) : voir « Système de compte à nous » plus bas.
+- Quotas, limites d'appels, pages légales, suppression de compte : voir `docs/mise-en-ligne.md`.
+
+## Autres chantiers
 
 À faire (ajouté le 29/11/2026, ordre et plan à valider avant de coder) :
 - **Vrai front, vraie identité visuelle** : piste X choisie sur les maquettes (pas de Figma). Fait le 11/12/2026 :
@@ -96,8 +114,8 @@ enregistrer des courbes d'égaliseur par transition.
   reprendre, analyses en attente) faits le 11/12/2026. Boutons des lignes en taille compacte (`.small`, 32 px).
   À décider : menu « ⋯ » de la maquette (changement d'interface), tableau du Catalogue sur téléphone.
 - **Système de compte à nous** (décidé le 29/11/2026 avec `/grill-me`) : pour que d'autres (amis DJ, recruteurs)
-  utilisent l'appli sans Spotify ; Spotify devient un compte associé (import, export). **Codé juste avant la mise en
-  ligne**, une étape à la fois, plan validé avant chacune :
+  utilisent l'appli sans Spotify ; Spotify devient un compte associé (import, export). L'étape 1 sert à la
+  vitrine (B), les autres à l'ouverture (C) ; une étape à la fois, plan validé avant chacune :
   1. **Démo** : « Essayer la démo » crée une **copie par visiteur** d'un compte modèle (2 ou 3 playlists choisies
      par l'autrice, quelques notes) ; bouton « Réinitialiser » sur sa copie seulement ; copies inactives depuis
      7 jours supprimées ; export Spotify désactivé ; aucune analyse lancée.
@@ -129,8 +147,7 @@ enregistrer des courbes d'égaliseur par transition.
   probables mais peut-être chiffrés, droit de les analyser inconnu. **Mesuré le 29/11/2026** (spike 04,
   `spikes/README.md`) : 99 % de mes morceaux retrouvés par ISRC, mais **`bpm`, `key`, `keyScale` absents de toutes
   les réponses** avec un jeton de catalogue (champs masqués : niveau d'accès supérieur ou jeton utilisateur, non
-  dit). Pas de second avis en l'état. Pas vérifié : jeton utilisateur, conditions d'utilisation, playlist Tidal
-  visible dans rekordbox (seul indice : logo Tidal sur la page de rekordbox mobile).
+  dit). Pas de second avis en l'état. Pas vérifié : jeton utilisateur, conditions d'utilisation.
 - ~~**Outillage Claude Code**~~ : fait le 29/11/2026 (hooks, réglages, 4 skills de Matt Pocock adaptées ; voir
   `docs/outillage.md`). Une skill est du texte exécuté comme consigne : toujours la lire avant d'en importer une autre.
 - **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir `docs/outillage.md`), simulée en local sur une base vide, verte au
@@ -149,13 +166,10 @@ en direct. Règle n° 5 : le son du micro est analysé puis jeté, jamais stock�
 = pas à moi : le chiffre aurait peu bougé ; l'Explorer filtré fait déjà le travail).
 
 Écartées (18/10/2026) : points de mix intro / outro (impossible avec 30 s d'extrait) ; « mode cabine » (le mix se
-fait dans rekordbox). À décider : journal « déjà joué », version extended (recherche Spotify limitée à 10
+fait aux platines). À décider : journal « déjà joué », version extended (recherche Spotify limitée à 10
 résultats), « energy boost » +7 (changerait la règle d'enchaînement), corrections globales (admin).
 
-Retirés (16/10/2026) : **import XML rekordbox** (l'autrice utilise rekordbox seulement comme destination, via
-Spotify) et donc **export M3U** (sans import rekordbox, aucun chemin de fichier audio : un M3U serait vide).
-La source `rekordbox` reste dans le schéma et dans la priorité de `effective_features`, inutilisée : ne pas la
-retirer (migration sans bénéfice).
+Retiré (16/10/2026) : **export M3U** (aucun chemin de fichier audio : il serait vide).
 
 Hors V2 (ne pas anticiper) : partage/commentaires, embeddings (pgvector) et recherche par texte,
 génération de playlist par LLM.

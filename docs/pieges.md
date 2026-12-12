@@ -49,18 +49,16 @@
 - **Extraits Deezer** : URL signée valable **15 min** (`hdnea=exp=…`, vérifié le 17/10/2026) → redemandée à
   l'écoute, gardée seulement en mémoire de la page (jusqu'à 2 min avant l'expiration). Le CDN répond
   `Access-Control-Allow-Origin: *` et accepte les `Range`. Le **navigateur** garde le MP3 dans son propre cache
-  (`max-age` ≈ 140 jours) : hors de notre serveur, la règle n°5 reste respectée. Fondu par le volume de deux
-  `<audio>` : coupure sèche sur iOS (volume non réglable par le code) ; Safari peut refuser `play()` après une
-  requête (non testé).
+  (`max-age` ≈ 140 jours) : hors de notre serveur, la règle n°5 reste respectée. Safari peut
+  refuser `play()` après une requête (non testé) ; sur iOS, le volume n'est pas réglable par le code.
 - **Liens Deezer partagés par l'app** (vérifié le 18/10/2026 sur de vrais liens) : `https://link.deezer.com/s/<code>`
   répond **301** vers `link.deezer.com/?dest=<URL du site encodée>&…` → une seule requête, sans suivre la suite.
   Lien mort ou expiré : 302 vers `www.deezer.com/deezer-links-404`. L'ancien format `deezer.page.link` est mort
   (404). Playlist privée : refusée si `public` est faux, **non testé** (pas de compte Deezer). Le créateur d'une
   playlist d'utilisateur peut s'appeler « Anonymous ».
-- **Enchaînement calé : Web Audio seulement** (spike 03) : le lecteur `<audio>` annonce une position fausse d'environ
-  160 ms quand on change sa vitesse. La vitesse de B vient du **BPM Essentia de la ligne** (`beat_grid.bpm`), pas des
-  écarts entre temps : irréguliers en début d'extrait et arrondis à environ 12 ms. Une dizaine de morceaux ont un
-  temps tous les demi-temps (`gridMatchesBpm` les écarte : fondu simple).
+- **Son calé sur le tempo** (spike 03 ; fonction retirée le 12/12/2026) : le lecteur `<audio>` annonce une position
+  fausse d'environ 160 ms quand on change sa vitesse → Web Audio. Prendre le BPM Essentia de la ligne
+  (`beat_grid.bpm`), pas les écarts entre temps : irréguliers en début d'extrait et arrondis à environ 12 ms.
 
 ## Analyse, worker et file de tâches
 

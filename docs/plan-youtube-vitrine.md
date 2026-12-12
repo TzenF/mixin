@@ -1,0 +1,141 @@
+# Plan : écoute par YouTube, puis vitrine en ligne
+
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Rien n'est codé, sauf la page d'essai
+> (`web/src/app/features/youtube-trial/`). Pour lancer : « fais le lot 1 de `docs/plan-youtube-vitrine.md` ».
+> À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
+
+## Décisions de l'autrice
+
+- **En local** : tout reste (Explorer et analyse par Deezer, import et export Spotify), sauf **l'écoute : YouTube**
+  à la place des extraits Deezer.
+- **Vitrine en ligne** : son set, sa réserve et YouTube. Ni Deezer, ni Spotify, ni Explorer, ni import.
+- **Set de la vitrine : « pop-dance/house gp »** (15 titres, environ 49 min, 116 à 132 BPM).
+- Le bouton « Écouter l'enchaînement » est retiré : ne pas le remettre.
+
+À confirmer au lancement :
+1. **Recherche automatique des vidéos** (conseillé, lot 3) ou liens collés à la main seulement (le lot 3 saute).
+2. **Source des BPM et tonalités de la vitrine** (avant le lot 5). Conseillé : fichiers achetés ou offerts par
+   l'artiste, analysés en local puis supprimés. Les mesures faites sur les extraits Deezer sont contraires à leurs
+   conditions.
+
+## Règles de YouTube à tenir partout (lues le 12/12/2026)
+
+- Vidéo visible pendant toute l'écoute, 200 × 200 px au moins, **rien devant** ; jamais de son seul.
+- Pas de téléchargement, pas d'extraction du son, pas d'analyse.
+- Dire que BPM et tonalités ne viennent pas de YouTube. Page de confidentialité pour le site en ligne.
+- Ce que l'API de recherche renvoie se garde **30 jours au plus**. Un lien collé à la main n'est pas concerné.
+
+## Avant de commencer
+
+Trois travaux finis attendent un commit (accord à demander) : retrait de rekordbox, retrait de « Écouter
+l'enchaînement », page d'essai YouTube ; plus la documentation. Les commiter d'abord, pour partir d'un état propre.
+
+## Partie 1 : YouTube dans l'appli
+
+### Lot 1. La vidéo d'un morceau (back, environ 4 h)
+
+- `db/migrations/015_track_video.sql`, idempotente : table `track_video` (`track_id` clé primaire avec suppression en
+  cascade, `video_id` 11 caractères, `origin` = `manual` ou `search`, `found_at`). Table à part plutôt que
+  `track_external_id` : là-bas, un identifiant ne sert qu'à un morceau, or deux versions en base peuvent partager
+  la même vidéo. L'appliquer sur la base de dev et mettre à jour `db/test_fixtures.sql` si besoin.
+- `domain/youtube_link.py` : identifiant tiré d'un lien (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `music.`),
+  sans requête, hôtes vérifiés ; même modèle que `domain/deezer_link.py`.
+- `adapters/video_repository.py` : lire, enregistrer, effacer. Une vidéo `search` de plus de 30 jours est ignorée.
+- Routes : `GET /tracks/{id}/video` (404 avec une raison si aucune), `PUT` (lien collé, 422 si ce n'est pas YouTube),
+  `DELETE`.
+- Tests : liens valides et pièges (autre site, identifiant trop court), dépôt, routes, vidéo trop ancienne.
+
+### Lot 2. Le lecteur partout (front, environ 8 h)
+
+- `core/youtube-player.service.ts` : celui de l'essai, rendu global. Il garde les mêmes signaux (`current`, `state`,
+  `progress`, `error`, `toggle`, `stop`) ; la vidéo vient de `GET /tracks/{id}/video`. Il **remplace** le contenu
+  d'`AudioPlayerService` (même nom : disque, égaliseur, lumière, accueil et listes ne changent pas).
+- `shared/video-player/` : le cadre en bas à droite, posé une fois dans `app.html` pour survivre au changement de page.
+  Titre et « Fermer » au-dessus. Réserver sa place pour ne pas couvrir la liste, ni le panneau d'ajout d'un set
+  (feuille du bas sur petit écran : à régler, les deux veulent le même endroit).
+- « Changer la vidéo » dans ce cadre : champ pour coller un lien. Aussi affiché quand il n'y a pas de vidéo, ou
+  qu'elle est bloquée (codes 100, 101, 150).
+- Lecture refusée par le navigateur (Safari) : si rien ne démarre en 4 s, écrire « Clique sur la vidéo pour la lancer ».
+- `noPreview` disparaît de `play-button`, `pick-row`, `add-panel`, `bridge-finder`, `set-disc`, `track-browser`,
+  `home`, `suggestions`, `playlist-detail` : un morceau sans extrait Deezer peut avoir une vidéo. Le statut d'analyse
+  « Pas d'extrait » reste affiché. Infobulle de ▶ : « Écouter sur YouTube ».
+- Supprimer : page et route d'essai, `demo-set.ts`, `AUDIO_FACTORY`, `GET /tracks/{id}/preview`, `services/preview.py`
+  et leurs tests. **Garder** ce que l'analyse utilise dans `deezer_client.py`. Les temps en base
+  (`track_analysis.beats`) restent ; leur code de lecture peut partir avec la route.
+- Tests : reprendre ceux de l'essai ; changement de page pendant la lecture ; morceau sans vidéo ; lien collé.
+- Navigateur : accueil, un set, Morceaux, Explorer, suggestions ; téléphone 360 et 375 px ; petite fenêtre.
+- Docs : `inventaire.md`, `pieges.md` (écoute), `skills/tdd/mocking.md`.
+
+### Lot 3. Recherche automatique (local seulement, environ 4 h, si confirmée)
+
+- **L'autrice crée la clé** : projet Google Cloud, « YouTube Data API v3 » activée, clé limitée à cette API. Dans
+  `.env` (`YOUTUBE_API_KEY`), `.env.example` vide, `docker-compose.yml`, `config.py`. Jamais dans le chat.
+- `adapters/youtube_search.py` avec `httpx`, déjà présent : `search.list`, `type=video`, `videoEmbeddable=true`,
+  `videoSyndicated=true`, « artiste titre ». Ne pas écrire la clé dans les logs (elle est dans l'URL).
+- Au premier ▶ sans vidéo connue : chercher, enregistrer (`origin = search`), jouer. Jamais de recherche en masse.
+- **100 recherches par jour** par défaut. Quota atteint : message clair et champ pour coller un lien. Sans clé :
+  même chose, l'appli marche.
+- Choix de la vidéo : d'abord le premier résultat. Mesurer sur 20 morceaux d'un set fictif combien sont les bons,
+  **avant** d'inventer des règles (chaîne « Topic », durée proche, pas de « live »).
+- Tests : faux YouTube, quota, aucun résultat, vidéo de plus de 30 jours redemandée, lien collé jamais écrasé.
+
+**Point d'arrêt : l'autrice utilise l'appli quelques jours** (pubs, vrai téléphone, Safari, mauvaises vidéos).
+
+## Partie 2 : la vitrine
+
+### Lot 4. Analyser un fichier (local, environ 5 h, selon la décision 2)
+
+- Déposer un fichier audio sur un morceau : envoyé au worker, mesuré par Essentia, **supprimé aussitôt** même en cas
+  d'échec (règle n° 5). Taille et formats limités.
+- Noter que la mesure vient d'un fichier (nouvelle colonne, migration 016) : seules ces mesures partiront en ligne.
+
+### Lot 5. Contenu (autrice, puis environ 3 h)
+
+- Set : « pop-dance/house gp », déjà choisi. Au 12/12/2026, 14 titres sur 15 ont un BPM et une tonalité, mesurés sur
+  les extraits Deezer : à **remesurer** d'une façon permise (décision 2) avant de partir en ligne, et à compléter.
+- Autrice : 15 à 25 morceaux de réserve. En proposer une liste dans l'appli, triée par nombre de titres du set avec
+  lesquels ils s'enchaînent : 109 morceaux de la base locale vont avec au moins 5 titres. Un lien YouTube chacun.
+- Commande qui écrit `db/showcase/set.json` (titre, artistes, BPM, tonalité, durée, vidéo) et **refuse** un morceau
+  sans vidéo ou sans mesure permise. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
+- Commande qui charge ce fichier dans une base vide. Vérifier chaque vidéo (lisible hors de YouTube).
+
+### Lot 6. Mode vitrine, back (environ 8 h)
+
+- `SHOWCASE=true` dans `config.py`. Routes Spotify, Explorer, analyse, correction et changement de vidéo **non montées**
+  (404), pas seulement cachées. Démarre sans worker, ni clé Spotify, ni clé YouTube.
+- Première visite : utilisateur jetable (e-mail en `.invalid`), copie du set et session, avec les services existants.
+  Un visiteur ne voit et ne modifie que sa copie ; les morceaux et mesures sont en lecture seule.
+- « Réinitialiser » ; copies sans visite depuis 7 jours supprimées ; copies et appels limités par adresse IP.
+- Tests : deux visiteurs ne se voient pas ; routes absentes ; nettoyage ; limite atteinte.
+
+### Lot 7. Mode vitrine, front (environ 6 h)
+
+- Le front demande à l'API s'il est en vitrine. Cachés : Explorer, import, export, « Corriger », connexion Spotify,
+  « Changer la vidéo ». Restent : Sets et Morceaux.
+- Accueil : une phrase sur ce que fait Mixin, le set, le lien vers le code. Page « À propos et confidentialité ».
+- Passer les skills `break-ui`, `mobile-native` et `no-ai-design-slop`.
+
+### Lot 8. Mise en ligne (environ 8 h)
+
+- Décider d'abord : hébergeur à prix fixe (prix à vérifier), nom de domaine, licence du dépôt (Essentia est en AGPL).
+- Images de production, conteneurs non-root, HTTPS, aucun port de base publié, CSP qui autorise YouTube. Liste
+  complète : `docs/mise-en-ligne.md`. Pas de sauvegarde : la base se reconstruit avec `set.json`.
+- Créer le compte, payer et accepter les conditions de l'hébergeur : par l'autrice.
+
+### Lot 9. Relecture (environ 3 h)
+
+- Téléphone, Safari, deux ou trois personnes qui ne connaissent pas Mixin. README : lien, captures, choix techniques.
+
+## Durée et risques
+
+Environ 50 h au total, estimation grossière : trois à quatre semaines au rythme actuel. La partie 1 en fait 16.
+
+| Risque | Parade |
+|---|---|
+| Publicité avant un morceau | À observer au lot 2 : les animations doivent attendre le morceau |
+| Vidéo bloquée, supprimée, mauvaise version | Message clair et lien à coller ; liens vérifiés pour la vitrine |
+| Petit écran : vidéo et panneau d'ajout au même endroit | À régler au lot 2, maquette rapide avant de coder |
+| YouTube change ses règles ou son quota | Relire les conditions avant la mise en ligne |
+| Trop peu de morceaux, suggestions vides | Choisir la réserve d'après le set, pas au hasard |
+
+Hors de ce plan : comptes, import en ligne, « Colle ta liste », lecture automatique du morceau suivant.
