@@ -6,11 +6,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: t.$space-1;
-
-  &.invite {
-    @include m.badge;
-    @include m.status(accent);
-  }
 }
 
 button.value {

@@ -133,17 +133,10 @@ export interface CorrectionChanges {
   key?: string | null;
 }
 
-/** Temps d'un extrait (s) et BPM mesuré par Essentia sur ce même extrait (jamais une correction : l'audio). */
-export interface BeatGrid {
-  bpm: number;
-  beats: number[];
-}
-
-/** URL d'un extrait Deezer, à lire tout de suite ; null = expiration inconnue, pas de temps (beat_grid). */
+/** URL d'un extrait Deezer, à lire tout de suite ; null = expiration inconnue. */
 export interface Preview {
   url: string;
   expires_at: string | null;
-  beat_grid: BeatGrid | null;
 }
 
 /** Tonalité affichée après une correction perso. */

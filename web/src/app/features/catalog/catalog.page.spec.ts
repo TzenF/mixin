@@ -156,7 +156,7 @@ describe('CatalogPage', () => {
         (r) => r.classList.contains('playing'),
       );
 
-    player.current.set({ kind: 'track', trackId: 'a' });
+    player.current.set('a');
     player.state.set('loading');
     fixture.detectChanges();
     expect(rows()).toEqual([false, false]);

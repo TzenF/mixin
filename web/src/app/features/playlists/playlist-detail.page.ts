@@ -162,18 +162,13 @@ export class PlaylistDetailPage {
   /** Vrai pendant qu'un extrait d'un morceau de cette playlist joue (le petit disque de la barre fine tourne). */
   protected readonly spinning = computed(() => {
     const current = this.player.current();
-    if (current === null || this.player.state() !== 'playing') {
-      return false;
-    }
-    const id = current.kind === 'track' ? current.trackId : current.fromId;
-    return this.trackIds().has(id);
+    return current !== null && this.player.state() === 'playing' && this.trackIds().has(current);
   });
 
   /** Morceau qui joue seul (son égaliseur danse), ou null. */
-  protected readonly playingTrackId = computed(() => {
-    const current = this.player.current();
-    return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
-  });
+  protected readonly playingTrackId = computed(() =>
+    this.player.state() === 'playing' ? this.player.current() : null,
+  );
 
   /** Tonalités du set, dans l'ordre (couleurs du disque). */
   protected readonly keys = computed(() =>

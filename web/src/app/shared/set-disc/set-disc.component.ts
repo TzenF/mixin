@@ -139,14 +139,9 @@ export class SetDiscComponent {
   });
 
   /** Vrai pendant que le morceau sous le bras joue : le titre gravé tourne. */
-  protected readonly playing = computed(() => {
-    const current = this.player.current();
-    return (
-      current?.kind === 'track' &&
-      current.trackId === this.current()?.id &&
-      this.player.state() === 'playing'
-    );
-  });
+  protected readonly playing = computed(
+    () => this.player.current() === this.current()?.id && this.player.state() === 'playing',
+  );
 
   /** Description du dessin pour un lecteur d'écran. */
   protected readonly label = computed(

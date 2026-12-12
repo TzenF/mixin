@@ -5,7 +5,7 @@ import { FakeAudioPlayerService } from '../../../core/audio-player.service.fake'
 import { TransitionRowComponent } from './transition-row.component';
 
 describe('TransitionRowComponent', () => {
-  it('montre l’enchaînement, coule pendant l’écoute, et n’offre les notes qu’après', async () => {
+  it('montre l’enchaînement, et coule pendant que le morceau d’avant joue', () => {
     const player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [TransitionRowComponent],
@@ -20,16 +20,13 @@ describe('TransitionRowComponent', () => {
     const row = (fixture.nativeElement as HTMLElement).querySelector('p')!;
     expect(row.textContent).toContain('⚠ tempo +8,0 %');
     expect(row.classList).toContain('warn');
-    expect(row.querySelector('[data-testid="rate-1"]')).toBeNull();
 
-    player.toggleTransition('a', 'b');
+    player.toggle('a');
     fixture.detectChanges();
     expect(row.classList).toContain('playing');
 
-    player.stop();
-    player.lastFinished.set({ fromId: 'a', toId: 'b' });
-    await fixture.whenStable();
+    player.toggle('b');
+    fixture.detectChanges();
     expect(row.classList).not.toContain('playing');
-    expect(row.querySelector('[data-testid="rate-1"]')).not.toBeNull();
   });
 });

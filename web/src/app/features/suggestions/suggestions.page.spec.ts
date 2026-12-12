@@ -231,7 +231,7 @@ describe('SuggestionsPage', () => {
     expect(byTestId(fixture, 'seed-bpm')?.textContent).toContain('248.0');
   });
 
-  it('propose d’écouter le départ, chaque suggestion et l’enchaînement', async () => {
+  it('propose d’écouter le départ et chaque suggestion', async () => {
     setup();
     const fixture = create();
     await answer(fixture);
@@ -239,14 +239,9 @@ describe('SuggestionsPage', () => {
 
     expect(root.querySelectorAll('[data-testid="seed"] [data-testid="play"]').length).toBe(1);
     expect(root.querySelectorAll('.suggestion-row [data-testid="play"]').length).toBe(2);
-    root
-      .querySelector<HTMLButtonElement>('.suggestion-row [data-testid="play-transition"]')!
-      .click();
+    root.querySelector<HTMLButtonElement>('.suggestion-row [data-testid="play"]')!.click();
     const player = TestBed.inject(AudioPlayerService) as unknown as FakeAudioPlayerService;
-    expect(player.calls).toEqual(['transition:seed>rock']);
-    expect(root.querySelector('[data-testid="listen-disclaimer"]')?.textContent).toContain(
-      'pas la vraie fin',
-    );
+    expect(player.calls).toEqual(['toggle:rock']);
   });
 
   it('propose de noter l’enchaînement départ → chaque suggestion', async () => {

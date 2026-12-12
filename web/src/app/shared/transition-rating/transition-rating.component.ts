@@ -1,14 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { TransitionRating } from '../../core/api/catalog.service';
 import { RatingService } from '../../core/api/rating.service';
-import { AudioPlayerService } from '../../core/audio-player.service';
 
 /** Notes proposées (1 = à éviter, 5 = parfait). */
 const SCALE = [1, 2, 3, 4, 5] as const;
 
-/** Notation d'un enchaînement A → B : 1 à 5, commentaire facultatif ; mis en avant juste après l'écoute. */
+/** Notation d'un enchaînement A → B : 1 à 5, commentaire facultatif. */
 @Component({
   selector: 'app-transition-rating',
   templateUrl: './transition-rating.component.html',
@@ -16,15 +15,14 @@ const SCALE = [1, 2, 3, 4, 5] as const;
 })
 export class TransitionRatingComponent {
   private readonly ratings = inject(RatingService);
-  private readonly player = inject(AudioPlayerService);
 
   readonly fromId = input.required<string>();
   readonly toId = input.required<string>();
   /** Ma note reçue de l'API au chargement de la page. */
   readonly rating = input<TransitionRating | null>(null);
 
-  /** Vrai : les boutons n'apparaissent qu'après l'écoute de l'enchaînement (une note déjà donnée reste lisible). */
-  readonly afterListening = input(false);
+  /** Vrai : rien tant que je n'ai pas noté ; une note déjà donnée se lit, et se rouvre au clic. */
+  readonly onlyGiven = input(false);
 
   protected readonly scale = SCALE;
   /** Note affichée : suit `rating`, et change tout de suite au clic. */
@@ -32,22 +30,8 @@ export class TransitionRatingComponent {
   protected readonly commenting = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  /** Vrai juste après avoir écouté cet enchaînement en entier. */
-  protected readonly justListened = computed(() => {
-    const last = this.player.lastFinished();
-    return last?.fromId === this.fromId() && last.toId === this.toId();
-  });
-
-  /** Vrai une fois l'enchaînement écouté en entier, ou ma note rouverte : les boutons restent. */
+  /** Vrai une fois ma note rouverte : les boutons restent. */
   protected readonly opened = signal(false);
-
-  constructor() {
-    effect(() => {
-      if (this.justListened()) {
-        this.opened.set(true);
-      }
-    });
-  }
 
   /** Donne cette note (en gardant le commentaire déjà saisi). */
   protected rate(value: number): void {

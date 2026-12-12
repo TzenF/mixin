@@ -1,14 +1,10 @@
-@if (!afterListening() || opened()) {
+@if (!onlyGiven() || opened()) {
   <span
     class="rating"
     role="group"
     aria-label="Ma note pour cet enchaînement"
-    [class.invite]="justListened()"
     data-testid="transition-rating"
   >
-    @if (justListened() && current() === null) {
-      <span class="label" data-testid="rating-invite">Note cet enchaînement :</span>
-    }
     @for (value of scale; track value) {
       <button
         type="button"

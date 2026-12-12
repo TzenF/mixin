@@ -15,10 +15,7 @@ export class PlayButtonComponent {
   readonly noPreview = input(false);
 
   /** Ce morceau est celui qui joue (ou se charge, ou est en pause). */
-  protected readonly isCurrent = computed(() => {
-    const current = this.player.current();
-    return current?.kind === 'track' && current.trackId === this.trackId();
-  });
+  protected readonly isCurrent = computed(() => this.player.current() === this.trackId());
 
   protected readonly playing = computed(
     () => this.isCurrent() && this.player.state() === 'playing',

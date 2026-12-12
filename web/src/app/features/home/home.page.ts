@@ -109,8 +109,7 @@ export class HomePage {
   protected readonly place = linkedSignal<string | null, number>({
     source: () => this.set()?.id ?? null,
     computation: () => {
-      const playing = this.player.current();
-      const id = playing?.kind === 'track' ? playing.trackId : null;
+      const id = this.player.current();
       return Math.max(0, this.set()?.items.findIndex((i) => i.track.id === id) ?? 0);
     },
   });
@@ -122,14 +121,9 @@ export class HomePage {
   );
 
   /** Vrai pendant que le morceau sous le bras joue. */
-  protected readonly playing = computed(() => {
-    const current = this.player.current();
-    return (
-      current?.kind === 'track' &&
-      current.trackId === this.track()?.id &&
-      this.player.state() === 'playing'
-    );
-  });
+  protected readonly playing = computed(
+    () => this.player.current() === this.track()?.id && this.player.state() === 'playing',
+  );
 
   /** Pourquoi ce morceau ne s'écoute pas, ou null. */
   protected readonly playError = computed(() => {
@@ -182,12 +176,11 @@ export class HomePage {
   protected goTo(place: number): void {
     this.place.set(place);
     const track = this.track();
-    const current = this.player.current();
     const state = this.player.state();
     if (
       track === null ||
       (state !== 'playing' && state !== 'loading') ||
-      (current?.kind === 'track' && current.trackId === track.id)
+      this.player.current() === track.id
     ) {
       return;
     }

@@ -29,7 +29,7 @@ p {
     border-left: t.$chart-stroke-width dashed var(--color-danger-text);
   }
 
-  // En écoute : une lumière descend le long du trait, de A vers B.
+  // Le morceau d'avant joue : une lumière descend le long du trait, de A vers B.
   &.playing::before {
     width: t.$chart-stroke-width;
     border: 0;

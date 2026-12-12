@@ -101,10 +101,9 @@ export class TrackBrowserComponent implements OnInit {
   private readonly player = inject(AudioPlayerService);
 
   /** Morceau dont l'extrait joue (sa ligne s'allume), ou null. */
-  protected readonly playingId = computed(() => {
-    const current = this.player.current();
-    return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
-  });
+  protected readonly playingId = computed(() =>
+    this.player.state() === 'playing' ? this.player.current() : null,
+  );
   private initialized = false;
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;

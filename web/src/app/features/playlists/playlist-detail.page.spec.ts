@@ -432,17 +432,13 @@ describe('PlaylistDetailPage', () => {
     expect(lit).toEqual([false, false, true]);
   });
 
-  it('fait couler l’enchaînement qui joue et danser l’égaliseur du morceau qui joue', async () => {
+  it('fait danser l’égaliseur du morceau qui joue et couler la lumière vers le suivant', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
-
-    all(fixture, 'play-transition')[1].click();
-    fixture.detectChanges();
-    const playing = all(fixture, 'transition').map((t) => t.classList.contains('playing'));
-    expect(playing).toEqual([false, true]);
 
     player.toggle('t1');
     fixture.detectChanges();
-    expect(all(fixture, 'transition').some((t) => t.classList.contains('playing'))).toBe(false);
+    const playing = all(fixture, 'transition').map((t) => t.classList.contains('playing'));
+    expect(playing).toEqual([true, false]);
     const items = all(fixture, 'item');
     expect(items.map((i) => i.querySelector('[data-testid="equalizer"]') !== null)).toEqual([
       true,
@@ -609,16 +605,9 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'loading').length).toBe(0);
   });
 
-  it('propose d’écouter chaque morceau et chaque enchaînement (pas après le dernier)', async () => {
+  it('propose d’écouter chaque morceau', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
     expect(all(fixture, 'play').length).toBe(3);
-    const transitions = all(fixture, 'play-transition');
-    expect(transitions.length).toBe(2);
-
-    transitions[1].click();
-    expect(player.calls).toEqual(['transition:t2>t3']);
-    // L'avertissement « extraits de 30 s » est dans l'infobulle du bouton, pas en texte sur la page.
-    expect(all(fixture, 'listen-disclaimer').length).toBe(0);
   });
 
   it('montre ma note d’un enchaînement si elle existe', async () => {

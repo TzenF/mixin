@@ -7,7 +7,7 @@ Simuler **aux frontières du système** seulement :
 - API externes : Spotify, Deezer (déjà fait dans les tests : jamais d'appel réel) ;
 - Essentia (`FakeEssentia`) : lourd, et absent de l'image de l'API ;
 - le temps et le hasard ;
-- le son dans le navigateur (`FakeAudioPlayerService`, `AUDIO_FACTORY`, `AUDIO_CONTEXT_FACTORY`).
+- le son dans le navigateur (`FakeAudioPlayerService`, `AUDIO_FACTORY`).
 
 Ne pas simuler :
 

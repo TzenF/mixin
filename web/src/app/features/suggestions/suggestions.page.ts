@@ -15,10 +15,6 @@ import {
 import { AddToPlaylistComponent } from '../../shared/add-to-playlist/add-to-playlist.component';
 import { TrackCorrectionComponent } from '../../shared/track-correction/track-correction.component';
 import { PlayButtonComponent } from '../../shared/play-button/play-button.component';
-import {
-  PlayTransitionButtonComponent,
-  TRANSITION_DISCLAIMER,
-} from '../../shared/play-transition-button/play-transition-button.component';
 import { TransitionRatingComponent } from '../../shared/transition-rating/transition-rating.component';
 import { FavoriteButtonComponent } from '../../shared/favorite-button/favorite-button.component';
 import { CurrentPlaylistBarComponent } from '../../shared/current-playlist-bar/current-playlist-bar.component';
@@ -50,7 +46,6 @@ type State =
     KeyLabelComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
-    PlayTransitionButtonComponent,
     TransitionRatingComponent,
   ],
   templateUrl: './suggestions.page.html',
@@ -64,7 +59,6 @@ export class SuggestionsPage {
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
   protected readonly tolerances = TOLERANCES;
   protected readonly moveLabels = KEY_MOVE_LABELS;
-  protected readonly disclaimer = TRANSITION_DISCLAIMER;
 
   /** Morceau de départ (dans l'URL : /suggestions/:trackId). */
   private trackId = '';

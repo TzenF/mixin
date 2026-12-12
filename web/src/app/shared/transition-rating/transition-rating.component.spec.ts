@@ -2,28 +2,20 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TransitionRating } from '../../core/api/catalog.service';
-import { AudioPlayerService } from '../../core/audio-player.service';
-import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { TransitionRatingComponent } from './transition-rating.component';
 
 const URL = '/api/transitions/a/b/rating';
 
 describe('TransitionRatingComponent', () => {
   let http: HttpTestingController;
-  let player: FakeAudioPlayerService;
 
   /** Affiche la notation de l'enchaînement a -> b, avec une note de départ éventuelle. */
   async function render(
     rating: TransitionRating | null = null,
   ): Promise<ComponentFixture<TransitionRatingComponent>> {
-    player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [TransitionRatingComponent],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: AudioPlayerService, useValue: player },
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(TransitionRatingComponent);
@@ -92,36 +84,16 @@ describe('TransitionRatingComponent', () => {
     expect(el(fixture, 'rating-error')?.textContent).toContain('Morceau inconnu');
   });
 
-  it('invite à noter juste après avoir écouté cet enchaînement', async () => {
+  it('« seulement ma note » : rien si je n’ai pas noté', async () => {
     const fixture = await render();
-    expect(el(fixture, 'rating-invite')).toBeNull();
-
-    player.lastFinished.set({ fromId: 'a', toId: 'b' });
+    fixture.componentRef.setInput('onlyGiven', true);
     fixture.detectChanges();
-    expect(el(fixture, 'rating-invite')?.textContent).toContain('Note cet enchaînement');
-
-    player.lastFinished.set({ fromId: 'a', toId: 'autre' });
-    fixture.detectChanges();
-    expect(el(fixture, 'rating-invite')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
   });
 
-  it('« après l’écoute » : rien avant, les boutons ensuite, et ma note reste lisible', async () => {
-    const fixture = await render();
-    fixture.componentRef.setInput('afterListening', true);
-    fixture.detectChanges();
-    expect(el(fixture, 'transition-rating')).toBeNull();
-
-    player.lastFinished.set({ fromId: 'a', toId: 'b' });
-    await fixture.whenStable();
-    expect(el(fixture, 'transition-rating')).not.toBeNull();
-    player.lastFinished.set(null); // autre chose joue : on peut encore noter
-    await fixture.whenStable();
-    expect(el(fixture, 'transition-rating')).not.toBeNull();
-  });
-
-  it('« après l’écoute » : ma note déjà donnée se rouvre au clic', async () => {
+  it('« seulement ma note » : ma note déjà donnée se rouvre au clic', async () => {
     const fixture = await render({ rating: 4, comment: null });
-    fixture.componentRef.setInput('afterListening', true);
+    fixture.componentRef.setInput('onlyGiven', true);
     fixture.detectChanges();
     expect(el(fixture, 'rating-given')?.textContent).toContain('Ma note : 4/5');
     el(fixture, 'rating-given')!.click();
