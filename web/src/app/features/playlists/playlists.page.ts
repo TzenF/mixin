@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { PlaylistService, PlaylistSummary } from '../../core/api/playlist.service';
@@ -13,9 +13,10 @@ type State =
   | { kind: 'ready'; playlists: PlaylistSummary[] }
   | { kind: 'error'; message: string };
 
-/** Page « Playlists » : mes playlists (créées ici ou importées) ; créer, dupliquer, supprimer, choisir celle en cours. */
+/** Page « Sets » : mes playlists (créées ici ou importées) ; créer, ouvrir, dupliquer, supprimer. */
 @Component({
   selector: 'app-playlists-page',
+  imports: [RouterLink],
   templateUrl: './playlists.page.html',
   styleUrl: './playlists.page.scss',
 })
@@ -76,7 +77,7 @@ export class PlaylistsPage {
     void this.router.navigate(['/playlists', playlist.id]);
   }
 
-  /** Crée une playlist avec ce nom ; elle devient la playlist en cours. */
+  /** Crée un set avec ce nom ; il devient le set en cours. */
   protected create(nameInput: HTMLInputElement): void {
     const name = nameInput.value.trim();
     if (name === '') {
@@ -91,12 +92,7 @@ export class PlaylistsPage {
     });
   }
 
-  /** Fait de cette playlist la playlist en cours. */
-  protected makeCurrent(playlist: PlaylistSummary): void {
-    this.currentPlaylist.select(playlist.id);
-  }
-
-  /** Duplique la playlist (une importée devient ainsi modifiable). */
+  /** Duplique le set. */
   protected duplicate(playlist: PlaylistSummary): void {
     this.service.copy(playlist.id).subscribe({
       next: () => {

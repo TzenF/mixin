@@ -1,9 +1,12 @@
 @use 'mixins' as m;
+@use 'tokens' as t;
 
-.bar {
-  @include m.filter-bar;
+p {
+  @include m.text-muted;
 }
 
-.error {
-  @include m.text-danger;
+a {
+  color: var(--color-text);
+  font-weight: t.$font-weight-bold;
+  @include m.focus-ring;
 }

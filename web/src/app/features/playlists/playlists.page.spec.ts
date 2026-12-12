@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { PlaylistSummary } from '../../core/api/playlist.service';
 import { PlaylistsPage } from './playlists.page';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
@@ -26,20 +26,21 @@ const MIXY: PlaylistSummary = {
 
 describe('PlaylistsPage', () => {
   let http: HttpTestingController;
-  let navigate: ReturnType<typeof vi.fn>;
+  let navigate: ReturnType<typeof vi.fn<Router['navigate']>>;
 
   beforeEach(() => {
-    navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({
       imports: [PlaylistsPage],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: new FakeCurrentPlaylistService() },
-        { provide: Router, useValue: { navigate } },
+        provideRouter([]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
+    TestBed.inject(Router).navigate = navigate;
   });
 
   afterEach(() => http.verify());
@@ -78,6 +79,11 @@ describe('PlaylistsPage', () => {
     expect(rows[1].querySelector('[data-testid="imported"]')).not.toBeNull();
   });
 
+  it('propose d’importer une playlist de Spotify', async () => {
+    const fixture = await render((req) => req.flush([SET]));
+    expect(all(fixture, 'import-spotify')[0].getAttribute('href')).toBe('/spotify');
+  });
+
   it('ouvre le détail au clic', async () => {
     const fixture = await render((req) => req.flush([SET]));
     all(fixture, 'playlist')[0].click();
@@ -106,15 +112,16 @@ describe('PlaylistsPage', () => {
     expect(current.current()?.name).toBe('Samedi');
   });
 
-  it('choisit la playlist en cours (pas une importée)', async () => {
+  it('signale le set en cours', async () => {
     const fixture = await render((req) => req.flush([{ ...SET, id: 'current' }, MIXY]));
-    const rows = all(fixture, 'playlist-row');
-    expect(rows[1].querySelector('[data-testid="make-current"]')).toBeNull();
-
-    rows[0].querySelector<HTMLButtonElement>('[data-testid="make-current"]')!.click();
+    TestBed.inject(CurrentPlaylistService).select('current', []);
     fixture.detectChanges();
 
-    expect(all(fixture, 'is-current').length).toBe(1);
+    const rows = all(fixture, 'playlist-row');
+    expect(rows.map((r) => r.querySelector('[data-testid="is-current"]') !== null)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it('duplique une playlist', async () => {

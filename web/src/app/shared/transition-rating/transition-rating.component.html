@@ -1,68 +1,80 @@
-<span
-  class="rating"
-  role="group"
-  aria-label="Ma note pour cet enchaînement"
-  [class.invite]="justListened()"
-  data-testid="transition-rating"
->
-  @if (justListened() && current() === null) {
-    <span class="label" data-testid="rating-invite">Note cet enchaînement :</span>
-  }
-  @for (value of scale; track value) {
+@if (!afterListening() || opened()) {
+  <span
+    class="rating"
+    role="group"
+    aria-label="Ma note pour cet enchaînement"
+    [class.invite]="justListened()"
+    data-testid="transition-rating"
+  >
+    @if (justListened() && current() === null) {
+      <span class="label" data-testid="rating-invite">Note cet enchaînement :</span>
+    }
+    @for (value of scale; track value) {
+      <button
+        type="button"
+        class="value"
+        [class.on]="current()?.rating === value"
+        [attr.aria-pressed]="current()?.rating === value"
+        [title]="'Noter ' + value + ' sur 5'"
+        [attr.aria-label]="'Noter ' + value + ' sur 5'"
+        (click)="rate(value)"
+        [attr.data-testid]="'rate-' + value"
+      >
+        {{ value }}
+      </button>
+    }
     <button
       type="button"
       class="value"
-      [class.on]="current()?.rating === value"
-      [attr.aria-pressed]="current()?.rating === value"
-      [title]="'Noter ' + value + ' sur 5'"
-      [attr.aria-label]="'Noter ' + value + ' sur 5'"
-      (click)="rate(value)"
-      [attr.data-testid]="'rate-' + value"
+      [class.on]="current()?.comment"
+      [title]="current()?.comment ?? 'Ajouter un commentaire'"
+      [attr.aria-label]="current()?.comment ? 'Modifier mon commentaire' : 'Ajouter un commentaire'"
+      [attr.aria-expanded]="commenting()"
+      (click)="commenting.set(!commenting())"
+      data-testid="rating-comment-toggle"
     >
-      {{ value }}
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2 3h12v8H7l-3 3v-3H2z" />
+      </svg>
     </button>
-  }
+    @if (current() !== null) {
+      <button
+        type="button"
+        class="value"
+        title="Effacer ma note"
+        aria-label="Effacer ma note"
+        (click)="clear()"
+        data-testid="rating-clear"
+      >
+        ×
+      </button>
+    }
+    @if (commenting()) {
+      <form class="comment" novalidate (submit)="$event.preventDefault(); saveComment(comment)">
+        <input
+          #comment
+          type="text"
+          maxlength="500"
+          placeholder="Pourquoi ? (facultatif)"
+          aria-label="Commentaire sur cet enchaînement"
+          [value]="current()?.comment ?? ''"
+          data-testid="rating-comment"
+        />
+        <button type="submit" class="value" data-testid="rating-comment-save">OK</button>
+      </form>
+    }
+    @if (error(); as message) {
+      <span class="error" data-testid="rating-error">{{ message }}</span>
+    }
+  </span>
+} @else if (current(); as mine) {
   <button
     type="button"
     class="value"
-    [class.on]="current()?.comment"
-    [title]="current()?.comment ?? 'Ajouter un commentaire'"
-    [attr.aria-label]="current()?.comment ? 'Modifier mon commentaire' : 'Ajouter un commentaire'"
-    [attr.aria-expanded]="commenting()"
-    (click)="commenting.set(!commenting())"
-    data-testid="rating-comment-toggle"
+    title="Changer ma note"
+    (click)="opened.set(true)"
+    data-testid="rating-given"
   >
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 3h12v8H7l-3 3v-3H2z" />
-    </svg>
+    Ma note : {{ mine.rating }}/5
   </button>
-  @if (current() !== null) {
-    <button
-      type="button"
-      class="value"
-      title="Effacer ma note"
-      aria-label="Effacer ma note"
-      (click)="clear()"
-      data-testid="rating-clear"
-    >
-      ×
-    </button>
-  }
-  @if (commenting()) {
-    <form class="comment" novalidate (submit)="$event.preventDefault(); saveComment(comment)">
-      <input
-        #comment
-        type="text"
-        maxlength="500"
-        placeholder="Pourquoi ? (facultatif)"
-        aria-label="Commentaire sur cet enchaînement"
-        [value]="current()?.comment ?? ''"
-        data-testid="rating-comment"
-      />
-      <button type="submit" class="value" data-testid="rating-comment-save">OK</button>
-    </form>
-  }
-  @if (error(); as message) {
-    <span class="error" data-testid="rating-error">{{ message }}</span>
-  }
-</span>
+}

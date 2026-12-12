@@ -61,7 +61,7 @@ const PATH: SetPath = {
 describe('BridgeFinderComponent', () => {
   let http: HttpTestingController;
 
-  /** Affiche le bouton pour l'enchaînement a → b (b à la place 2 de la playlist « set »). */
+  /** Affiche les ponts de l'enchaînement a → b (b à la place 2 de la playlist « set »). */
   async function render(
     inPlaylist: string[] = [],
     compatible = false,
@@ -96,16 +96,15 @@ describe('BridgeFinderComponent', () => {
     );
   }
 
-  /** Ouvre la liste et répond avec ces ponts. */
+  /** Répond à la recherche lancée à l'affichage avec ces ponts. */
   async function open(
     fixture: ComponentFixture<BridgeFinderComponent>,
     bridges: Bridge[],
   ): Promise<void> {
-    all(fixture, 'find-bridge')[0].click();
     const req = http.expectOne((r) => r.url === '/api/tracks/a/bridges/b');
     expect([req.request.params.get('scope'), req.request.params.get('limit')]).toEqual([
       'mine',
-      '5',
+      '15',
     ]);
     req.flush(bridges);
     fixture.detectChanges();
@@ -120,7 +119,7 @@ describe('BridgeFinderComponent', () => {
     expect(text).toContain('Pont');
     expect(text).toContain('Avant : → +0,4 % · Tonalité voisine');
     expect(text).toContain('Après : → +0,4 % · Diagonale');
-    expect(text).toContain('déjà dans la playlist');
+    expect(text).toContain('déjà dans le set');
   });
 
   it('insère le pont à la place de B et prévient la page', async () => {
@@ -135,8 +134,7 @@ describe('BridgeFinderComponent', () => {
     req.flush({ item_id: 9, position: 2 });
     fixture.detectChanges();
 
-    expect(inserted).toHaveBeenCalledTimes(1);
-    expect(all(fixture, 'bridges').length).toBe(0); // refermé
+    expect(inserted).toHaveBeenCalledExactlyOnceWith(9);
   });
 
   it('sans pont, cherche un chemin et insère tous ses morceaux', async () => {
@@ -154,7 +152,7 @@ describe('BridgeFinderComponent', () => {
     const text = all(fixture, 'path')[0].textContent ?? '';
     expect(text).toContain('Premier');
     expect(text).toContain("Saut de 2 (montée d'énergie)");
-    expect(text).toContain('déjà dans la playlist'); // « Second »
+    expect(text).toContain('déjà dans le set'); // « Second »
     all(fixture, 'insert-path')[0].click();
     const insert = http.expectOne('/api/playlists/set/items/batch');
     expect(insert.request.body).toEqual({ track_ids: ['x', 'y'], position: 2 });
@@ -163,13 +161,11 @@ describe('BridgeFinderComponent', () => {
       { item_id: 10, position: 3 },
     ]);
 
-    expect(inserted).toHaveBeenCalledTimes(1);
+    expect(inserted).toHaveBeenCalledExactlyOnceWith(10); // le dernier du chemin
   });
 
-  it('sur un enchaînement qui passe déjà : petit bouton, ponts proposés, mais pas de chemin', async () => {
+  it('sur un enchaînement qui passe déjà : ponts proposés, mais pas de chemin', async () => {
     const fixture = await render([], true);
-    expect(all(fixture, 'find-bridge')[0].textContent?.trim()).toBe('+ Pont');
-
     await open(fixture, []);
     expect(all(fixture, 'no-bridge').length).toBe(1);
     expect(all(fixture, 'find-path').length).toBe(0);
@@ -193,6 +189,7 @@ describe('BridgeFinderComponent', () => {
     const box = all(fixture, 'bridges-everywhere')[0] as HTMLInputElement;
     box.checked = true;
     box.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
     const req = http.expectOne((r) => r.url === '/api/tracks/a/bridges/b');
     expect(req.request.params.get('scope')).toBe('all');
     req.flush([BRIDGE]);

@@ -3,7 +3,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 
-/** Bouton « + Ajouter » : ajoute un morceau à la playlist en cours (catalogue, suggestions). */
+/** Bouton « + Ajouter » : ajoute un morceau au set en cours (catalogue, suggestions). */
 @Component({
   selector: 'app-add-to-playlist',
   templateUrl: './add-to-playlist.component.html',
@@ -25,7 +25,7 @@ export class AddToPlaylistComponent {
   protected readonly hint = computed(() => {
     const current = this.playlist.current();
     if (current === null) {
-      return "Choisis d'abord une playlist en cours";
+      return "Crée d'abord un set";
     }
     return this.added() ? `Déjà dans « ${current.name} »` : `Ajouter à « ${current.name} »`;
   });

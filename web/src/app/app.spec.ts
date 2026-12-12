@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
@@ -18,8 +20,10 @@ describe('App (menu)', () => {
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter(
-          ['', 'catalog', 'explore', 'playlists', 'spotify', 'status'].map((path) => ({
+          ['', 'catalog', 'catalog/map', 'explore', 'playlists'].map((path) => ({
             path,
             component: EmptyPage,
           })),
@@ -34,18 +38,13 @@ describe('App (menu)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('propose un lien vers chaque page et vers l’accueil', async () => {
+  it('propose l’accueil, les trois pages et le menu du compte', async () => {
     const root = await render('/');
-    const hrefs = Array.from(root.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual([
-      '/',
-      '/catalog',
-      '/explore',
-      '/playlists',
-      '/library',
-      '/spotify',
-      '/status',
-    ]);
+    const hrefs = Array.from(root.querySelectorAll('.brand, .links a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs).toEqual(['/', '/playlists', '/catalog', '/explore']);
+    expect(root.querySelector('[data-testid="account"]')).not.toBeNull();
   });
 
   it("glisse la pastille d'une page à l'autre, sans glisser à son apparition", async () => {
@@ -79,6 +78,11 @@ describe('App (menu)', () => {
     expect(
       root.querySelector('[data-testid="nav-catalog"]')?.getAttribute('aria-current'),
     ).toBeNull();
+  });
+
+  it('garde « Morceaux » actif sur la carte', async () => {
+    const root = await render('/catalog/map');
+    expect(root.querySelector('[data-testid="nav-catalog"]')?.classList).toContain('active');
   });
 
   it('coupe le son quand on change de page', async () => {

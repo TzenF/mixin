@@ -14,7 +14,7 @@ from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistRepository
 from app.adapters.track_repository import TrackRepository
 from app.domain.set_cut import SetQuality, set_quality, suggest_cuts
-from app.services.playlist_editor import editable_playlist
+from app.services.playlist_editor import owned_playlist
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,15 +30,15 @@ class CutProposal:
 
 
 class SetCutter:
-    """Propose quoi retirer de mes playlists (créées ici : une importée est en lecture seule)."""
+    """Propose quoi retirer de mes playlists."""
 
     def __init__(self, db: Database) -> None:
         self._db = db
 
     async def propose(self, owner_id: UUID, playlist_id: UUID, bpm_tolerance: float) -> CutProposal:
-        """Proposition pour tenir le créneau (rien si pas de créneau ou si ça tient) ; 404 / 409 sinon."""
+        """Proposition pour tenir le créneau (rien si pas de créneau ou si ça tient) ; 404 si pas à moi."""
         repo = PlaylistRepository(self._db)
-        playlist = await editable_playlist(repo, owner_id, playlist_id)
+        playlist = await owned_playlist(repo, owner_id, playlist_id)
         items = await repo.items_with_transitions(owner_id, playlist_id, bpm_tolerance)
         durations = [(i.track.duration_ms or 0) * playlist.played_percent // 100 for i in items]
         analysed = {k for k, i in enumerate(items) if i.track.bpm is not None and i.track.camelot is not None}

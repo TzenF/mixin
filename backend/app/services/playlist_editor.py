@@ -1,7 +1,7 @@
-"""Cas d'usage « modifier mes playlists » : seules mes playlists créées ici sont modifiables.
+"""Cas d'usage « modifier mes playlists », créées ici ou importées.
 
-Une playlist importée d'un service musical est en lecture seule (la réimporter remplacerait les
-modifications) : on la duplique pour la modifier.
+Modifier une playlist importée ne change rien chez le service d'origine ; la réimporter remplace mes
+modifications, après confirmation (voir `PlaylistImporter`).
 """
 
 from __future__ import annotations
@@ -16,10 +16,6 @@ from app.services.analysis_request import AnalysisQueue, AnalysisRequester
 
 class PlaylistMissingError(Exception):
     """La playlist n'existe pas, ou n'appartient pas à l'utilisateur."""
-
-
-class PlaylistReadOnlyError(Exception):
-    """La playlist est importée d'un service musical : il faut la dupliquer pour la modifier."""
 
 
 class TrackMissingError(Exception):
@@ -52,9 +48,9 @@ class PlaylistEditor:
         return await owned_playlist(repo, owner_id, playlist_id)
 
     async def update(self, owner_id: UUID, playlist_id: UUID, changes: dict[str, object]) -> PlaylistRow:
-        """Change le nom, le créneau ou la part jouée d'une playlist modifiable (absent = inchangé)."""
+        """Change le nom, le créneau ou la part jouée d'une de mes playlists (absent = inchangé)."""
         repo = PlaylistRepository(self._db)
-        await editable_playlist(repo, owner_id, playlist_id)
+        await owned_playlist(repo, owner_id, playlist_id)
         await repo.update(playlist_id, changes)
         return await owned_playlist(repo, owner_id, playlist_id)
 
@@ -81,7 +77,7 @@ class PlaylistEditor:
         """
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
-            await editable_playlist(repo, owner_id, playlist_id)
+            await owned_playlist(repo, owner_id, playlist_id)
             tracks = TrackRepository(tx)
             for track_id in dict.fromkeys(track_ids):
                 if not await tracks.exists(track_id):
@@ -96,7 +92,7 @@ class PlaylistEditor:
         """Remplace l'ordre des morceaux ; la liste doit contenir exactement les éléments actuels."""
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
-            await editable_playlist(repo, owner_id, playlist_id)
+            await owned_playlist(repo, owner_id, playlist_id)
             await repo.lock(playlist_id)
             current = await repo.item_ids(playlist_id)
             if len(item_ids) != len(current) or set(item_ids) != set(current):
@@ -114,7 +110,7 @@ class PlaylistEditor:
         """Retire ces morceaux d'un coup (tout ou rien : un seul absent, et rien n'est retiré)."""
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
-            await editable_playlist(repo, owner_id, playlist_id)
+            await owned_playlist(repo, owner_id, playlist_id)
             await repo.lock(playlist_id)
             await repo.save_undo(playlist_id, "remove")
             wanted = set(item_ids)
@@ -125,13 +121,13 @@ class PlaylistEditor:
         """Annule la dernière modification des morceaux ; annuler deux fois la rétablit."""
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
-            await editable_playlist(repo, owner_id, playlist_id)
+            await owned_playlist(repo, owner_id, playlist_id)
             await repo.lock(playlist_id)
             if not await repo.undo(playlist_id):
                 raise NothingToUndoError("Rien à annuler")
 
     async def copy(self, owner_id: UUID, playlist_id: UUID) -> PlaylistRow:
-        """Duplique une de mes playlists (importée ou non) en une playlist modifiable, « X (copie) »."""
+        """Duplique une de mes playlists (importée ou non) sous le nom « X (copie) »."""
         async with self._db.transaction() as tx:
             repo = PlaylistRepository(tx)
             source = await owned_playlist(repo, owner_id, playlist_id)
@@ -145,12 +141,4 @@ async def owned_playlist(repo: PlaylistRepository, owner_id: UUID, playlist_id: 
     playlist = await repo.get_for_owner(owner_id, playlist_id)
     if playlist is None:
         raise PlaylistMissingError("Playlist inconnue")
-    return playlist
-
-
-async def editable_playlist(repo: PlaylistRepository, owner_id: UUID, playlist_id: UUID) -> PlaylistRow:
-    """La playlist si elle est à moi et créée ici ; sinon PlaylistMissingError ou PlaylistReadOnlyError."""
-    playlist = await owned_playlist(repo, owner_id, playlist_id)
-    if playlist.source_provider is not None:
-        raise PlaylistReadOnlyError("Playlist importée : duplique-la pour la modifier")
     return playlist

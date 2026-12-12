@@ -43,8 +43,8 @@ function item(id: number, bpm: number | null, next: Transition | null = null): P
 describe('SetDiscComponent', () => {
   let player: FakeAudioPlayerService;
 
-  /** Affiche le vinyle de ces morceaux. */
-  function render(items: PlaylistItem[]): ComponentFixture<SetDiscComponent> {
+  /** Affiche le disque de ces morceaux, celui de la place `place` sous le bras. */
+  function render(items: PlaylistItem[], place = 0): ComponentFixture<SetDiscComponent> {
     player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [SetDiscComponent],
@@ -52,57 +52,82 @@ describe('SetDiscComponent', () => {
     });
     const fixture = TestBed.createComponent(SetDiscComponent);
     fixture.componentRef.setInput('items', items);
+    fixture.componentRef.setInput('place', place);
     fixture.detectChanges();
     return fixture;
   }
 
-  /** Éléments portant ce data-testid. */
-  function all(fixture: ComponentFixture<SetDiscComponent>, id: string): Element[] {
-    return Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll(`[data-testid="${id}"]`),
-    );
+  /** Élément portant ce data-testid. */
+  function el(fixture: ComponentFixture<SetDiscComponent>, id: string): Element {
+    return (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`)!;
   }
 
-  /** Appuie sur une touche, le focus étant sur le vinyle. */
+  /** Nombre de traits d'un tracé SVG. */
+  function strokes(element: Element): number {
+    return (element.getAttribute('d') ?? '').split('M').length - 1;
+  }
+
+  /** Rotation du disque (degrés). */
+  function turn(fixture: ComponentFixture<SetDiscComponent>): number {
+    const svg = (fixture.nativeElement as HTMLElement).querySelector<SVGElement>('.turning')!;
+    return parseFloat(svg.style.getPropertyValue('--turn'));
+  }
+
+  /** Appuie sur une touche, le focus étant sur le disque. */
   function press(fixture: ComponentFixture<SetDiscComponent>, key: string): void {
-    all(fixture, 'set-disc')[0].dispatchEvent(new KeyboardEvent('keydown', { key }));
+    el(fixture, 'set-disc').dispatchEvent(new KeyboardEvent('keydown', { key }));
     fixture.detectChanges();
   }
 
-  /** Longueur d'une barre. */
-  function length(bar: Element): number {
-    const n = (name: string): number => Number(bar.getAttribute(name));
-    return Math.hypot(n('x2') - n('x1'), n('y2') - n('y1'));
-  }
-
-  it('dessine une barre par morceau, plus longue quand le BPM est plus élevé', () => {
+  it('dessine une barre par morceau et une rayure par enchaînement refusé', () => {
     const fixture = render([item(1, 100, REFUSED), item(2, 120), item(3, null)]);
-    const bars = all(fixture, 'disc-bar');
-    expect(bars.length).toBe(3);
-    expect(length(bars[1])).toBeGreaterThan(length(bars[0]));
-    expect(bars[2].classList).toContain('unknown');
-    const links = all(fixture, 'disc-link').map((l) => l.getAttribute('class'));
-    expect(links).toEqual(['link warn', 'link unknown']);
+    expect(strokes(el(fixture, 'bars'))).toBe(2);
+    expect(strokes(el(fixture, 'active-bar'))).toBe(1);
+    expect(strokes(el(fixture, 'scratches'))).toBe(1);
+    expect(el(fixture, 'engraving').textContent).toContain('MORCEAU 1');
+    expect(el(fixture, 'set-disc').getAttribute('aria-label')).toContain('1 enchaînements refusés');
   });
 
-  it('clavier : parcourt les morceaux et lance l’écoute', () => {
-    const fixture = render([item(1, 100, REFUSED), item(2, 120)]);
+  it('clavier : amène les morceaux sous le bras, sans sortir du set, et lance l’écoute', () => {
+    const fixture = render([item(1, 100), item(2, 120)]);
     press(fixture, 'ArrowRight');
-    const readout = all(fixture, 'disc-readout')[0];
-    expect(readout.textContent).toContain('1. Morceau 1');
-    expect(readout.textContent).toContain('tempo +16,0 %');
-    press(fixture, 'ArrowRight');
-    expect(readout.textContent).toContain('2. Morceau 2');
+    press(fixture, 'ArrowRight'); // déjà au dernier
+    expect(fixture.componentInstance.place()).toBe(1);
+    expect(el(fixture, 'set-disc').getAttribute('aria-valuetext')).toBe('2. Morceau 2');
+
     press(fixture, 'Enter');
     expect(player.calls).toEqual(['toggle:t2']);
-    expect(all(fixture, 'disc-bar')[1].classList).toContain('playing');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.playing')).not.toBeNull();
+    press(fixture, 'Home');
+    expect(fixture.componentInstance.place()).toBe(0);
   });
 
-  it('ne lance rien pour un morceau sans extrait', () => {
+  it('tourne par le chemin le plus court', () => {
+    const items = Array.from({ length: 10 }, (_, i) => item(i, 120));
+    const fixture = render(items, 0);
+    const before = turn(fixture);
+    fixture.componentRef.setInput('place', 9);
+    fixture.detectChanges();
+    expect(Math.abs(turn(fixture) - before)).toBeLessThan(90);
+  });
+
+  it('un clic amène le morceau sous le bras ; rien au centre du disque', () => {
+    const fixture = render([item(1, 100), item(2, 120)]);
+    const disc = el(fixture, 'set-disc');
+    vi.spyOn(disc, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+    disc.dispatchEvent(new MouseEvent('click', { clientX: 50, clientY: 55 }));
+    expect(fixture.componentInstance.place()).toBe(0);
+    disc.dispatchEvent(new MouseEvent('click', { clientX: 5, clientY: 50 })); // en face du bras
+    expect(fixture.componentInstance.place()).toBe(1);
+  });
+
+  it('ne lance rien pour un morceau sans extrait, et accepte un set vide', () => {
     const fixture = render([item(1, null)]);
-    press(fixture, 'ArrowRight');
     press(fixture, 'Enter');
     expect(player.calls).toEqual([]);
-    expect(all(fixture, 'disc-readout')[0].textContent).toContain("Pas d'extrait");
+    fixture.componentRef.setInput('items', []);
+    fixture.detectChanges();
+    expect(strokes(el(fixture, 'bars'))).toBe(0);
   });
 });

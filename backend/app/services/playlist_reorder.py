@@ -15,7 +15,7 @@ from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistRepository
 from app.adapters.track_repository import ScoredTransition, TrackRepository
 from app.domain.reorder import OrderQuality, best_order, order_quality
-from app.services.playlist_editor import editable_playlist
+from app.services.playlist_editor import owned_playlist
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,15 +30,15 @@ class ProposedOrder:
 
 
 class PlaylistReorderer:
-    """Propose un meilleur ordre pour mes playlists (créées ici : une importée est en lecture seule)."""
+    """Propose un meilleur ordre pour mes playlists."""
 
     def __init__(self, db: Database) -> None:
         self._db = db
 
     async def propose(self, owner_id: UUID, playlist_id: UUID, bpm_tolerance: float) -> ProposedOrder:
-        """Ordre proposé et bilan ; 404 si la playlist n'est pas à moi, 409 si elle est importée."""
+        """Ordre proposé et bilan ; 404 si la playlist n'est pas à moi."""
         repo = PlaylistRepository(self._db)
-        await editable_playlist(repo, owner_id, playlist_id)
+        await owned_playlist(repo, owner_id, playlist_id)
         items = await repo.items_with_transitions(owner_id, playlist_id, bpm_tolerance)
         analysed, others = [], []
         for item in items:

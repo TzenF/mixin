@@ -1,0 +1,67 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+:host {
+  position: relative;
+}
+
+.avatar {
+  @include m.button-secondary;
+  width: t.$control-height;
+  padding: 0;
+
+  svg {
+    width: t.$space-6;
+    fill: currentColor;
+  }
+}
+
+// Panneau sous le rond, calé à droite pour ne jamais sortir de l'écran.
+ul {
+  @include m.reset-list;
+  position: absolute;
+  top: calc(100% + #{t.$space-2});
+  right: 0;
+  z-index: t.$z-topbar; // au-dessus des pages du menu, qui passent dessous sur téléphone
+  width: t.$width-tooltip;
+  padding: t.$space-2;
+  border: t.$border-width solid var(--color-border-strong);
+  border-radius: t.$radius-row;
+  background: var(--color-surface);
+  box-shadow: t.$shadow-card;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: t.$control-height;
+  padding: 0 t.$space-3;
+  border: 0;
+  border-radius: t.$radius-lg;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  @include m.focus-ring;
+
+  &:hover:not(.soon) {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+}
+
+.hint,
+.soon {
+  @include m.text-muted;
+}
+
+.error {
+  @include m.text-danger;
+  margin: 0;
+  padding: 0 t.$space-3;
+}

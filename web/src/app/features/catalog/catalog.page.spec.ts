@@ -5,7 +5,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { CatalogPage as Page, CatalogTrack } from '../../core/api/catalog.service';
 import { CatalogPage, SEARCH_DELAY_MS } from './catalog.page';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
@@ -37,13 +37,12 @@ const PENDING: CatalogTrack = {
 
 describe('CatalogPage', () => {
   let http: HttpTestingController;
-  let navigate: ReturnType<typeof vi.fn>;
+  let navigate: ReturnType<typeof vi.fn<Router['navigate']>>;
   let currentPlaylist: FakeCurrentPlaylistService;
   let player: FakeAudioPlayerService;
 
   /** Configure le module de test ; `query` simule les paramètres de l'URL. */
   function setup(query: Record<string, string> = {}): void {
-    navigate = vi.fn().mockResolvedValue(true);
     currentPlaylist = new FakeCurrentPlaylistService();
     player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
@@ -53,7 +52,7 @@ describe('CatalogPage', () => {
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: currentPlaylist },
         { provide: AudioPlayerService, useValue: player },
-        { provide: Router, useValue: { navigate } },
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
@@ -61,6 +60,8 @@ describe('CatalogPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
+    TestBed.inject(Router).navigate = navigate;
   }
 
   /** La requête en attente vers le catalogue (il ne doit y en avoir qu'une). */
@@ -288,7 +289,7 @@ describe('CatalogPage', () => {
 
     const badge = byTestId(fixture, 'fit-badge');
     expect(badge?.textContent?.trim()).toBe('↔ 3 morceaux'); // pas une place dans la playlist
-    expect(badge?.title).toContain('3 morceaux de ta playlist en cours');
+    expect(badge?.title).toContain('3 morceaux de ton set en cours');
 
     const box = byTestId<HTMLInputElement>(fixture, 'fits-only')!;
     box.checked = true;
@@ -424,7 +425,7 @@ describe('CatalogPage — inversion majeur/mineur', () => {
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: new FakeCurrentPlaylistService() },
         { provide: AudioPlayerService, useValue: new FakeAudioPlayerService() },
-        { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
@@ -432,6 +433,7 @@ describe('CatalogPage — inversion majeur/mineur', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    TestBed.inject(Router).navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
   });
 
   afterEach(() => http.verify());

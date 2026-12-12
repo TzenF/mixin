@@ -19,7 +19,7 @@ export const FAKE_PLAYLIST: PlaylistSummary = {
  * Usage : `{ provide: CurrentPlaylistService, useValue: new FakeCurrentPlaylistService() }`.
  */
 export class FakeCurrentPlaylistService {
-  readonly editable = signal<PlaylistSummary[] | null>([FAKE_PLAYLIST]);
+  readonly sets = signal<PlaylistSummary[] | null>([FAKE_PLAYLIST]);
   readonly trackIds = signal<ReadonlySet<string>>(new Set());
   private readonly selectedId = signal<string | null>(null);
   /** Morceaux ajoutés, dans l'ordre (à vérifier dans les tests). */
@@ -30,24 +30,25 @@ export class FakeCurrentPlaylistService {
   refreshCount = 0;
 
   /** La playlist en cours, comme le vrai service. */
-  readonly current = computed(
-    () => this.editable()?.find((p) => p.id === this.selectedId()) ?? null,
-  );
+  readonly current = computed(() => this.sets()?.find((p) => p.id === this.selectedId()) ?? null);
 
   /** Compte les rechargements demandés. */
   refresh(): void {
     this.refreshCount += 1;
   }
 
-  /** Change la playlist en cours. */
-  select(playlistId: string | null): void {
+  /** Change le set en cours (et ses morceaux, s'ils sont donnés). */
+  select(playlistId: string | null, trackIds?: string[]): void {
     this.selectedId.set(playlistId);
+    if (trackIds !== undefined) {
+      this.trackIds.set(new Set(trackIds));
+    }
   }
 
   /** Crée une playlist (sans requête) et la choisit. */
   create(name: string): Observable<PlaylistSummary> {
     const created = { ...FAKE_PLAYLIST, id: `new-${name}`, name };
-    this.editable.update((list) => [created, ...(list ?? [])]);
+    this.sets.update((list) => [created, ...(list ?? [])]);
     this.select(created.id);
     return of(created);
   }

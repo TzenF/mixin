@@ -66,31 +66,40 @@ describe('CurrentPlaylistService', () => {
     localStorage.clear();
   });
 
-  it('retrouve la playlist retenue et ses morceaux ; seules mes playlists créées ici sont proposées', () => {
+  it('retrouve le set retenu et ses morceaux ; les importés comptent aussi', () => {
     const service = create('mine');
     service.refresh();
     http.expectOne('/api/playlists').flush([MINE, IMPORTED]);
     http.expectOne('/api/playlists/mine').flush(detail('mine', ['t1']));
 
-    expect(service.editable()?.map((p) => p.id)).toEqual(['mine']);
+    expect(service.sets()?.map((p) => p.id)).toEqual(['mine', 'mixy']);
     expect(service.current()?.name).toBe('Set');
     expect(service.trackIds().has('t1')).toBe(true);
   });
 
-  it("oublie une playlist retenue qui n'existe plus", () => {
+  it("prend le set le plus récent si celui retenu n'existe plus, ou aucun s'il n'y en a pas", () => {
     const service = create('deleted');
     service.refresh();
-    http.expectOne('/api/playlists').flush([MINE]);
+    http.expectOne('/api/playlists').flush([IMPORTED, MINE]);
+    http.expectOne('/api/playlists/mixy').flush(detail('mixy', []));
+    expect(service.current()?.id).toBe('mixy');
 
+    service.refresh();
+    http.expectOne('/api/playlists').flush([]);
     expect(service.current()).toBeNull();
     expect(localStorage.getItem(CURRENT_PLAYLIST_KEY)).toBeNull();
+  });
+
+  it('ne redemande pas les morceaux quand on les lui donne', () => {
+    const service = create('mine');
+    service.select('mixy', ['t1']);
+    expect(service.trackIds().has('t1')).toBe(true);
   });
 
   it('ajoute un morceau à la playlist en cours', () => {
     const service = create();
     service.refresh();
-    http.expectOne('/api/playlists').flush([MINE]);
-    service.select('mine');
+    http.expectOne('/api/playlists').flush([MINE]); // le plus récent : choisi sans rien demander
     http.expectOne('/api/playlists/mine').flush(detail('mine', []));
     expect(localStorage.getItem(CURRENT_PLAYLIST_KEY)).toBe('mine');
 
@@ -125,8 +134,6 @@ describe('CurrentPlaylistService', () => {
     const service = create();
     service.refresh();
     http.expectOne('/api/playlists').flush([MINE]);
-
-    service.select('mine');
     http.expectOne('/api/playlists/mine').flush(detail('mine', []));
     expect(service.current()?.id).toBe('mine');
   });

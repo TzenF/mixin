@@ -87,6 +87,13 @@ def test_lists_my_playlists_only(
     assert mine["Importée"]["source_provider"] == "spotify"
 
 
+def test_keys_of_my_playlists_in_order(logged_in_client: TestClient, playlists: dict[str, str]) -> None:
+    keys = logged_in_client.get("/playlists/keys").json()
+    assert keys[playlists["mine"]] == ["6A", "7A", "7A", None, "12A"]
+    assert keys[playlists["imported"]] == ["6A"]
+    assert playlists["other"] not in keys
+
+
 def test_detail_lists_tracks_in_order_with_transitions(
     logged_in_client: TestClient, playlists: dict[str, str], test_prefix: str
 ) -> None:
@@ -210,8 +217,6 @@ def test_insert_a_track_at_a_position(
     assert logged_in_client.post(url, json={"track_id": e, "position": 99}).json()["position"] == 7
     assert titles() == ["E", "A", "B", "E", "C", "D", "E", "E"]
     assert logged_in_client.post(url, json={"track_id": e, "position": -1}).status_code == 422
-    imported = f"/playlists/{playlists['imported']}/items"
-    assert logged_in_client.post(imported, json={"track_id": e, "position": 0}).status_code == 409
 
 
 def test_insert_several_tracks_at_once(
@@ -238,8 +243,6 @@ def test_insert_several_tracks_at_once(
     assert unknown.status_code == 404
     assert len(_detail(logged_in_client, playlists["mine"])["items"]) == 7  # tout ou rien
     assert logged_in_client.post(url, json={"track_ids": [], "position": 0}).status_code == 422
-    imported = f"/playlists/{playlists['imported']}/items/batch"
-    assert logged_in_client.post(imported, json={"track_ids": [a], "position": 0}).status_code == 409
 
 
 def test_order_proposal(logged_in_client: TestClient, playlists: dict[str, str], test_prefix: str) -> None:
@@ -259,8 +262,6 @@ def test_order_proposal(logged_in_client: TestClient, playlists: dict[str, str],
     assert body["after"]["refused"] <= body["before"]["refused"]
     assert [s["transition"] is None for s in body["steps"]].count(False) == 1  # seul A <-> B passe
 
-    imported = logged_in_client.get(f"/playlists/{playlists['imported']}/order/proposal")
-    assert imported.status_code == 409
     assert logged_in_client.get(f"/playlists/{playlists['other']}/order/proposal").status_code == 404
     assert len(_detail(logged_in_client, playlists["mine"])["items"]) == 5  # rien n'a été modifié
 
@@ -326,8 +327,6 @@ def test_placements_in_a_playlist(
 
     other = logged_in_client.get(f"/tracks/{tid}/placements", params={"playlist": playlists["other"]})
     assert other.status_code == 404
-    imported = logged_in_client.get(f"/tracks/{tid}/placements", params={"playlist": playlists["imported"]})
-    assert imported.status_code == 409
 
 
 def test_slot_and_cut_proposal(
@@ -379,14 +378,15 @@ def test_remove_several_items_all_or_nothing(
     assert [i["position"] for i in after] == [0, 1, 2]  # positions recompactées
 
 
-def test_imported_playlists_are_read_only(
+def test_imported_playlists_are_editable_and_copied(
     logged_in_client: TestClient, playlists: dict[str, str], test_prefix: str
 ) -> None:
     imported = playlists["imported"]
     a = _track_id(test_prefix, "A")
 
-    assert logged_in_client.post(f"/playlists/{imported}/items", json={"track_id": a}).status_code == 409
-    assert logged_in_client.patch(f"/playlists/{imported}", json={"name": "x"}).status_code == 409
+    assert logged_in_client.post(f"/playlists/{imported}/items", json={"track_id": a}).status_code == 201
+    assert logged_in_client.post(f"/playlists/{imported}/undo").status_code == 204
+    assert logged_in_client.patch(f"/playlists/{imported}", json={"slot_minutes": 60}).status_code == 200
 
     copy = logged_in_client.post(f"/playlists/{imported}/copy")
     assert copy.status_code == 201
@@ -483,12 +483,6 @@ def test_reorder_refuses_a_stale_or_foreign_list(
     for wrong in (ids[:-1], [*ids, ids[0]], [*ids[:-1], other_ids[0]], []):  # manque, doublon, intrus, vide
         assert logged_in_client.put(f"/playlists/{mine}/order", json={"item_ids": wrong}).status_code == 422
     assert [i["item_id"] for i in _detail(logged_in_client, mine)["items"]] == ids  # rien n'a bougé
-    assert (
-        logged_in_client.put(
-            f"/playlists/{playlists['imported']}/order", json={"item_ids": other_ids}
-        ).status_code
-        == 409
-    )
 
 
 def test_remove_item_compacts_positions(
@@ -507,10 +501,6 @@ def test_remove_item_compacts_positions(
     assert logged_in_client.delete(f"/playlists/{mine}/items/{ids[1]}").status_code == 404  # déjà retiré
     imported_item = _detail(logged_in_client, playlists["imported"])["items"][0]["item_id"]
     assert logged_in_client.delete(f"/playlists/{mine}/items/{imported_item}").status_code == 404  # pas ici
-    assert (
-        logged_in_client.delete(f"/playlists/{playlists['imported']}/items/{imported_item}").status_code
-        == 409
-    )
 
 
 def test_order_and_removal_require_a_session(client: TestClient) -> None:

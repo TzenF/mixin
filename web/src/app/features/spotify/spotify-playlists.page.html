@@ -1,5 +1,6 @@
 <main>
-  <h1>Mes playlists Spotify</h1>
+  <p><a class="button secondary" routerLink="/playlists" data-testid="back">← Sets</a></p>
+  <h1>Importer de Spotify</h1>
 
   @if (loginError; as message) {
     <p class="error" data-testid="login-error">{{ message }}</p>
@@ -46,6 +47,33 @@
             </button>
           </div>
 
+          @if (isEdited(playlist.id)) {
+            <div data-testid="import-edited">
+              <p class="hint">
+                Tu as modifié ce set depuis son import. Réimporter remplace ses morceaux, leur ordre
+                et son nom par ceux de Spotify.
+              </p>
+              <p class="toolbar">
+                <button
+                  type="button"
+                  class="small"
+                  (click)="importPlaylist(playlist, true)"
+                  data-testid="import-replace"
+                >
+                  Remplacer mes modifications
+                </button>
+                <button
+                  type="button"
+                  class="secondary small"
+                  (click)="keepMine(playlist.id)"
+                  data-testid="import-keep"
+                >
+                  Garder les miennes
+                </button>
+              </p>
+            </div>
+          }
+
           @if (outcomeOf(playlist.id); as o) {
             <p class="result" data-testid="import-result">
               {{ o.total }} titres : {{ o.new }} nouveaux, {{ o.known }} déjà connus,
@@ -59,8 +87,5 @@
         <li class="hint" data-testid="no-playlist">Aucune playlist dont tu es propriétaire.</li>
       }
     </ul>
-    <button type="button" class="secondary" (click)="logout()" data-testid="logout">
-      Se déconnecter
-    </button>
   }
 </main>

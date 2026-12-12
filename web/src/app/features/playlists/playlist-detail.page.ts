@@ -5,13 +5,12 @@ import {
   CdkDropList,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
-import { CatalogTrack } from '../../core/api/catalog.service';
 import {
   ExportOutcome,
   PlaylistDetail,
@@ -24,9 +23,8 @@ import { AudioPlayerService } from '../../core/audio-player.service';
 import { FileDownloadService } from '../../core/file-download.service';
 import { TrackCorrectionComponent } from '../../shared/track-correction/track-correction.component';
 import { PlayButtonComponent } from '../../shared/play-button/play-button.component';
-import { PlayTransitionButtonComponent } from '../../shared/play-transition-button/play-transition-button.component';
-import { TransitionRatingComponent } from '../../shared/transition-rating/transition-rating.component';
-import { BridgeFinderComponent } from './bridge-finder/bridge-finder.component';
+import { TransitionRowComponent } from './transition-row/transition-row.component';
+import { AddPanelComponent } from './add-panel/add-panel.component';
 import { OrderProposalComponent } from './order-proposal/order-proposal.component';
 import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.component';
 import { SetDurationComponent } from './set-duration/set-duration.component';
@@ -43,6 +41,7 @@ const UNDO_LABELS: Record<UndoAction, string> = {
   add: "↶ Annuler l'ajout",
   reorder: '↶ Annuler le nouvel ordre',
   remove: '↶ Annuler le retrait',
+  import: '↶ Annuler le réimport',
   undo: '↷ Rétablir',
 };
 
@@ -59,6 +58,7 @@ type State =
   imports: [
     DatePipe,
     DecimalPipe,
+    NgTemplateOutlet,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
@@ -67,9 +67,8 @@ type State =
     EqualizerComponent,
     TrackCorrectionComponent,
     PlayButtonComponent,
-    PlayTransitionButtonComponent,
-    TransitionRatingComponent,
-    BridgeFinderComponent,
+    AddPanelComponent,
+    TransitionRowComponent,
     OrderProposalComponent,
     PlaylistCurveComponent,
     CamelotWheelComponent,
@@ -81,7 +80,7 @@ type State =
 export class PlaylistDetailPage {
   private readonly service = inject(PlaylistService);
   private readonly router = inject(Router);
-  protected readonly currentPlaylist = inject(CurrentPlaylistService);
+  private readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly files = inject(FileDownloadService);
   private readonly player = inject(AudioPlayerService);
   private readonly playlistId = inject(ActivatedRoute).snapshot.paramMap.get('playlistId') ?? '';
@@ -123,16 +122,19 @@ export class PlaylistDetailPage {
     });
   });
 
-  /** Texte du bouton « Annuler », ou null s'il n'y a rien à annuler (ou playlist importée). */
+  /** Texte du bouton « Annuler », ou null s'il n'y a rien à annuler. */
   protected readonly undoLabel = computed(() => {
-    const playlist = this.playlist();
-    return playlist?.source_provider === null && playlist.undo
-      ? UNDO_LABELS[playlist.undo.action]
-      : null;
+    const undo = this.playlist()?.undo;
+    return undo ? UNDO_LABELS[undo.action] : null;
   });
 
-  /** Morceaux de la playlist (un pont déjà présent est signalé). */
-  protected readonly trackIds = computed(
+  /** Place où le panneau ajoute : après cet élément (`after` null : en ouverture) ; null = panneau fermé. */
+  protected readonly adding = signal<{ after: number | null } | null>(null);
+  /** Bouton qui a ouvert le panneau : il reprend le focus à la fermeture. */
+  private opener: HTMLElement | null = null;
+
+  /** Morceaux du set. */
+  private readonly trackIds = computed(
     () => new Set((this.playlist()?.items ?? []).map((i) => i.track.id)),
   );
 
@@ -150,14 +152,6 @@ export class PlaylistDetailPage {
   protected readonly playingTrackId = computed(() => {
     const current = this.player.current();
     return current?.kind === 'track' && this.player.state() === 'playing' ? current.trackId : null;
-  });
-
-  /** Enchaînement qui joue, « A>B » (sa ligne coule de A vers B), ou null. */
-  protected readonly playingTransition = computed(() => {
-    const current = this.player.current();
-    return current?.kind === 'transition' && this.player.state() === 'playing'
-      ? `${current.fromId}>${current.toId}`
-      : null;
   });
 
   /** Éléments apparus au dernier rechargement (pont, chemin, retrait annulé…) : ils s'allument un instant. */
@@ -198,16 +192,36 @@ export class PlaylistDetailPage {
     this.reload();
   }
 
-  /** Après l'insertion d'un pont : nouveaux enchaînements, et playlist en cours à jour si c'est elle. */
-  protected onBridgeInserted(): void {
-    this.reload();
-    this.refreshCurrentPlaylist();
+  /** Ouvre le panneau pour ajouter après cet élément (null : en ouverture), ou le referme s'il y est déjà. */
+  protected toggleAdd(after: number | null, event: Event): void {
+    if (this.isAddingAfter(after)) {
+      this.closePanel();
+      return;
+    }
+    this.opener = event.currentTarget as HTMLElement;
+    this.adding.set({ after });
+  }
+
+  /** Vrai si le panneau ajoute à cette place. */
+  protected isAddingAfter(after: number | null): boolean {
+    const adding = this.adding();
+    return adding !== null && adding.after === after;
+  }
+
+  /** Ferme le panneau et rend le focus au bouton qui l'a ouvert. */
+  protected closePanel(): void {
+    this.adding.set(null);
+    this.opener?.focus();
+  }
+
+  /** Après un ajout depuis le panneau : nouveaux enchaînements, et le panneau passe juste après ce morceau. */
+  protected onInserted(itemId: number): void {
+    this.reload(() => this.adding.set({ after: itemId }));
   }
 
   /** Après un changement de créneau ou un retrait de morceaux : playlist rechargée. */
   protected onDurationChanged(): void {
     this.reload();
-    this.refreshCurrentPlaylist();
   }
 
   /** Après « Appliquer » sur un ordre proposé : nouveaux enchaînements. */
@@ -215,15 +229,8 @@ export class PlaylistDetailPage {
     this.reload();
   }
 
-  /** Si cette playlist est la playlist en cours, recharge la liste de ses morceaux. */
-  private refreshCurrentPlaylist(): void {
-    if (this.currentPlaylist.current()?.id === this.playlistId) {
-      this.currentPlaylist.select(this.playlistId);
-    }
-  }
-
-  /** Recharge la playlist sans afficher « Chargement… » (après un déplacement ou un retrait). */
-  private reload(): void {
+  /** Recharge la playlist sans afficher « Chargement… », puis appelle `then` ; l'ouvrir en fait le set en cours. */
+  private reload(then?: () => void): void {
     this.service.get(this.playlistId).subscribe({
       next: (playlist) => {
         this.reordering = false;
@@ -236,6 +243,15 @@ export class PlaylistDetailPage {
           ),
         );
         this.state.set({ kind: 'ready', playlist });
+        this.currentPlaylist.select(
+          this.playlistId,
+          playlist.items.map((i) => i.track.id),
+        );
+        const after = this.adding()?.after ?? null;
+        if (after !== null && !playlist.items.some((i) => i.item_id === after)) {
+          this.adding.set(null); // le morceau d'avant a été retiré : la place n'existe plus
+        }
+        then?.();
       },
       error: (err: HttpErrorResponse) => {
         this.reordering = false;
@@ -253,12 +269,7 @@ export class PlaylistDetailPage {
     });
   }
 
-  /** Ouvre les suggestions d'enchaînement après ce morceau. */
-  protected openSuggestions(track: CatalogTrack): void {
-    void this.router.navigate(['/suggestions', track.id], { queryParams: { scope: 'all' } });
-  }
-
-  /** Renomme la playlist (playlists créées ici seulement). */
+  /** Renomme la playlist. */
   protected rename(nameInput: HTMLInputElement): void {
     const name = nameInput.value.trim();
     if (name === '') {
@@ -332,10 +343,7 @@ export class PlaylistDetailPage {
   protected removeItem(item: PlaylistItem): void {
     this.actionError.set(null);
     this.service.removeItem(this.playlistId, item.item_id).subscribe({
-      next: () => {
-        this.reload();
-        this.refreshCurrentPlaylist();
-      },
+      next: () => this.reload(),
       error: (err: HttpErrorResponse) => this.fail(err, 'Impossible de retirer ce morceau.'),
     });
   }
@@ -344,10 +352,7 @@ export class PlaylistDetailPage {
   protected undo(): void {
     this.actionError.set(null);
     this.service.undo(this.playlistId).subscribe({
-      next: () => {
-        this.reload();
-        this.refreshCurrentPlaylist();
-      },
+      next: () => this.reload(),
       error: (err: HttpErrorResponse) => {
         this.fail(err, "Impossible d'annuler.");
         this.reload();
@@ -392,12 +397,7 @@ export class PlaylistDetailPage {
     });
   }
 
-  /** Fait de cette playlist la playlist en cours. */
-  protected makeCurrent(): void {
-    this.currentPlaylist.select(this.playlistId);
-  }
-
-  /** Duplique la playlist et ouvre la copie (une importée devient ainsi modifiable). */
+  /** Duplique la playlist et ouvre la copie. */
   protected duplicate(): void {
     this.service.copy(this.playlistId).subscribe({
       next: (copy) => {

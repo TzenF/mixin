@@ -1,17 +1,23 @@
-import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../../core/api/api-error';
 import { Bridge, CatalogService, SetPath } from '../../../core/api/catalog.service';
 import { PlaylistService } from '../../../core/api/playlist.service';
 import { describeTransition } from '../../../shared/key-moves';
-import { PlayButtonComponent } from '../../../shared/play-button/play-button.component';
+import { PickRowComponent, PickTrack } from '../pick-row/pick-row.component';
 
 type State =
-  | { kind: 'closed' }
-  | { kind: 'loading' }
-  | { kind: 'ready'; bridges: Bridge[] }
-  | { kind: 'error'; message: string };
+  { kind: 'loading' } | { kind: 'ready'; bridges: Bridge[] } | { kind: 'error'; message: string };
 
 type PathState =
   | { kind: 'idle' }
@@ -19,13 +25,13 @@ type PathState =
   | { kind: 'ready'; paths: SetPath[] }
   | { kind: 'error'; message: string };
 
-/**
- * « Trouver un pont » : propose un morceau à insérer entre A et B. Sur un enchaînement refusé, propose aussi un chemin
- * quand aucun pont n'existe ; sur un enchaînement qui passe déjà, simple petit bouton « + Pont », sans chemin.
- */
+/** Nombre de ponts proposés. */
+const MAX_BRIDGES = 15;
+
+/** Les morceaux qui passent entre A et B ; sans pont sur un enchaînement refusé, propose un chemin de plusieurs morceaux. */
 @Component({
   selector: 'app-bridge-finder',
-  imports: [DecimalPipe, PlayButtonComponent],
+  imports: [PickRowComponent],
   templateUrl: './bridge-finder.component.html',
   styleUrl: './bridge-finder.component.scss',
 })
@@ -38,14 +44,14 @@ export class BridgeFinderComponent {
   readonly toId = input.required<string>();
   /** Place du morceau B dans la playlist : le pont y est inséré, B descend d'une place. */
   readonly position = input.required<number>();
-  /** Vrai si A → B passe déjà : bouton discret, et pas de recherche de chemin. */
+  /** Vrai si A → B passe déjà : pas de recherche de chemin. */
   readonly compatible = input(false);
   /** Morceaux déjà dans la playlist (signalés, pas cachés). */
   readonly playlistTrackIds = input<ReadonlySet<string>>(new Set());
-  /** Émis après l'insertion d'un pont : la playlist est à recharger. */
-  readonly inserted = output<void>();
+  /** Émis après l'insertion : `item_id` du (dernier) morceau inséré ; la playlist est à recharger. */
+  readonly inserted = output<number>();
 
-  protected readonly state = signal<State>({ kind: 'closed' });
+  protected readonly state = signal<State>({ kind: 'loading' });
   /** Chemins de plusieurs morceaux, cherchés seulement quand aucun pont n'existe. */
   protected readonly pathState = signal<PathState>({ kind: 'idle' });
   /** Chercher aussi hors de « mes morceaux » (Explorer compris). */
@@ -59,8 +65,11 @@ export class BridgeFinderComponent {
     return s.kind === 'ready'
       ? s.bridges.map((bridge) => ({
           bridge,
-          incoming: describeTransition(bridge.incoming).text,
-          outgoing: describeTransition(bridge.outgoing).text,
+          track: { ...bridge, id: bridge.track_id, noPreview: false } satisfies PickTrack,
+          notes: [
+            `Avant : ${describeTransition(bridge.incoming).text}`,
+            `Après : ${describeTransition(bridge.outgoing).text}`,
+          ],
           inPlaylist: this.playlistTrackIds().has(bridge.track_id),
         }))
       : [];
@@ -73,7 +82,10 @@ export class BridgeFinderComponent {
       ? s.paths.map((path) => ({
           path,
           tracks: path.tracks.map((track) => ({
-            track,
+            track: {
+              ...track,
+              noPreview: track.analysis_status === 'no_preview',
+            } satisfies PickTrack,
             inPlaylist: this.playlistTrackIds().has(track.id),
           })),
           steps: path.steps.map((step) => describeTransition(step.transition).text),
@@ -93,27 +105,29 @@ export class BridgeFinderComponent {
     return s.kind === 'error' ? s.message : null;
   });
 
-  /** Ouvre la liste des ponts (ou la referme). */
-  protected toggle(): void {
-    if (this.state().kind === 'closed') {
-      this.search();
-    } else {
-      this.state.set({ kind: 'closed' });
-    }
+  constructor() {
+    // Une autre place (ou le morceau qu'on vient d'insérer) : nouvelle recherche, la précédente est abandonnée.
+    effect((onCleanup) => {
+      this.fromId();
+      this.toId();
+      const scope = this.everywhere() ? 'all' : 'mine';
+      const request = untracked(() => this.search(scope));
+      onCleanup(() => request.unsubscribe());
+    });
   }
 
   /** Cherche aussi dans tout le catalogue, ou seulement dans mes morceaux. */
   protected setEverywhere(value: boolean): void {
     this.everywhere.set(value);
-    this.search();
   }
 
   /** Insère le pont entre A et B. */
   protected insert(bridge: Bridge): void {
     this.inserting.set(true);
-    this.playlists
-      .addTrack(this.playlistId(), bridge.track_id, this.position())
-      .subscribe({ next: () => this.done(), error: (err: HttpErrorResponse) => this.failed(err) });
+    this.playlists.addTrack(this.playlistId(), bridge.track_id, this.position()).subscribe({
+      next: (item) => this.done(item.item_id),
+      error: (err: HttpErrorResponse) => this.failed(err),
+    });
   }
 
   /** Insère tous les morceaux du chemin entre A et B. */
@@ -125,7 +139,10 @@ export class BridgeFinderComponent {
         path.tracks.map((t) => t.id),
         this.position(),
       )
-      .subscribe({ next: () => this.done(), error: (err: HttpErrorResponse) => this.failed(err) });
+      .subscribe({
+        next: (items) => this.done(items[items.length - 1].item_id),
+        error: (err: HttpErrorResponse) => this.failed(err),
+      });
   }
 
   /** Cherche des chemins de plusieurs morceaux (même portée que les ponts). */
@@ -141,12 +158,10 @@ export class BridgeFinderComponent {
     });
   }
 
-  /** Après une insertion réussie : tout se referme et la page recharge la playlist. */
-  private done(): void {
+  /** Après une insertion réussie : la page recharge la playlist, puis place le panneau après ce morceau. */
+  private done(itemId: number): void {
     this.inserting.set(false);
-    this.state.set({ kind: 'closed' });
-    this.pathState.set({ kind: 'idle' });
-    this.inserted.emit();
+    this.inserted.emit(itemId);
   }
 
   /** Après un échec d'insertion. */
@@ -158,11 +173,11 @@ export class BridgeFinderComponent {
     });
   }
 
-  /** Charge les meilleurs ponts. */
-  private search(): void {
+  /** Charge les meilleurs ponts, dans mes morceaux ou partout. */
+  private search(scope: 'mine' | 'all'): Subscription {
     this.state.set({ kind: 'loading' });
     this.pathState.set({ kind: 'idle' });
-    this.catalog.bridges(this.fromId(), this.toId(), this.everywhere() ? 'all' : 'mine').subscribe({
+    return this.catalog.bridges(this.fromId(), this.toId(), scope, MAX_BRIDGES).subscribe({
       next: (bridges) => this.state.set({ kind: 'ready', bridges }),
       error: (err: HttpErrorResponse) =>
         this.state.set({

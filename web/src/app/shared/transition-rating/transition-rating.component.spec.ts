@@ -104,4 +104,28 @@ describe('TransitionRatingComponent', () => {
     fixture.detectChanges();
     expect(el(fixture, 'rating-invite')).toBeNull();
   });
+
+  it('« après l’écoute » : rien avant, les boutons ensuite, et ma note reste lisible', async () => {
+    const fixture = await render();
+    fixture.componentRef.setInput('afterListening', true);
+    fixture.detectChanges();
+    expect(el(fixture, 'transition-rating')).toBeNull();
+
+    player.lastFinished.set({ fromId: 'a', toId: 'b' });
+    await fixture.whenStable();
+    expect(el(fixture, 'transition-rating')).not.toBeNull();
+    player.lastFinished.set(null); // autre chose joue : on peut encore noter
+    await fixture.whenStable();
+    expect(el(fixture, 'transition-rating')).not.toBeNull();
+  });
+
+  it('« après l’écoute » : ma note déjà donnée se rouvre au clic', async () => {
+    const fixture = await render({ rating: 4, comment: null });
+    fixture.componentRef.setInput('afterListening', true);
+    fixture.detectChanges();
+    expect(el(fixture, 'rating-given')?.textContent).toContain('Ma note : 4/5');
+    el(fixture, 'rating-given')!.click();
+    fixture.detectChanges();
+    expect(pressed(fixture)).toBe('4');
+  });
 });

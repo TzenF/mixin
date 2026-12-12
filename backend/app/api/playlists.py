@@ -40,7 +40,7 @@ PlaylistName = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 
 
 class PlaylistSummary(BaseModel):
-    """Une playlist ; source_provider null = créée ici, sinon importée (lecture seule)."""
+    """Une playlist ; source_provider null = créée ici, sinon importée."""
 
     id: UUID
     name: str
@@ -69,7 +69,7 @@ class SpotifyExport(BaseModel):
 
 
 class UndoOut(BaseModel):
-    """Dernière modification annulable : 'add', 'reorder', 'remove', ou 'undo' (annuler = rétablir)."""
+    """Dernière modification annulable : 'add', 'reorder', 'remove', 'import', ou 'undo' (= rétablir)."""
 
     action: str
     saved_at: datetime
@@ -87,6 +87,12 @@ class PlaylistDetail(PlaylistSummary):
 async def list_playlists(playlists: Playlists, user_id: CurrentUser) -> list[PlaylistSummary]:
     """Mes playlists (créées ici ou importées), les plus récemment modifiées d'abord."""
     return [PlaylistSummary(**asdict(p)) for p in await playlists.list_for_owner(user_id)]
+
+
+@router.get("/keys")
+async def list_playlist_keys(playlists: Playlists, user_id: CurrentUser) -> dict[UUID, list[str | None]]:
+    """Tonalités de chacune de mes playlists, dans l'ordre (les couleurs des disques de l'accueil)."""
+    return await playlists.keys_for_owner(user_id)
 
 
 @router.get("/{playlist_id}")
@@ -162,7 +168,7 @@ class PlaylistChanges(BaseModel):
 async def update_playlist(
     playlist_id: UUID, body: PlaylistChanges, editor: Editor, user_id: CurrentUser
 ) -> PlaylistSummary:
-    """Renomme une de mes playlists, ou change son créneau et sa part jouée ; 409 si elle est importée."""
+    """Renomme une de mes playlists, ou change son créneau et sa part jouée."""
     changes = {field: getattr(body, field) for field in body.model_fields_set}
     if changes.get("name", "") is None or ("played_percent" in changes and changes["played_percent"] is None):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Ce réglage ne peut pas être vide")
@@ -186,7 +192,7 @@ async def propose_cut(
     cutter: Annotated[SetCutter, Depends(get_set_cutter)],
     user_id: CurrentUser,
 ) -> CutProposalOut:
-    """Quels morceaux retirer pour tenir le créneau (rien sans créneau) ; 404 si pas à moi, 409 importée."""
+    """Quels morceaux retirer pour tenir le créneau (rien sans créneau) ; 404 si pas à moi."""
     p = await cutter.propose(user_id, playlist_id, DEFAULT_BPM_TOLERANCE)
     return CutProposalOut(
         remove_item_ids=p.remove_item_ids,
@@ -222,7 +228,7 @@ async def delete_playlist(playlist_id: UUID, editor: Editor, user_id: CurrentUse
 
 @router.post("/{playlist_id}/items", status_code=status.HTTP_201_CREATED)
 async def add_track(playlist_id: UUID, body: TrackToAdd, editor: Editor, user_id: CurrentUser) -> AddedItem:
-    """Ajoute un morceau (en fin, ou à `position`) ; 409 si playlist importée, 404 si morceau inconnu."""
+    """Ajoute un morceau (en fin, ou à `position`) ; 404 si morceau inconnu."""
     item_id, position = await editor.add_track(user_id, playlist_id, body.track_id, body.position)
     return AddedItem(item_id=item_id, position=position)
 
@@ -231,7 +237,7 @@ async def add_track(playlist_id: UUID, body: TrackToAdd, editor: Editor, user_id
 async def insert_tracks(
     playlist_id: UUID, body: TracksToInsert, editor: Editor, user_id: CurrentUser
 ) -> list[AddedItem]:
-    """Insère plusieurs morceaux d'un coup (tout ou rien) ; 409 si importée, 404 si morceau inconnu."""
+    """Insère plusieurs morceaux d'un coup (tout ou rien) ; 404 si morceau inconnu."""
     added = await editor.insert_tracks(user_id, playlist_id, body.track_ids, body.position)
     return [AddedItem(item_id=item_id, position=position) for item_id, position in added]
 
@@ -286,7 +292,7 @@ async def propose_order(
     reorderer: Annotated[PlaylistReorderer, Depends(get_playlist_reorderer)],
     user_id: CurrentUser,
 ) -> OrderProposal:
-    """Propose l'ordre qui enchaîne le mieux (ouverture comprise) ; 404 si pas à moi, 409 si importée."""
+    """Propose l'ordre qui enchaîne le mieux (ouverture comprise) ; 404 si pas à moi."""
     proposal = await reorderer.propose(user_id, playlist_id, DEFAULT_BPM_TOLERANCE)
     transitions = len(proposal.steps)
     return OrderProposal(
@@ -343,7 +349,7 @@ async def export_to_spotify(
     connection: Annotated[SpotifyConnection, Depends(get_spotify_connection)],
     exporter: Annotated[PlaylistExporter, Depends(get_playlist_exporter)],
 ) -> ExportOutcome:
-    """Exporte la playlist vers Spotify (privée) ou met à jour l'export précédent ; 409 si importée."""
+    """Exporte la playlist vers Spotify (privée) ou met à jour l'export précédent."""
     result = await exporter.export(user_id, playlist_id, await connection.access_token(user_id))
     return ExportOutcome(
         url=result.url,

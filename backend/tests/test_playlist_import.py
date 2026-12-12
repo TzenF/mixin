@@ -11,7 +11,8 @@ from app.adapters.playlist_repository import PlaylistRepository
 from app.adapters.track_repository import TrackRepository
 from app.config import get_settings
 from app.domain.music_provider import MusicProviderError, ProviderPlaylist, ProviderTrack
-from app.services.playlist_import import PlaylistImporter
+from app.services.playlist_editor import PlaylistEditor
+from app.services.playlist_import import PlaylistEditedError, PlaylistImporter
 from tests.conftest import requires_services
 
 pytestmark = [pytest.mark.anyio, requires_services]
@@ -212,3 +213,41 @@ async def test_import_analyses_a_track_of_a_top_that_was_not_analysed(
     assert (result.stats.new, result.stats.known, result.stats.queued) == (0, 1, 1)
     assert queue.enqueued == [str(top)]  # même ISRC : c'est le morceau du top, désormais à moi
     assert _count("SELECT count(*) FROM track WHERE id = %(id)s AND analysis_status = 'pending'", {"id": top})
+
+
+async def test_reimport_of_an_edited_playlist_needs_a_confirmation_and_can_be_undone(
+    db: Database, user_id: uuid.UUID, test_prefix: str
+) -> None:
+    source = ProviderPlaylist("pl1", "vib", 2, [_track(test_prefix, 0), _track(test_prefix, 1)])
+    importer, queue = _importer(db, source)
+    playlist_id = (await importer.import_playlist(user_id, "jeton", "pl1")).playlist_id
+    playlists = PlaylistRepository(db)
+    first, second = await playlists.track_ids(playlist_id)
+
+    editor = PlaylistEditor(db, queue)
+    await editor.remove_item(user_id, playlist_id, (await playlists.item_ids(playlist_id))[0])
+    with pytest.raises(PlaylistEditedError):
+        await importer.import_playlist(user_id, "jeton", "pl1")
+    assert await playlists.track_ids(playlist_id) == [second]  # rien n'a été remplacé
+
+    await importer.import_playlist(user_id, "jeton", "pl1", replace=True)
+    assert await playlists.track_ids(playlist_id) == [first, second]
+    undo = await playlists.undo_info(playlist_id)
+    assert undo is not None and undo.action == "import"
+    await importer.import_playlist(user_id, "jeton", "pl1")  # plus rien à perdre : pas de confirmation
+
+    await importer.import_playlist(user_id, "jeton", "pl1", replace=True)
+    await editor.remove_item(user_id, playlist_id, (await playlists.item_ids(playlist_id))[0])
+    await importer.import_playlist(user_id, "jeton", "pl1", replace=True)
+    await editor.undo(user_id, playlist_id)
+    assert await playlists.track_ids(playlist_id) == [second]  # mes modifications sont revenues
+
+
+async def test_changing_the_source_of_an_unedited_import_needs_no_confirmation(
+    db: Database, user_id: uuid.UUID, test_prefix: str
+) -> None:
+    importer, _ = _importer(db, ProviderPlaylist("pl1", "vib", 1, [_track(test_prefix, 0)]))
+    playlist_id = (await importer.import_playlist(user_id, "jeton", "pl1")).playlist_id
+    importer, _ = _importer(db, ProviderPlaylist("pl1", "vib v2", 1, [_track(test_prefix, 1)]))
+
+    assert (await importer.import_playlist(user_id, "jeton", "pl1")).playlist_id == playlist_id

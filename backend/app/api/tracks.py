@@ -302,7 +302,7 @@ async def placements(
     db: Annotated[Database, Depends(get_db)],
     user_id: CurrentUser,
 ) -> list[PlacementOut]:
-    """Où insérer ce morceau dans ma playlist (au plus 5 places) ; 404 si pas à moi, 409 si importée."""
+    """Où insérer ce morceau dans ma playlist (au plus 5 places) ; 404 si pas à moi."""
     found = await PlacementFinder(db).placements(user_id, playlist, track_id, DEFAULT_BPM_TOLERANCE)
     return [
         PlacementOut(

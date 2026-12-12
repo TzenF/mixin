@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { CatalogTrack } from '../../core/api/catalog.service';
-import { PlaylistDetail, Transition } from '../../core/api/playlist.service';
+import { PlaylistDetail, PlaylistItem, Transition } from '../../core/api/playlist.service';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistDetailPage } from './playlist-detail.page';
 import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.component';
@@ -179,14 +179,25 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'undo').length).toBe(0); // rien à annuler
   });
 
-  it('signale une playlist importée et ouvre les suggestions d’un morceau', async () => {
-    const fixture = await render((req) => req.flush({ ...PLAYLIST, source_provider: 'spotify' }));
+  it('signale une playlist importée, modifiable comme les autres', async () => {
+    const undo = { action: 'import' as const, saved_at: '2026-12-12T10:00:00Z' };
+    const fixture = await render((req) =>
+      req.flush({ ...PLAYLIST, source_provider: 'spotify', undo }),
+    );
 
-    expect(all(fixture, 'imported')[0].textContent).toContain('lecture seule');
-    all(fixture, 'open-suggestions')[1].click();
-    expect(navigate).toHaveBeenCalledWith(['/suggestions', 't2'], {
-      queryParams: { scope: 'all' },
-    });
+    expect(all(fixture, 'imported')[0].textContent).toContain('Importé de Spotify');
+    expect(all(fixture, 'undo')[0].textContent).toContain('Annuler le réimport');
+    for (const id of ['rename', 'export-spotify', 'move-handle', 'remove-item', 'add-here']) {
+      expect([id, all(fixture, id).length > 0]).toEqual([id, true]);
+    }
+  });
+
+  it('ouvrir un set en fait le set en cours', async () => {
+    await render((req) => req.flush(PLAYLIST));
+    const current = TestBed.inject(CurrentPlaylistService) as unknown as FakeCurrentPlaylistService;
+    current.sets.set([PLAYLIST]);
+    expect(current.current()?.id).toBe('set');
+    expect(current.trackIds().has('t2')).toBe(true);
   });
 
   it('gère une playlist inconnue', async () => {
@@ -215,17 +226,10 @@ describe('PlaylistDetailPage', () => {
     );
   });
 
-  it('une importée ne se renomme pas mais se duplique pour être modifiée', async () => {
-    const fixture = await render((req) => req.flush({ ...PLAYLIST, source_provider: 'spotify' }));
-    expect(all(fixture, 'rename').length).toBe(0);
-    expect(all(fixture, 'make-current').length).toBe(0);
-
-    const duplicate = all(fixture, 'duplicate')[0];
-    expect(duplicate.textContent).toContain('Dupliquer pour modifier');
-    duplicate.click();
-    http
-      .expectOne('/api/playlists/set/copy')
-      .flush({ ...PLAYLIST, id: 'copy', source_provider: null });
+  it('duplique le set et ouvre la copie', async () => {
+    const fixture = await render((req) => req.flush(PLAYLIST));
+    all(fixture, 'duplicate')[0].click();
+    http.expectOne('/api/playlists/set/copy').flush({ ...PLAYLIST, id: 'copy' });
 
     expect(navigate).toHaveBeenCalledWith(['/playlists', 'copy']);
   });
@@ -390,47 +394,54 @@ describe('PlaylistDetailPage', () => {
     ]);
   });
 
-  it("n'affiche pas « Annuler » sur une importée", async () => {
-    const undo = { action: 'add' as const, saved_at: '2026-10-26T10:00:00Z' };
-    const fixture = await render((req) =>
-      req.flush({ ...PLAYLIST, source_provider: 'spotify', undo }),
-    );
-    expect(all(fixture, 'undo').length).toBe(0);
-  });
-
-  it('propose un pont sur chaque enchaînement (discret s’il passe), et recharge après l’insertion', async () => {
+  it('ajoute un morceau à la place choisie, puis se place juste après lui', async () => {
     const fixture = await render((req) => req.flush(PLAYLIST));
-    expect(all(fixture, 'find-bridge').map((b) => b.textContent?.trim())).toEqual([
-      '+ Pont',
-      'Trouver un pont',
-    ]);
+    // En ouverture, entre chaque paire, en fin.
+    expect(all(fixture, 'add-here').length).toBe(4);
 
-    all(fixture, 'find-bridge')[1].click();
-    const search = http.expectOne((r) => r.url === '/api/tracks/t2/bridges/t3');
-    search.flush([
-      {
-        track_id: 'p1',
-        title: 'Pont',
-        artists: [],
-        bpm: 124.5,
-        camelot: '6A',
-        score: 0.8,
-        favorite: false,
-        mine: true,
-        incoming: GOOD,
-        incoming_score: 0.9,
-        outgoing: GOOD,
-        outgoing_score: 0.8,
-      },
-    ]);
+    all(fixture, 'add-here')[2].click();
     fixture.detectChanges();
-    await fixture.whenStable();
+    expect(all(fixture, 'panel-place')[0].textContent).toContain(
+      'Entre Rock That Body et Trop rapide',
+    );
+    http
+      .expectOne((r) => r.url === '/api/tracks/t2/bridges/t3')
+      .flush([
+        {
+          track_id: 'p1',
+          title: 'Pont',
+          artists: [],
+          bpm: 124.5,
+          camelot: '6A',
+          score: 0.8,
+          favorite: false,
+          mine: true,
+          incoming: GOOD,
+          incoming_score: 0.9,
+          outgoing: GOOD,
+          outgoing_score: 0.8,
+        },
+      ]);
+    fixture.detectChanges();
     all(fixture, 'insert-bridge')[0].click();
     const insert = http.expectOne('/api/playlists/set/items');
     expect(insert.request.body).toEqual({ track_id: 'p1', position: 2 });
     insert.flush({ item_id: 9, position: 2 });
 
-    http.expectOne('/api/playlists/set').flush(PLAYLIST); // enchaînements recalculés
+    const added: PlaylistItem = {
+      ...PLAYLIST.items[0],
+      item_id: 9,
+      track: { ...PLAYLIST.items[0].track, id: 'p1', title: 'Pont' },
+    };
+    const [a, b, c] = PLAYLIST.items;
+    http.expectOne('/api/playlists/set').flush({ ...PLAYLIST, items: [a, b, added, c] });
+    fixture.detectChanges();
+    expect(all(fixture, 'panel-place')[0].textContent).toContain('Entre Pont et Trop rapide');
+    http.expectOne((r) => r.url === '/api/tracks/p1/bridges/t3').flush([]);
+
+    all(fixture, 'close-panel')[0].click();
+    fixture.detectChanges();
+    expect(all(fixture, 'panel-place').length).toBe(0);
   });
 
   it('propose un ordre sur une playlist modifiable, et recharge après « Appliquer »', async () => {
@@ -451,20 +462,6 @@ describe('PlaylistDetailPage', () => {
     http.expectOne('/api/playlists/set/order').flush(null);
 
     http.expectOne('/api/playlists/set').flush(PLAYLIST);
-  });
-
-  it('une importée ne se réordonne pas et ne se modifie pas', async () => {
-    const fixture = await render((req) => req.flush({ ...PLAYLIST, source_provider: 'spotify' }));
-
-    const dropList = fixture.debugElement
-      .query(By.directive(CdkDropList))
-      .injector.get(CdkDropList);
-    expect(dropList.disabled).toBe(true);
-    expect(all(fixture, 'remove-item').length).toBe(0);
-    expect((fixture.nativeElement as HTMLElement).querySelector('.handle')).toBeNull();
-    const curve = fixture.debugElement.query(By.directive(PlaylistCurveComponent))
-      .componentInstance as PlaylistCurveComponent;
-    expect(curve.editable()).toBe(false);
   });
 
   it('exporte vers Spotify et affiche le bilan et le lien', async () => {
@@ -496,7 +493,7 @@ describe('PlaylistDetailPage', () => {
     expect(button.textContent).toContain('Mettre à jour sur Spotify');
   });
 
-  it("propose « Mettre à jour » si elle est déjà exportée, et n'exporte pas une importée", async () => {
+  it('propose « Mettre à jour » si elle est déjà exportée', async () => {
     const exported = await render((req) =>
       req.flush({
         ...PLAYLIST,
@@ -508,9 +505,6 @@ describe('PlaylistDetailPage', () => {
     );
     expect(all(exported, 'export-spotify')[0].textContent).toContain('Mettre à jour sur Spotify');
     expect(all(exported, 'spotify-export')[0].textContent).toContain('Exportée le 16/10/2026');
-
-    const imported = await render((req) => req.flush({ ...PLAYLIST, source_provider: 'spotify' }));
-    expect(all(imported, 'export-spotify').length).toBe(0);
   });
 
   it("affiche l'erreur Spotify sans quitter la page (session Spotify expirée)", async () => {
@@ -570,16 +564,17 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'listen-disclaimer').length).toBe(0);
   });
 
-  it('propose de noter chaque enchaînement, avec ma note si elle existe', async () => {
+  it('montre ma note d’un enchaînement si elle existe', async () => {
     const items = [
       { ...PLAYLIST.items[0], my_rating: { rating: 4, comment: null } },
       ...PLAYLIST.items.slice(1),
     ];
     const fixture = await render((req) => req.flush({ ...PLAYLIST, items }));
 
-    const ratings = all(fixture, 'transition-rating');
-    expect(ratings.length).toBe(2); // pas après le dernier morceau
-    expect(ratings[0].querySelector('[aria-pressed="true"]')?.textContent?.trim()).toBe('4');
-    expect(ratings[1].querySelector('[aria-pressed="true"]')).toBeNull();
+    // Les boutons 1 à 5 n'apparaissent qu'après l'écoute : seule ma note déjà donnée se voit.
+    expect(all(fixture, 'transition-rating').length).toBe(0);
+    expect(all(fixture, 'rating-given').map((r) => r.textContent?.trim())).toEqual([
+      'Ma note : 4/5',
+    ]);
   });
 });

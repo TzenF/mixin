@@ -1,0 +1,34 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: t.$space-3;
+  padding: t.$space-2 0;
+  font-size: t.$font-size-sm;
+}
+
+.what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: t.$font-weight-bold;
+}
+
+.meta {
+  @include m.meta-line;
+}
+
+.key {
+  @include m.key-pill;
+}
+
+.note {
+  @include m.text-muted;
+}

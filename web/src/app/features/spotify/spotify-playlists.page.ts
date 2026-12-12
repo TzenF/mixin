@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { ImportOutcome, SpotifyPlaylist, SpotifyService } from '../../core/api/spotify.service';
 
 type State =
@@ -14,6 +14,7 @@ type State =
 /** Avancement de l'import d'une playlist. */
 type ImportState =
   | { kind: 'importing' }
+  | { kind: 'edited' }
   | { kind: 'done'; outcome: ImportOutcome }
   | { kind: 'error'; message: string };
 
@@ -25,15 +26,15 @@ const LOGIN_ERRORS: Record<string, string> = {
 };
 const LOGIN_ERROR_DEFAULT = 'La connexion à Spotify a été interrompue : recommence.';
 
-/** Page « Mes playlists Spotify » : connexion à Spotify, liste des playlists et import. */
+/** Page « Importer de Spotify » : connexion à Spotify, liste des playlists et import. */
 @Component({
   selector: 'app-spotify-playlists-page',
+  imports: [RouterLink],
   templateUrl: './spotify-playlists.page.html',
   styleUrl: './spotify-playlists.page.scss',
 })
 export class SpotifyPlaylistsPage {
   private readonly spotify = inject(SpotifyService);
-  private readonly auth = inject(AuthService);
 
   protected readonly loginUrl = SPOTIFY_LOGIN_URL;
   protected readonly state = signal<State>({ kind: 'loading' });
@@ -71,15 +72,19 @@ export class SpotifyPlaylistsPage {
     });
   }
 
-  /** Importe une playlist, puis affiche son bilan sur sa ligne. */
-  protected importPlaylist(playlist: SpotifyPlaylist): void {
+  /** Importe une playlist, puis affiche son bilan ; `replace` accepte de perdre mes modifications. */
+  protected importPlaylist(playlist: SpotifyPlaylist, replace = false): void {
     this.setImport(playlist.id, { kind: 'importing' });
-    this.spotify.importPlaylist(playlist.id).subscribe({
+    this.spotify.importPlaylist(playlist.id, replace).subscribe({
       next: (outcome) => {
         this.setImport(playlist.id, { kind: 'done', outcome });
         this.markImported(playlist.id);
       },
       error: (err: HttpErrorResponse) => {
+        if (err.status === 409) {
+          this.setImport(playlist.id, { kind: 'edited' });
+          return;
+        }
         if (err.status === 401) {
           this.state.set({ kind: 'disconnected' });
         }
@@ -91,20 +96,19 @@ export class SpotifyPlaylistsPage {
     });
   }
 
-  /** Ferme la session et revient à l'écran de connexion. */
-  protected logout(): void {
-    this.auth.logout().subscribe({
-      next: () => {
-        this.imports.set({});
-        this.state.set({ kind: 'disconnected' });
-      },
-      error: (err: HttpErrorResponse) => this.onError(err, 'Déconnexion impossible.'),
-    });
-  }
-
   /** Indique si l'import de cette playlist est en cours. */
   protected isImporting(playlistId: string): boolean {
     return this.imports()[playlistId]?.kind === 'importing';
+  }
+
+  /** Vrai si cette playlist a été modifiée ici : la réimporter demande une confirmation. */
+  protected isEdited(playlistId: string): boolean {
+    return this.imports()[playlistId]?.kind === 'edited';
+  }
+
+  /** Garde mes modifications : la question disparaît, rien n'est réimporté. */
+  protected keepMine(playlistId: string): void {
+    this.imports.update(({ [playlistId]: _, ...others }) => others);
   }
 
   /** Bilan du dernier import de cette playlist, ou null. */

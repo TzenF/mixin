@@ -3,12 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CatalogTrack } from '../../core/api/catalog.service';
-import {
-  PlaylistDetail,
-  PlaylistItem,
-  PlaylistSummary,
-  Transition,
-} from '../../core/api/playlist.service';
+import { PlaylistDetail, PlaylistItem, Transition } from '../../core/api/playlist.service';
+import { AudioPlayerService } from '../../core/audio-player.service';
+import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 import {
   FAKE_PLAYLIST,
@@ -56,10 +53,14 @@ function item(id: number, refused: boolean): PlaylistItem {
 describe('HomePage', () => {
   let http: HttpTestingController;
   let currentPlaylist: FakeCurrentPlaylistService;
+  let player: FakeAudioPlayerService;
 
-  /** Affiche l'accueil (la session est demandée tout de suite). */
+  const VIB = { ...FAKE_PLAYLIST, id: 'vib', name: 'Vib', track_count: 3 };
+
+  /** Affiche l'accueil ; la session, les couleurs et les analyses en attente sont demandées. */
   function render(): ComponentFixture<HomePage> {
     currentPlaylist = new FakeCurrentPlaylistService();
+    player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [
@@ -67,6 +68,7 @@ describe('HomePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: currentPlaylist },
+        { provide: AudioPlayerService, useValue: player },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -75,92 +77,126 @@ describe('HomePage', () => {
     return fixture;
   }
 
-  /** Élément portant ce data-testid, ou null. */
-  function byTestId(fixture: ComponentFixture<HomePage>, id: string): HTMLElement | null {
-    return (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`);
+  /** Éléments portant ce data-testid. */
+  function all(fixture: ComponentFixture<HomePage>, id: string): HTMLElement[] {
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(`[data-testid="${id}"]`),
+    );
   }
 
-  /** Playlist de test complète, avec ses morceaux. */
-  function detail(id: string, name: string, items: PlaylistItem[]): PlaylistDetail {
-    return { ...FAKE_PLAYLIST, id, name, items, spotify_export: null, undo: null };
-  }
-
-  /** Répond à la session (connectée), à mes playlists et au compte des analyses en attente. */
-  function connect(
-    fixture: ComponentFixture<HomePage>,
-    playlists: PlaylistSummary[],
-    pending = 0,
-  ): void {
+  /** Répond à la session (connectée), aux couleurs des sets et au compte des analyses en attente. */
+  function connect(fixture: ComponentFixture<HomePage>, pending = 0): void {
     http
       .expectOne('/api/auth/me')
       .flush({ id: 'u', display_name: 'Katia', spotify_connected: true });
-    http.expectOne('/api/playlists').flush(playlists);
+    http.expectOne('/api/playlists/keys').flush({ vib: ['6A', null] });
     const req = http.expectOne((r) => r.url === '/api/tracks');
-    expect(req.request.params.get('status')).toBe('pending');
-    expect(req.request.params.get('limit')).toBe('1');
+    expect([req.request.params.get('status'), req.request.params.get('limit')]).toEqual([
+      'pending',
+      '1',
+    ]);
     req.flush({ total: pending, items: [] });
     fixture.detectChanges();
   }
 
-  afterEach(() => http.verify());
+  /** Répond au chargement d'un set avec ces morceaux. */
+  function flushSet(fixture: ComponentFixture<HomePage>, id: string, items: PlaylistItem[]): void {
+    const detail: PlaylistDetail = {
+      ...FAKE_PLAYLIST,
+      id,
+      name: id === 'vib' ? 'Vib' : 'Set en cours',
+      items,
+      spotify_export: null,
+      undo: null,
+    };
+    http.expectOne(`/api/playlists/${id}`).flush(detail);
+    fixture.detectChanges();
+  }
+
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   it('sans session : bouton de connexion, pas de set', () => {
     const fixture = render();
     http.expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     fixture.detectChanges();
-    expect(byTestId(fixture, 'connect-spotify')).not.toBeNull();
-    expect(byTestId(fixture, 'greeting')).toBeNull();
-    expect(byTestId(fixture, 'resume')).toBeNull();
+    expect(all(fixture, 'connect-spotify').length).toBe(1);
+    expect(all(fixture, 'resume').length).toBe(0);
   });
 
-  it('sans playlist : propose d’en importer une', () => {
+  it('sans set : propose d’en importer un', () => {
     const fixture = render();
-    connect(fixture, []);
-    expect(byTestId(fixture, 'import-playlist')?.getAttribute('href')).toBe('/spotify');
-    expect(byTestId(fixture, 'others')).toBeNull();
+    currentPlaylist.sets.set([]);
+    connect(fixture);
+    expect(all(fixture, 'import-playlist')[0].getAttribute('href')).toBe('/spotify');
+    expect(all(fixture, 'others').length).toBe(0);
   });
 
-  it('montre ma dernière playlist sur le vinyle quand aucune n’est en cours', () => {
+  it('montre mon set en cours : morceaux, durée, BPM et rayures', () => {
     const fixture = render();
-    const recent = { ...FAKE_PLAYLIST, id: 'recent', name: 'Vib' };
-    connect(fixture, [recent, FAKE_PLAYLIST], 12);
-    http
-      .expectOne('/api/playlists/recent')
-      .flush(detail('recent', 'Vib', [item(1, true), item(2, false), item(3, false)]));
-    fixture.detectChanges();
-
-    expect(byTestId(fixture, 'greeting')?.textContent).toContain('Salut Katia');
-    expect(byTestId(fixture, 'greeting')?.textContent).toContain('ta dernière playlist');
-    const text = byTestId(fixture, 'resume')?.textContent;
-    expect(text).toContain('Vib');
-    expect(text).toContain('3 morceaux');
-    expect(text).toContain('9 min');
-    expect(text).toContain('124 à 124 BPM');
-    expect(byTestId(fixture, 'set-disc')).not.toBeNull();
-    const refused = byTestId(fixture, 'refused')?.textContent;
-    expect(refused).toContain('Morceau 1 → Morceau 2');
-    expect(refused).toContain('tonalité incompatible');
-    expect(refused).not.toContain('⚠');
-    expect(byTestId(fixture, 'other-playlist')?.textContent).toBe('Set en cours');
-    expect(byTestId(fixture, 'pending-count')?.textContent).toContain('12 morceaux en attente');
-  });
-
-  it('montre la playlist en cours plutôt que la plus récente', () => {
-    const fixture = render();
-    currentPlaylist.select(FAKE_PLAYLIST.id);
-    connect(fixture, [{ ...FAKE_PLAYLIST, id: 'recent', name: 'Vib' }, FAKE_PLAYLIST]);
-    http
-      .expectOne(`/api/playlists/${FAKE_PLAYLIST.id}`)
-      .flush(detail(FAKE_PLAYLIST.id, 'Set en cours', [item(1, false)]));
-    fixture.detectChanges();
+    currentPlaylist.sets.set([FAKE_PLAYLIST, VIB]);
+    currentPlaylist.select('vib');
+    connect(fixture, 12);
+    flushSet(fixture, 'vib', [item(1, false), item(2, true), item(3, false)]);
 
     expect(currentPlaylist.refreshCount).toBe(1);
-    expect(byTestId(fixture, 'greeting')?.textContent).toContain('ton set en cours');
-    expect(byTestId(fixture, 'resume-link')?.textContent).toContain('Reprendre mon set');
-    expect(byTestId(fixture, 'resume-link')?.getAttribute('href')).toBe(
-      `/playlists/${FAKE_PLAYLIST.id}`,
-    );
-    expect(byTestId(fixture, 'nothing-to-fix')).not.toBeNull();
-    expect(byTestId(fixture, 'pending-count')).toBeNull();
+    const text = all(fixture, 'resume')[0].textContent;
+    for (const part of ['Vib', '3 morceaux', '9 min', '124 à 124 BPM', '1. Morceau 1']) {
+      expect(text).toContain(part);
+    }
+    expect(all(fixture, 'scratch-title')[0].textContent).toContain('1 rayure');
+    expect(all(fixture, 'resume-link')[0].getAttribute('href')).toBe('/playlists/vib');
+    expect(all(fixture, 'pending-count')[0].textContent).toContain('12 morceaux en attente');
+
+    all(fixture, 'refused')[0].click(); // la rayure amène son morceau sous le bras
+    fixture.detectChanges();
+    expect(all(fixture, 'now')[0].textContent).toContain('2. Morceau 2');
+  });
+
+  it('choisir un autre disque en fait le set en cours', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const fixture = render();
+    currentPlaylist.sets.set([FAKE_PLAYLIST, VIB]);
+    currentPlaylist.select('current');
+    connect(fixture);
+    flushSet(fixture, 'current', [item(1, false), item(2, false)]);
+    expect(all(fixture, 'scratch-title')[0].textContent).toContain('Aucune rayure');
+    expect(all(fixture, 'other-set').map((o) => o.querySelector('.name')?.textContent)).toEqual([
+      'Vib',
+    ]);
+
+    all(fixture, 'other-set')[0].click();
+    fixture.detectChanges();
+    expect(currentPlaylist.current()?.id).toBe('vib');
+    expect(scrollTo).toHaveBeenCalled();
+    flushSet(fixture, 'vib', [item(5, false)]);
+    expect(all(fixture, 'resume')[0].textContent).toContain('1. Morceau 5');
+    expect(all(fixture, 'other-set')[0].textContent).toContain('Set en cours');
+  });
+
+  it('écoute le morceau sous le bras, et passe au suivant en boucle', () => {
+    const fixture = render();
+    currentPlaylist.select('current');
+    connect(fixture);
+    flushSet(fixture, 'current', [item(1, false), item(2, false)]);
+
+    all(fixture, 'previous')[0].click();
+    fixture.detectChanges();
+    expect(all(fixture, 'now')[0].textContent).toContain('2. Morceau 2');
+    all(fixture, 'home-play')[0].click();
+    fixture.detectChanges();
+    expect(player.calls).toEqual(['toggle:t2']);
+    expect(all(fixture, 'home-play')[0].getAttribute('aria-label')).toBe('Mettre en pause');
+  });
+
+  it('dit quand le set n’a pas pu être chargé', () => {
+    const fixture = render();
+    currentPlaylist.select('current');
+    connect(fixture);
+    http.expectOne('/api/playlists/current').flush(null, { status: 500, statusText: '' });
+    fixture.detectChanges();
+    expect(all(fixture, 'set-error').length).toBe(1);
   });
 });

@@ -17,43 +17,41 @@
     }
   </p>
 
-  @if (playlist().source_provider === null) {
-    <form class="settings" novalidate (submit)="$event.preventDefault(); save(slot, percent)">
-      <label>
-        Mon créneau (min)
-        <input
-          #slot
-          type="number"
-          min="1"
-          max="1440"
-          placeholder="aucun"
-          [value]="playlist().slot_minutes ?? ''"
-          data-testid="slot-input"
-        />
-      </label>
-      <label>
-        Part jouée (%)
-        <input
-          #percent
-          type="number"
-          min="50"
-          max="100"
-          [value]="playlist().played_percent"
-          data-testid="percent-input"
-        />
-      </label>
-      <button type="submit" class="secondary" [disabled]="saving()" data-testid="save-settings">
-        Enregistrer
+  <form class="settings" novalidate (submit)="$event.preventDefault(); save(slot, percent)">
+    <label>
+      Mon créneau (min)
+      <input
+        #slot
+        type="number"
+        min="1"
+        max="1440"
+        placeholder="aucun"
+        [value]="playlist().slot_minutes ?? ''"
+        data-testid="slot-input"
+      />
+    </label>
+    <label>
+      Part jouée (%)
+      <input
+        #percent
+        type="number"
+        min="50"
+        max="100"
+        [value]="playlist().played_percent"
+        data-testid="percent-input"
+      />
+    </label>
+    <button type="submit" class="secondary" [disabled]="saving()" data-testid="save-settings">
+      Enregistrer
+    </button>
+    @if (slotStatus()?.over) {
+      <button type="button" [disabled]="saving()" (click)="toggleCut()" data-testid="propose-cut">
+        {{ cut().kind === 'closed' ? 'Proposer quoi retirer' : 'Fermer' }}
       </button>
-      @if (slotStatus()?.over) {
-        <button type="button" [disabled]="saving()" (click)="toggleCut()" data-testid="propose-cut">
-          {{ cut().kind === 'closed' ? 'Proposer quoi retirer' : 'Fermer' }}
-        </button>
-      }
-    </form>
-    @if (saveError(); as message) {
-      <p class="error" data-testid="settings-error">{{ message }}</p>
     }
+  </form>
+  @if (saveError(); as message) {
+    <p class="error" data-testid="settings-error">{{ message }}</p>
   }
 
   @switch (cut().kind) {

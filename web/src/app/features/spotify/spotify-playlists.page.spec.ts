@@ -101,6 +101,31 @@ describe('SpotifyPlaylistsPage', () => {
     expect(byTestId(row, 'import')?.textContent).toContain('Réimporter');
   });
 
+  it('demande avant de remplacer mes modifications', async () => {
+    setup();
+    const fixture = await render((req) => req.flush(PLAYLISTS));
+    const row = byTestId(fixture.nativeElement, 'playlist-old')!;
+    const refuse = async (): Promise<void> => {
+      byTestId(row, 'import')!.click();
+      http
+        .expectOne('/api/spotify/playlists/old/import')
+        .flush({ detail: 'Modifié' }, { status: 409, statusText: '' });
+      await fixture.whenStable();
+    };
+
+    await refuse();
+    expect(byTestId(row, 'import-edited')?.textContent).toContain('Tu as modifié ce set');
+    byTestId(row, 'import-keep')!.click();
+    await fixture.whenStable();
+    expect(byTestId(row, 'import-edited')).toBeNull();
+
+    await refuse();
+    byTestId(row, 'import-replace')!.click();
+    http.expectOne('/api/spotify/playlists/old/import?replace=true').flush(OUTCOME);
+    await fixture.whenStable();
+    expect(byTestId(row, 'import-result')).not.toBeNull();
+  });
+
   it("affiche l'erreur de l'API sur la ligne de la playlist", async () => {
     setup();
     const fixture = await render((req) => req.flush(PLAYLISTS));
@@ -122,18 +147,5 @@ describe('SpotifyPlaylistsPage', () => {
     );
 
     expect(byTestId(fixture.nativeElement, 'login-error')?.textContent).toContain('refusé');
-  });
-
-  it('se déconnecte', async () => {
-    setup();
-    const fixture = await render((req) => req.flush(PLAYLISTS));
-
-    byTestId(fixture.nativeElement, 'logout')!.click();
-    const req = http.expectOne('/api/auth/logout');
-    expect(req.request.method).toBe('POST');
-    req.flush(null, { status: 204, statusText: '' });
-    await fixture.whenStable();
-
-    expect(byTestId(fixture.nativeElement, 'connect-spotify')).not.toBeNull();
   });
 });

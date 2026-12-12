@@ -56,6 +56,17 @@
   }
 }
 
+// Le rond du compte, au bout de la barre ; sur téléphone il reste à côté du nom et les pages passent dessous.
+.account {
+  margin-left: auto;
+}
+
+@media (max-width: t.$breakpoint-phone) {
+  .links {
+    order: 1;
+  }
+}
+
 .links {
   @include m.reset-list;
   display: flex;
@@ -65,7 +76,6 @@
   flex-wrap: wrap;
   border-radius: t.$radius-card;
   background: var(--color-nav-bg);
-  // Sur téléphone : sous le nom, sur deux lignes ; défiler cachait la moitié des pages sans le dire.
   max-width: 100%;
   position: relative;
 

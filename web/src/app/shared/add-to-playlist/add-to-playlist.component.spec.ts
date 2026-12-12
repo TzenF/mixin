@@ -28,7 +28,7 @@ describe('AddToPlaylistComponent', () => {
   it('est désactivé sans playlist en cours, et explique pourquoi', async () => {
     const fixture = await render();
     expect(button(fixture).disabled).toBe(true);
-    expect(button(fixture).title).toContain("Choisis d'abord une playlist");
+    expect(button(fixture).title).toContain("Crée d'abord un set");
   });
 
   it('ajoute le morceau puis indique qu’il est ajouté', async () => {

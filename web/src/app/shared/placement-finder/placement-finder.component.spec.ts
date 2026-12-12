@@ -104,6 +104,6 @@ describe('PlacementFinderComponent', () => {
   it('sans playlist en cours, le dit sans rien demander', async () => {
     const fixture = await render(false);
 
-    expect(all(fixture, 'placement-error')[0].textContent).toContain('playlist en cours');
+    expect(all(fixture, 'placement-error')[0].textContent).toContain("Crée d'abord un set");
   });
 });

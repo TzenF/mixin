@@ -33,11 +33,12 @@ export class SpotifyService {
     return this.http.get<SpotifyPlaylist[]>('/api/spotify/playlists');
   }
 
-  /** Importe (ou réimporte) une playlist et renvoie le bilan. */
-  importPlaylist(playlistId: string): Observable<ImportOutcome> {
+  /** Importe (ou réimporte) une playlist et renvoie le bilan ; 409 si je l'ai modifiée ici, sauf avec `replace`. */
+  importPlaylist(playlistId: string, replace = false): Observable<ImportOutcome> {
     return this.http.post<ImportOutcome>(
       `/api/spotify/playlists/${encodeURIComponent(playlistId)}/import`,
       null,
+      replace ? { params: { replace: true } } : {},
     );
   }
 }

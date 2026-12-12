@@ -1,0 +1,79 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Grand écran : colonne à côté de la liste, qui reste en vue. En dessous : feuille posée en bas de l'écran.
+:host {
+  @include m.panel;
+  display: block;
+  box-sizing: border-box;
+  position: sticky;
+  top: calc(var(--topbar-height, 0px) + #{t.$height-compact-bar});
+  max-height: calc(100vh - var(--topbar-height, 0px) - #{t.$height-compact-bar + t.$space-4});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: t.$breakpoint-side-panel) {
+  :host {
+    position: fixed;
+    z-index: t.$z-compact-bar;
+    inset: auto 0 0;
+    max-height: t.$height-sheet;
+    border-top: t.$border-width solid var(--color-primary);
+    border-radius: t.$radius-card t.$radius-card 0 0;
+  }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$space-3;
+}
+
+h2 {
+  margin: 0;
+  outline: none; // reçoit le focus à l'ouverture, pour que la lecture reprenne ici
+}
+
+.place {
+  margin: t.$space-1 0 t.$space-3;
+}
+
+.tabs {
+  @include m.toolbar;
+  margin-bottom: t.$space-3;
+
+  [aria-pressed='true'] {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+.search {
+  display: grid;
+  gap: t.$space-2;
+  margin-bottom: t.$space-2;
+  font-size: t.$font-size-sm;
+
+  input[type='search'] {
+    @include m.field;
+    width: 100%;
+  }
+
+  label {
+    @include m.checkbox-label;
+  }
+}
+
+ul {
+  @include m.reset-list;
+}
+
+.hint {
+  @include m.text-muted;
+}
+
+.error {
+  @include m.text-danger;
+}

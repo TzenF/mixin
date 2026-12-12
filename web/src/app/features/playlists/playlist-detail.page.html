@@ -1,7 +1,7 @@
 <main>
   <p>
     <button type="button" class="secondary" (click)="backToList()" data-testid="back">
-      ← Playlists
+      ← Sets
     </button>
   </p>
 
@@ -48,7 +48,7 @@
           <span>{{ counts().unknown }} inconnu{{ counts().unknown > 1 ? 's' : '' }}</span>
         }
         @if (playlist.source_provider === 'spotify') {
-          <span class="badge" data-testid="imported">Importée de Spotify : lecture seule</span>
+          <span class="badge" data-testid="imported">Importé de Spotify</span>
         }
       </p>
 
@@ -58,47 +58,26 @@
             {{ label }}
           </button>
         }
-        @if (playlist.source_provider === null) {
-          @if (!renaming()) {
-            <button
-              type="button"
-              class="secondary"
-              (click)="renaming.set(true)"
-              data-testid="rename"
-            >
-              Renommer
-            </button>
-          }
-          @if (currentPlaylist.current()?.id === playlist.id) {
-            <span class="badge current" data-testid="is-current">Playlist en cours</span>
-          } @else {
-            <button
-              type="button"
-              class="secondary"
-              (click)="makeCurrent()"
-              data-testid="make-current"
-            >
-              En cours
-            </button>
-          }
-        }
-        @if (playlist.source_provider === null) {
-          <button
-            type="button"
-            class="accent"
-            [disabled]="exporting() || playlist.items.length === 0"
-            (click)="exportToSpotify()"
-            data-testid="export-spotify"
-          >
-            {{
-              exporting()
-                ? 'Export…'
-                : playlist.spotify_export
-                  ? 'Mettre à jour sur Spotify'
-                  : 'Exporter vers Spotify'
-            }}
+        @if (!renaming()) {
+          <button type="button" class="secondary" (click)="renaming.set(true)" data-testid="rename">
+            Renommer
           </button>
         }
+        <button
+          type="button"
+          class="accent"
+          [disabled]="exporting() || playlist.items.length === 0"
+          (click)="exportToSpotify()"
+          data-testid="export-spotify"
+        >
+          {{
+            exporting()
+              ? 'Export…'
+              : playlist.spotify_export
+                ? 'Mettre à jour sur Spotify'
+                : 'Exporter vers Spotify'
+          }}
+        </button>
         <button
           type="button"
           class="secondary"
@@ -120,7 +99,7 @@
           Tracklist
         </button>
         <button type="button" class="secondary" (click)="duplicate()" data-testid="duplicate">
-          {{ playlist.source_provider === null ? 'Dupliquer' : 'Dupliquer pour modifier' }}
+          Dupliquer
         </button>
         <button type="button" class="secondary" (click)="remove(playlist)" data-testid="delete">
           Supprimer
@@ -156,126 +135,146 @@
       <app-playlist-curve
         class="grow"
         [items]="playlist.items"
-        [editable]="playlist.source_provider === null"
+        [editable]="true"
         (moved)="moveItem($event.from, $event.to)"
       />
       <app-camelot-wheel [items]="playlist.items" />
     </div>
 
-    @if (playlist.source_provider === null && playlist.items.length > 2) {
+    @if (playlist.items.length > 2) {
       <app-order-proposal [playlist]="playlist" (applied)="onOrderApplied()" />
     }
 
-    @if (playlist.items.length === 0) {
-      <p class="hint" data-testid="empty">Cette playlist est vide.</p>
-    } @else {
-      <ol
-        cdkDropList
-        [cdkDropListData]="playlist.items"
-        [cdkDropListDisabled]="playlist.source_provider !== null"
-        (cdkDropListDropped)="drop($event)"
-        data-testid="items"
-      >
-        @for (row of rows(); track row.item.item_id; let i = $index) {
-          <li cdkDrag [cdkDragData]="row.item" class="entry">
-            <div class="track" [class.arrived]="arrived().has(row.item.item_id)" data-testid="item">
-              @if (playlist.source_provider === null) {
-                <button
-                  type="button"
-                  cdkDragHandle
-                  class="handle"
-                  title="Glisser pour déplacer (ou flèches haut et bas)"
-                  [attr.aria-label]="
-                    'Déplacer ' + row.item.track.title + ' : flèches haut et bas, place ' + (i + 1)
-                  "
-                  (keydown)="onHandleKeydown($event, i)"
-                  data-testid="move-handle"
+    <div class="workspace" [class.adding]="adding() !== null">
+      <div class="list">
+        @if (playlist.items.length === 0) {
+          <p class="hint" data-testid="empty">Ce set est vide.</p>
+          <ng-container [ngTemplateOutlet]="addHere" [ngTemplateOutletContext]="{ after: null }" />
+        } @else {
+          <div class="edge">
+            <ng-container
+              [ngTemplateOutlet]="addHere"
+              [ngTemplateOutletContext]="{ after: null }"
+            />
+          </div>
+          <ol
+            cdkDropList
+            [cdkDropListData]="playlist.items"
+            (cdkDropListDropped)="drop($event)"
+            data-testid="items"
+          >
+            @for (row of rows(); track row.item.item_id; let i = $index) {
+              <li cdkDrag [cdkDragData]="row.item" class="entry">
+                <div
+                  class="track"
+                  [class.arrived]="arrived().has(row.item.item_id)"
+                  data-testid="item"
                 >
-                  ⠿
-                </button>
-              }
-              <span class="index">{{ i + 1 }}</span>
-              <span class="clock" title="Heure de passage" data-testid="start-time">{{
-                row.start
-              }}</span>
-              <app-play-button
-                [trackId]="row.item.track.id"
-                [noPreview]="row.item.track.analysis_status === 'no_preview'"
-              />
-              <app-favorite-button
-                [trackId]="row.item.track.id"
-                [favorite]="row.item.track.favorite"
-              />
-              @if (playingTrackId() === row.item.track.id) {
-                <app-equalizer />
-              }
-              <span class="what">
-                <span class="title">{{ row.item.track.title }}</span>
-                <span class="hint">{{ row.item.track.artists.join(', ') }}</span>
-              </span>
-              <span class="values">
-                <span
-                  >{{
-                    row.item.track.bpm === null ? '—' : (row.item.track.bpm | number: '1.1-1')
-                  }}
-                  BPM</span
-                >
-                <span class="key">{{ row.item.track.camelot ?? '—' }}</span>
-                @if (row.duration) {
-                  <span class="duration">{{ row.duration }}</span>
-                }
-              </span>
-              <button
-                type="button"
-                class="secondary small"
-                (click)="openSuggestions(row.item.track)"
-                data-testid="open-suggestions"
-              >
-                Suggestions
-              </button>
-              @if (playlist.source_provider === null) {
-                <button
-                  type="button"
-                  class="secondary small"
-                  (click)="removeItem(row.item)"
-                  data-testid="remove-item"
-                >
-                  Retirer
-                </button>
-              }
-              <app-track-correction [track]="row.item.track" (corrected)="onCorrected()" />
-            </div>
-            @if (row.transition; as t) {
-              <p
-                [class]="'transition toolbar ' + t.kind"
-                [class.playing]="playingTransition() === row.item.track.id + '>' + row.nextTrackId"
-                data-testid="transition"
-              >
-                <span data-testid="transition-text">{{ t.text }}</span>
-                @if (row.nextTrackId; as next) {
-                  <app-play-transition-button [fromId]="row.item.track.id" [toId]="next" />
-                  <app-transition-rating
-                    [fromId]="row.item.track.id"
-                    [toId]="next"
-                    [rating]="row.item.my_rating"
+                  <button
+                    type="button"
+                    cdkDragHandle
+                    class="handle"
+                    title="Glisser pour déplacer (ou flèches haut et bas)"
+                    [attr.aria-label]="
+                      'Déplacer ' +
+                      row.item.track.title +
+                      ' : flèches haut et bas, place ' +
+                      (i + 1)
+                    "
+                    (keydown)="onHandleKeydown($event, i)"
+                    data-testid="move-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span class="index">{{ i + 1 }}</span>
+                  <span class="hint" title="Heure de passage" data-testid="start-time">{{
+                    row.start
+                  }}</span>
+                  <app-play-button
+                    [trackId]="row.item.track.id"
+                    [noPreview]="row.item.track.analysis_status === 'no_preview'"
                   />
+                  <app-favorite-button
+                    [trackId]="row.item.track.id"
+                    [favorite]="row.item.track.favorite"
+                  />
+                  @if (playingTrackId() === row.item.track.id) {
+                    <app-equalizer />
+                  }
+                  <span class="what">
+                    <span class="title">{{ row.item.track.title }}</span>
+                    <span class="hint">{{ row.item.track.artists.join(', ') }}</span>
+                  </span>
+                  <span class="values">
+                    <span
+                      >{{
+                        row.item.track.bpm === null ? '—' : (row.item.track.bpm | number: '1.1-1')
+                      }}
+                      BPM</span
+                    >
+                    <span class="key">{{ row.item.track.camelot ?? '—' }}</span>
+                    @if (row.duration) {
+                      <span class="hint">{{ row.duration }}</span>
+                    }
+                  </span>
+                  <button
+                    type="button"
+                    class="secondary small"
+                    (click)="removeItem(row.item)"
+                    data-testid="remove-item"
+                  >
+                    Retirer
+                  </button>
+                  <app-track-correction [track]="row.item.track" (corrected)="onCorrected()" />
+                </div>
+                @if (row.transition; as t) {
+                  <app-transition-row
+                    [fromId]="row.item.track.id"
+                    [toId]="row.nextTrackId!"
+                    [transition]="t"
+                    [rating]="row.item.my_rating"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="addHere"
+                      [ngTemplateOutletContext]="{ after: row.item.item_id }"
+                    />
+                  </app-transition-row>
                 }
-              </p>
-              @if (t.kind !== 'unknown' && playlist.source_provider === null && row.nextTrackId) {
-                <app-bridge-finder
-                  [compatible]="t.kind === 'ok'"
-                  [playlistId]="playlist.id"
-                  [fromId]="row.item.track.id"
-                  [toId]="row.nextTrackId"
-                  [position]="i + 1"
-                  [playlistTrackIds]="trackIds()"
-                  (inserted)="onBridgeInserted()"
-                />
-              }
+              </li>
             }
-          </li>
+          </ol>
+          <div class="edge">
+            <ng-container
+              [ngTemplateOutlet]="addHere"
+              [ngTemplateOutletContext]="{
+                after: playlist.items[playlist.items.length - 1].item_id,
+              }"
+            />
+          </div>
         }
-      </ol>
-    }
+      </div>
+      @if (adding(); as place) {
+        <app-add-panel
+          [playlistId]="playlist.id"
+          [items]="playlist.items"
+          [after]="place.after"
+          (inserted)="onInserted($event)"
+          (closed)="closePanel()"
+        />
+      }
+    </div>
   }
 </main>
+
+<ng-template #addHere let-after="after">
+  <button
+    type="button"
+    class="add"
+    [class.on]="isAddingAfter(after)"
+    [attr.aria-expanded]="isAddingAfter(after)"
+    (click)="toggleAdd(after, $event)"
+    data-testid="add-here"
+  >
+    + Ajouter ici
+  </button>
+</ng-template>

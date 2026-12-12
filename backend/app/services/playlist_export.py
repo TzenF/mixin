@@ -3,6 +3,9 @@
 Réexporter met à jour la même playlist chez le service. Si l'utilisateur l'y a supprimée (pour Spotify :
 ne plus la suivre ; elle reste modifiable mais invisible), on en crée une nouvelle.
 
+Une playlist importée s'exporte vers une nouvelle playlist : l'originale n'est jamais réécrite (elle peut
+contenir des morceaux ignorés à l'import, et une playlist publique demanderait un droit d'écriture de plus).
+
 Un morceau sans identifiant chez le service (venu de l'Explorer, donc de Deezer) y est cherché par ISRC ;
 l'identifiant trouvé est gardé pour tout le monde, un morceau introuvable sera recherché au prochain export.
 """
@@ -17,7 +20,7 @@ from app.adapters.db import Database
 from app.adapters.playlist_repository import ExternalTrackRow, PlaylistRepository
 from app.adapters.track_repository import TrackRepository
 from app.domain.music_provider import MusicProvider
-from app.services.playlist_editor import PlaylistReadOnlyError, owned_playlist
+from app.services.playlist_editor import owned_playlist
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,11 +46,6 @@ class PlaylistExporter:
         """Crée la playlist chez le service, ou met à jour celle déjà exportée ; renvoie le bilan."""
         repo = PlaylistRepository(self._db)
         playlist = await owned_playlist(repo, owner_id, playlist_id)
-        if playlist.source_provider is not None:
-            raise PlaylistReadOnlyError(
-                "Playlist importée : elle est déjà sur ce service (exporte plutôt une copie)"
-            )
-
         ids = await self._external_ids(
             access_token, await repo.external_track_ids(playlist_id, self._provider.name)
         )

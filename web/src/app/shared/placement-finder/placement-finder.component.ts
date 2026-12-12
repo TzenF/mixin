@@ -75,7 +75,7 @@ export class PlacementFinderComponent implements OnInit {
   ngOnInit(): void {
     const current = this.currentPlaylist.current();
     if (current === null) {
-      this.state.set({ kind: 'error', message: 'Choisis une playlist en cours.' });
+      this.state.set({ kind: 'error', message: "Crée d'abord un set." });
       return;
     }
     this.catalog.placements(this.trackId(), current.id).subscribe({
