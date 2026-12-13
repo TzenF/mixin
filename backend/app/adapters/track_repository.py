@@ -253,7 +253,7 @@ class TrackRepository:
         )
 
     async def request_analysis(self, track_ids: list[UUID]) -> list[UUID]:
-        """Passe en attente ceux de ces morceaux dont l'analyse n'était pas demandée ; renvoie ceux-là."""
+        """Passe en attente ceux dont l'analyse n'était pas demandée ; renvoie ceux-là, dans l'ordre."""
         if not track_ids:
             return []
         rows = await self._db.fetch_all(
@@ -261,7 +261,8 @@ class TrackRepository:
                WHERE id = ANY(%(ids)s::uuid[]) AND analysis_status = 'not_requested' RETURNING id""",
             {"ids": track_ids},
         )
-        return [r["id"] for r in rows]
+        changed = {r["id"] for r in rows}  # PostgreSQL les renvoie dans n'importe quel ordre
+        return [track_id for track_id in dict.fromkeys(track_ids) if track_id in changed]
 
     async def pending_ids(self) -> list[UUID]:
         """Morceaux dont l'analyse n'a pas encore abouti (statut pending), du plus ancien au plus récent."""
