@@ -1,5 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { CatalogQuery, CatalogService } from '../../core/api/catalog.service';
@@ -108,10 +116,12 @@ export class HomePage {
   /** Place du morceau sous le bras de lecture : au départ celui qui joue s'il est dans ce set, sinon le premier. */
   protected readonly place = linkedSignal<string | null, number>({
     source: () => this.set()?.id ?? null,
-    computation: () => {
-      const id = this.player.current();
-      return Math.max(0, this.set()?.items.findIndex((i) => i.track.id === id) ?? 0);
-    },
+    // untracked : la place ne dépend que du set ; sinon la fin ou l'échec d'une lecture ramènerait au premier.
+    computation: () =>
+      untracked(() => {
+        const id = this.player.current();
+        return Math.max(0, this.set()?.items.findIndex((i) => i.track.id === id) ?? 0);
+      }),
   });
 
   /** Morceau sous le bras, ou null si le set est vide. */

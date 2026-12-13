@@ -216,6 +216,20 @@ describe('HomePage', () => {
     expect(player.calls.at(-1)).toBe('toggle:t1');
   });
 
+  it('garde le morceau sous le bras quand la lecture s’arrête ou échoue', () => {
+    const fixture = render();
+    currentPlaylist.select('current');
+    connect(fixture);
+    flushSet(fixture, 'current', [item(1, false), item(2, false), item(3, false)]);
+    all(fixture, 'previous')[0].click();
+    all(fixture, 'home-play')[0].click();
+    fixture.detectChanges();
+
+    player.stop(); // vidéo introuvable, finie ou fermée
+    fixture.detectChanges();
+    expect(all(fixture, 'now')[0].textContent).toContain('3. Morceau 3');
+  });
+
   it('en pause, changer de morceau ne relance pas le son', () => {
     const fixture = render();
     currentPlaylist.select('current');
