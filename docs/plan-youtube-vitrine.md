@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
 > Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026).
-> **On en est au point d'arrêt** : quelques jours d'utilisation, puis « fais le lot 4 de `docs/plan-youtube-vitrine.md` ».
+> **On en est au point d'arrêt** : quelques jours d'utilisation, puis le lot 5 (le lot 4 est abandonné).
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -11,12 +11,11 @@
 - **Vitrine en ligne** : son set, sa réserve et YouTube. Ni Deezer, ni Spotify, ni Explorer, ni import.
 - **Set de la vitrine : « pop-dance/house gp »** (15 titres, environ 49 min, 116 à 132 BPM).
 - Le bouton « Écouter l'enchaînement » est retiré : ne pas le remettre.
-
-À confirmer au lancement :
-1. **Recherche automatique des vidéos** (conseillé, lot 3) ou liens collés à la main seulement (le lot 3 saute).
-2. **Source des BPM et tonalités de la vitrine** (avant le lot 5). Conseillé : fichiers achetés ou offerts par
-   l'artiste, analysés en local puis supprimés. Les mesures faites sur les extraits Deezer sont contraires à leurs
-   conditions.
+- **BPM et tonalités de la vitrine** (13/12/2026) : lus par l'autrice dans Rekordbox, qui a analysé **ses propres
+  fichiers**. Jamais les mesures faites sur les extraits Deezer, contraires à leurs conditions. Relire les conditions
+  de Rekordbox avant la mise en ligne.
+- **Réserve de la vitrine** (13/12/2026) : uniquement des morceaux de ses playlists « dancehall/urbain »,
+  « multi-genre/rotate » et « vib ». L'appli locale, elle, continue de proposer tous ses morceaux.
 
 ## Règles de YouTube à tenir partout (lues le 12/12/2026)
 
@@ -91,20 +90,21 @@ s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisé
 
 ## Partie 2 : la vitrine
 
-### Lot 4. Analyser un fichier (local, environ 5 h, selon la décision 2)
+### Lot 4. Analyser un fichier : abandonné le 13/12/2026
 
-- Déposer un fichier audio sur un morceau : envoyé au worker, mesuré par Essentia, **supprimé aussitôt** même en cas
-  d'échec (règle n° 5). Taille et formats limités.
-- Noter que la mesure vient d'un fichier (nouvelle colonne, migration 016) : seules ces mesures partiront en ligne.
+Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mesurer ne sert plus.
 
 ### Lot 5. Contenu (autrice, puis environ 3 h)
 
-- Set : « pop-dance/house gp », déjà choisi. Au 12/12/2026, 14 titres sur 15 ont un BPM et une tonalité, mesurés sur
-  les extraits Deezer : à **remesurer** d'une façon permise (décision 2) avant de partir en ligne, et à compléter.
-- Autrice : 15 à 25 morceaux de réserve. En proposer une liste dans l'appli, triée par nombre de titres du set avec
-  lesquels ils s'enchaînent : 109 morceaux de la base locale vont avec au moins 5 titres. Un lien YouTube chacun.
+- Set : « pop-dance/house gp », déjà choisi. D'après l'autrice, Rekordbox donne les mêmes valeurs que Mixin pour ses
+  titres ; reste à saisir le n° 8, que Mixin n'a pas su mesurer.
+- Réserve : au 13/12/2026, les trois playlists font 92 morceaux, dont 60 s'enchaînent avec le set (demi-tempo et
+  double tempo non comptés) ; chaque titre mesuré du set y a au moins 5 suggestions. Les 32 autres ne servent pas.
+- Autrice : remplir `spikes/vitrine/data/reserve.csv` (hors du dépôt) : morceaux gardés, BPM et tonalité lus dans
+  Rekordbox, lien YouTube choisi à la main (une vidéo trouvée par la recherche ne se garde que 30 jours).
+  Après le tri, vérifier que chaque titre du set garde des suggestions.
 - Commande qui écrit `db/showcase/set.json` (titre, artistes, BPM, tonalité, durée, vidéo) et **refuse** un morceau
-  sans vidéo ou sans mesure permise. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
+  sans vidéo ou sans valeurs de Rekordbox. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
 - Commande qui charge ce fichier dans une base vide. Vérifier chaque vidéo (lisible hors de YouTube).
 
 ### Lot 6. Mode vitrine, back (environ 8 h)
@@ -136,7 +136,7 @@ s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisé
 
 ## Durée et risques
 
-Environ 50 h au total, estimation grossière : trois à quatre semaines au rythme actuel. La partie 1 en fait 16.
+Environ 45 h au total, estimation grossière : trois semaines au rythme actuel. La partie 1 en fait 16.
 
 | Risque | Parade |
 |---|---|
