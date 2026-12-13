@@ -101,10 +101,12 @@ async def test_analysis_keeps_the_beats_of_the_measured_preview(db: Database, te
 
     await TrackAnalyzer(db, deezer, FakeEssentia(with_beats)).analyze(track_id)
 
-    analyses = AnalysisRepository(db)
-    grid = await analyses.beat_grid(track_id, f"{test_prefix}-dz")
-    assert grid is not None and (grid.bpm, grid.beats) == (124.0, pytest.approx((0.4528, 0.9288)))
-    assert await analyses.beat_grid(track_id, "autre-extrait") is None
+    row = await db.fetch_one(
+        "SELECT beats, beats_deezer_id FROM track_analysis WHERE track_id = %(id)s AND source = 'essentia'",
+        {"id": track_id},
+    )
+    assert row is not None
+    assert (row["beats"], row["beats_deezer_id"]) == (pytest.approx([0.4528, 0.9288]), f"{test_prefix}-dz")
 
 
 async def test_reanalysis_replaces_the_essentia_value(db: Database, test_prefix: str) -> None:

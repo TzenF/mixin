@@ -1,7 +1,6 @@
 """Routes des morceaux : catalogue, suggestions, demande d'analyse (utilisateurs connectés seulement)."""
 
 from dataclasses import asdict
-from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -19,7 +18,6 @@ from app.api.deps import (
     get_current_user_id,
     get_db,
     get_playlist_repository,
-    get_preview_service,
     get_queue,
     get_track_repository,
     get_video_repository,
@@ -29,7 +27,6 @@ from app.domain.camelot import CamelotKey
 from app.domain.youtube_link import video_id_from_link
 from app.services.analysis_request import AnalysisRequester
 from app.services.placement import PlacementFinder
-from app.services.preview import PreviewService
 from app.services.set_path import PathFinder
 from app.services.track_correction import (
     BPM_MAX,
@@ -428,42 +425,6 @@ async def remove_favorite(track_id: UUID, tracks: Tracks, user_id: CurrentUser) 
     """Retire le morceau de mes favoris (sans effet s'il n'y est pas)."""
     await tracks.set_favorite(user_id, track_id, favorite=False)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-class BeatGridOut(BaseModel):
-    """Temps de l'extrait (s) et BPM mesuré par Essentia sur ce même extrait, pour caler un enchaînement."""
-
-    bpm: float
-    beats: list[float]
-
-
-class PreviewOut(BaseModel):
-    """URL de l'extrait Deezer à lire tout de suite ; null = expiration inconnue, pas de temps (beat_grid)."""
-
-    url: str
-    expires_at: datetime | None
-    beat_grid: BeatGridOut | None
-
-
-@router.get("/{track_id}/preview")
-async def track_preview(
-    track_id: UUID,
-    tracks: Tracks,
-    _user_id: CurrentUser,
-    previews: Annotated[PreviewService, Depends(get_preview_service)],
-    response: Response,
-) -> PreviewOut:
-    """URL neuve de l'extrait (~15 min) ; 404 avec la raison s'il n'y en a pas ; 503 si Deezer flanche."""
-    await _ensure_exists(tracks, track_id)
-    preview = await previews.preview(track_id)
-    # L'URL va expirer : le navigateur ne doit pas garder cette réponse.
-    response.headers["Cache-Control"] = "no-store"
-    grid = preview.beat_grid
-    return PreviewOut(
-        url=preview.url,
-        expires_at=preview.expires_at,
-        beat_grid=BeatGridOut(bpm=grid.bpm, beats=list(grid.beats)) if grid else None,
-    )
 
 
 class VideoOut(BaseModel):

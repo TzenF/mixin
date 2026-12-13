@@ -1,37 +1,40 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, InjectionToken, inject, signal } from '@angular/core';
-import { Observable, map, of, tap } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { apiErrorMessage } from './api/api-error';
-import { CatalogService, Preview } from './api/catalog.service';
-
-/** Fabrique des éléments audio ; remplacée par des faux dans les tests (jsdom ne lit pas d'audio). */
-export const AUDIO_FACTORY = new InjectionToken<() => HTMLAudioElement>('AUDIO_FACTORY', {
-  providedIn: 'root',
-  factory: () => () => new Audio(),
-});
-
-/** Une URL d'extrait est réutilisée jusqu'à 2 min avant son expiration. */
-const URL_MARGIN_MS = 2 * 60_000;
+import { VideoService } from './api/video.service';
+import { YOUTUBE_API, YouTubePlayer } from './youtube-api';
 
 /** État du lecteur. */
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused';
 
-/** Échec de lecture d'un morceau ; `final` : inutile de réessayer (pas d'extrait). */
+/** Échec de lecture d'un morceau ; `needsLink` : il lui faut une (autre) vidéo. */
 export interface PlayError {
   trackId: string;
   message: string;
-  final: boolean;
+  needsLink: boolean;
 }
 
+/** États annoncés par le lecteur YouTube (les autres sont ignorés). */
+const STATE = { ended: 0, playing: 1, paused: 2 } as const;
+/** Erreurs où le propriétaire refuse la lecture hors de YouTube. */
+const EMBED_REFUSED = [101, 150];
+/** Identifiant mal formé (2), vidéo supprimée ou privée (100). */
+const NOT_FOUND = [2, 100];
+const PROGRESS_EVERY_MS = 250;
+/** Sans lecture au bout de ce temps, on propose de cliquer sur la vidéo (lecture automatique refusée). */
+const SLOW_START_MS = 4_000;
+
 /**
- * Lecteur d'extraits Deezer de toute l'application : un seul son à la fois.
+ * Lecteur de toute l'application : un seul son à la fois, par le lecteur YouTube.
  *
- * Le navigateur lit directement l'URL du CDN de Deezer ; rien ne passe par notre serveur (règle n°5).
+ * Rien n'est demandé à YouTube avant la première écoute. `VideoPlayerComponent` donne le cadre et le montre tant
+ * qu'un morceau est en cours : YouTube interdit d'écouter une vidéo cachée.
  */
 @Injectable({ providedIn: 'root' })
 export class AudioPlayerService {
-  private readonly catalog = inject(CatalogService);
-  private readonly createAudio = inject(AUDIO_FACTORY);
+  private readonly videos = inject(VideoService);
+  private readonly loadApi = inject(YOUTUBE_API);
 
   /** Identifiant du morceau en cours (chargé, joué ou en pause), ou null. */
   readonly current = signal<string | null>(null);
@@ -40,158 +43,174 @@ export class AudioPlayerService {
   readonly progress = signal(0);
   /** Dernier échec, ou null. */
   readonly error = signal<PlayError | null>(null);
+  /** Vrai si la vidéo demandée tarde à partir. */
+  readonly slow = signal(false);
 
-  private readonly previews = new Map<string, { preview: Preview; validUntil: number }>();
-  private audio: HTMLAudioElement | null = null;
+  private frame: HTMLElement | null = null;
+  private ready: Promise<YouTubePlayer> | null = null;
+  private player: YouTubePlayer | null = null;
+  private request: Subscription | undefined;
+  private progressTimer: ReturnType<typeof setInterval> | undefined;
+  private slowTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Numéro de la lecture en cours, et de celle dont la vidéo est dans le lecteur (réponses tardives ignorées). */
   private session = 0;
+  private loadedSession = -1;
+
+  /** Indique dans quel élément poser le lecteur. */
+  attach(frame: HTMLElement): void {
+    this.frame = frame;
+  }
+
+  /** Retire le lecteur de la page. */
+  detach(): void {
+    this.stop();
+    this.player?.destroy();
+    this.player = null;
+    this.ready = null;
+    this.frame = null;
+  }
 
   /** Lit le morceau, ou le met en pause / le reprend s'il est déjà en cours. */
   toggle(trackId: string): void {
-    const audio = this.audio;
-    if (this.current() === trackId && audio) {
-      if (this.state() === 'playing') {
-        audio.pause();
-        this.state.set('paused');
-      } else if (this.state() === 'paused') {
-        void this.start(audio);
-      }
-      return;
+    if (this.current() !== trackId) {
+      const session = this.begin(trackId);
+      this.request = this.videos.get(trackId).subscribe({
+        next: (video) => void this.load(session, video.video_id),
+        error: (err: HttpErrorResponse) =>
+          this.fail(apiErrorMessage(err, "Impossible d'obtenir la vidéo."), err.status === 404),
+      });
+    } else if (this.state() === 'playing') {
+      this.player?.pauseVideo();
+    } else if (this.state() === 'paused') {
+      this.player?.playVideo();
     }
-    this.playTrack(trackId);
   }
 
-  /** Arrête tout. */
+  /** Lit cette vidéo pour ce morceau, depuis le début (elle vient d'être choisie). */
+  play(trackId: string, videoId: string): void {
+    void this.load(this.begin(trackId), videoId);
+  }
+
+  /** Arrête tout, et oublie le dernier échec. */
   stop(): void {
-    this.session += 1;
-    this.audio?.pause();
-    this.audio?.removeAttribute('src');
-    this.audio = null;
+    this.reset();
     this.current.set(null);
     this.state.set('idle');
+    this.player?.stopVideo();
+  }
+
+  /** Remet à zéro ce qui dépend de la lecture en cours. */
+  private reset(): void {
+    this.session += 1;
+    this.request?.unsubscribe();
+    clearInterval(this.progressTimer);
+    clearTimeout(this.slowTimer);
     this.progress.set(0);
+    this.slow.set(false);
+    this.error.set(null);
   }
 
-  /** Lit un morceau du début à la fin de son extrait. */
-  private playTrack(trackId: string): void {
-    const session = this.begin(trackId);
-    this.url(trackId).subscribe({
-      next: (url) => {
-        if (session !== this.session) {
-          return;
-        }
-        const audio = this.open(url);
-        this.on(audio, 'timeupdate', session, () =>
-          this.progress.set(ratio(audio.currentTime, audio.duration)),
-        );
-        this.on(audio, 'ended', session, () => this.stop());
-        // URL expirée pendant l'écoute (le CDN répond 403) : on la redemande une fois, puis on reprend.
-        let retried = false;
-        this.on(audio, 'error', session, () => {
-          if (retried) {
-            this.fail(trackId, "L'extrait n'a pas pu être lu.", false);
-            return;
-          }
-          retried = true;
-          const position = audio.currentTime;
-          this.previews.delete(trackId);
-          this.url(trackId).subscribe({
-            next: (fresh) => {
-              if (session !== this.session) {
-                return;
-              }
-              audio.src = fresh;
-              audio.currentTime = position;
-              void this.start(audio);
-            },
-            error: (err: HttpErrorResponse) => this.failFromApi(trackId, err),
-          });
-        });
-        void this.start(audio);
-      },
-      error: (err: HttpErrorResponse) => this.failFromApi(trackId, err),
-    });
-  }
-
-  /** Arrête ce qui joue et prépare une nouvelle lecture ; renvoie son numéro (pour ignorer les réponses tardives). */
+  /** Prépare une nouvelle lecture et coupe l'ancienne ; renvoie son numéro. */
   private begin(trackId: string): number {
-    this.stop();
+    this.reset();
+    if (this.current() !== null) {
+      this.player?.pauseVideo();
+    }
     this.current.set(trackId);
     this.state.set('loading');
-    this.error.set(null);
     return this.session;
   }
 
-  /** Extrait : réutilisé si son URL est encore valable, sinon redemandé à l'API. */
-  private preview(trackId: string): Observable<Preview> {
-    const cached = this.previews.get(trackId);
-    if (cached && cached.validUntil > Date.now()) {
-      return of(cached.preview);
-    }
-    return this.catalog.preview(trackId).pipe(
-      tap((preview) => {
-        if (preview.expires_at !== null) {
-          const validUntil = Date.parse(preview.expires_at) - URL_MARGIN_MS;
-          this.previews.set(trackId, { preview, validUntil });
-        }
-      }),
-    );
-  }
-
-  /** URL de l'extrait (voir preview()). */
-  private url(trackId: string): Observable<string> {
-    return this.preview(trackId).pipe(map((preview) => preview.url));
-  }
-
-  /** Écoute un événement de l'élément audio, seulement tant que cette lecture est la lecture en cours. */
-  private on(audio: HTMLAudioElement, event: string, session: number, handler: () => void): void {
-    audio.addEventListener(event, () => {
+  /** Charge la vidéo, sauf si un autre morceau a été choisi entre-temps. */
+  private async load(session: number, videoId: string): Promise<void> {
+    try {
+      this.ready ??= this.create();
+      const player = await this.ready;
       if (session === this.session) {
-        handler();
+        this.loadedSession = session;
+        this.slowTimer = setTimeout(() => this.slow.set(true), SLOW_START_MS);
+        player.loadVideoById(videoId);
       }
+    } catch {
+      this.ready = null;
+      if (session === this.session) {
+        this.fail("Le lecteur YouTube n'a pas pu se charger (connexion, ou bloqueur ?).", false);
+      }
+    }
+  }
+
+  /** Crée le lecteur dans son cadre, et attend qu'il soit prêt. */
+  private async create(): Promise<YouTubePlayer> {
+    const api = await this.loadApi();
+    const frame = this.frame;
+    if (frame === null) {
+      throw new Error('Pas de cadre pour la vidéo');
+    }
+    // YouTube remplace cet élément par son iframe : il ne doit pas appartenir au gabarit.
+    const place = document.createElement('div');
+    frame.replaceChildren(place);
+    return new Promise((resolve) => {
+      const player = new api.Player(place, {
+        host: 'https://www.youtube-nocookie.com',
+        width: '100%',
+        height: '100%',
+        playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        events: {
+          onReady: () => resolve(player),
+          onStateChange: (event) => this.onState(event.data),
+          onError: (event) => this.onError(event.data),
+        },
+      });
+      this.player = player;
     });
   }
 
-  /** Nouvel élément audio pour cette URL (rattaché à la lecture en cours). */
-  private open(url: string): HTMLAudioElement {
-    const audio = this.createAudio();
-    audio.preload = 'auto';
-    audio.src = url;
-    this.audio = audio;
-    return audio;
-  }
-
-  /** Lance la lecture ; un refus du navigateur (lecture automatique bloquée) devient une erreur lisible. */
-  private async start(audio: HTMLAudioElement): Promise<void> {
-    const session = this.session;
-    try {
-      await audio.play();
-      if (session === this.session) {
-        this.state.set('playing');
-      }
-    } catch {
-      if (session === this.session) {
-        this.fail(
-          this.current() ?? '',
-          'Le navigateur a refusé la lecture : clique de nouveau.',
-          false,
-        );
-      }
+  /** Suit l'état du lecteur, y compris quand on clique directement dans la vidéo. */
+  private onState(state: number): void {
+    if (this.loadedSession !== this.session) {
+      return; // annonce de la vidéo d'avant
+    }
+    if (state === STATE.playing) {
+      clearTimeout(this.slowTimer);
+      this.slow.set(false);
+      this.state.set('playing');
+      clearInterval(this.progressTimer);
+      this.progressTimer = setInterval(() => this.updateProgress(), PROGRESS_EVERY_MS);
+    } else if (state === STATE.paused) {
+      clearInterval(this.progressTimer);
+      this.state.set('paused');
+    } else if (state === STATE.ended) {
+      this.stop();
     }
   }
 
-  /** Échec venant de notre API : 404 = pas d'extrait (définitif), sinon on pourra réessayer. */
-  private failFromApi(trackId: string, err: HttpErrorResponse): void {
-    this.fail(trackId, apiErrorMessage(err, "Impossible d'obtenir l'extrait."), err.status === 404);
+  /** Relève où en est la vidéo. */
+  private updateProgress(): void {
+    const duration = this.player?.getDuration() ?? 0;
+    const position = this.player?.getCurrentTime() ?? 0;
+    this.progress.set(duration > 0 ? Math.min(1, position / duration) : 0);
   }
 
-  /** Note l'échec et arrête la lecture. */
-  private fail(trackId: string, message: string, final: boolean): void {
+  /** Traduit l'erreur de YouTube en phrase lisible. */
+  private onError(code: number): void {
+    if (this.loadedSession !== this.session) {
+      return;
+    }
+    if (EMBED_REFUSED.includes(code)) {
+      this.fail('Cette vidéo ne peut pas être lue hors de YouTube.', true);
+    } else if (NOT_FOUND.includes(code)) {
+      this.fail("Cette vidéo n'existe plus ou est privée.", true);
+    } else {
+      this.fail("La vidéo n'a pas pu être lue.", false);
+    }
+  }
+
+  /** Arrête la lecture et note l'échec du morceau en cours. */
+  private fail(message: string, needsLink: boolean): void {
+    const trackId = this.current();
     this.stop();
-    this.error.set({ trackId, message, final });
+    if (trackId !== null) {
+      this.error.set({ trackId, message, needsLink });
+    }
   }
-}
-
-/** Part de `value` sur `total`, entre 0 et 1 (0 si le total est inconnu). */
-function ratio(value: number, total: number): number {
-  return Number.isFinite(total) && total > 0 ? Math.min(1, Math.max(0, value / total)) : 0;
 }

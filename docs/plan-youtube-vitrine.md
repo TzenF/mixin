@@ -1,8 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : la page d'essai
-> (`web/src/app/features/youtube-trial/`) et le lot 1 (13/12/2026).
-> Pour la suite : « fais le lot 2 de `docs/plan-youtube-vitrine.md` ».
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 et 2 (13/12/2026).
+> Pour la suite : « fais le lot 3 de `docs/plan-youtube-vitrine.md` ».
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -43,7 +42,11 @@ Vidéo partagée par tous les utilisateurs (une ligne par morceau). `GET` sans v
   `DELETE`.
 - Tests : liens valides et pièges (autre site, identifiant trop court), dépôt, routes, vidéo trop ancienne.
 
-### Lot 2. Le lecteur partout (front, environ 8 h)
+### Lot 2. Le lecteur partout (front, environ 8 h) : fait le 13/12/2026
+
+Choix faits : sur téléphone, la vidéo occupe le bas de l'écran et la feuille d'ajout se pose au-dessus ; image de
+200 px de haut sous 56rem de hauteur d'écran, 480 px de large sinon ; le son continue d'une page à l'autre.
+Pas testé : publicité, vrai téléphone, Safari.
 
 - `core/youtube-player.service.ts` : celui de l'essai, rendu global. Il garde les mêmes signaux (`current`, `state`,
   `progress`, `error`, `toggle`, `stop`) ; la vidéo vient de `GET /tracks/{id}/video`. Il **remplace** le contenu

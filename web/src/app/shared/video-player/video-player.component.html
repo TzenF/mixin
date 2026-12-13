@@ -1,0 +1,69 @@
+<!-- Rien ne passe devant la vidéo (règle de YouTube) : textes et boutons sont au-dessus d'elle. -->
+<aside #dock [hidden]="trackId() === null" aria-label="Lecteur YouTube" data-testid="video">
+  <div class="bar">
+    <p class="title" data-testid="video-title">
+      @if (track(); as t) {
+        {{ t.title }} <span class="hint">{{ t.artists.join(', ') }}</span>
+      }
+    </p>
+    @if (player.error()?.needsLink !== true) {
+      <button
+        type="button"
+        class="secondary small"
+        aria-label="Changer la vidéo"
+        [attr.aria-expanded]="editing()"
+        (click)="editing.set(!editing())"
+        data-testid="video-change"
+      >
+        Changer
+      </button>
+    }
+    <button
+      type="button"
+      class="secondary small"
+      aria-label="Fermer la vidéo"
+      (click)="player.stop()"
+      data-testid="video-close"
+    >
+      Fermer
+    </button>
+  </div>
+
+  @if (player.error(); as error) {
+    <p class="error" role="alert" data-testid="video-error">{{ error.message }}</p>
+  } @else if (player.slow()) {
+    <p role="status" data-testid="video-slow">Rien ne démarre ? Clique sur la vidéo.</p>
+  }
+
+  @if (asking()) {
+    <form (submit)="$event.preventDefault(); save(link.value)" data-testid="video-form">
+      <input
+        #link
+        type="text"
+        inputmode="url"
+        autocomplete="off"
+        placeholder="Lien de la vidéo YouTube"
+        aria-label="Lien de la vidéo YouTube"
+        data-testid="video-link"
+      />
+      <button type="submit" class="small" [disabled]="saving()">Enregistrer</button>
+    </form>
+    @if (linkError(); as message) {
+      <p class="error" role="alert" data-testid="video-link-error">{{ message }}</p>
+    }
+    <p>
+      <a [href]="searchUrl()" target="_blank" rel="noopener" data-testid="video-search">
+        Chercher ce morceau sur YouTube
+      </a>
+    </p>
+  }
+
+  <div
+    #frame
+    class="frame"
+    [hidden]="player.error() !== null"
+    [class.playing]="playing()"
+    data-testid="video-frame"
+  ></div>
+  <p class="hint note">Le BPM et la tonalité ne viennent pas de YouTube.</p>
+</aside>

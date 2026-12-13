@@ -27,7 +27,7 @@
 | Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` ; morceaux analysés sans leurs temps : `make analyze-beats` → `enqueue_missing_beats` |
 | Savoir si on est en production | `Settings.is_production` (`ENVIRONMENT`) |
 | Extrait Deezer par ISRC | `app/adapters/deezer_client.py` → `DeezerClient` (`DeezerUnavailableError` = réessayer plus tard) |
-| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : `.beat_grid(track, deezer_id)` (temps + BPM Essentia de ce même extrait, `BeatGrid`), `.done_without_beats` |
+| Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : écrits par l'analyse, plus lus par personne depuis le 13/12/2026 ; `.done_without_beats` |
 | Corriger un morceau pour moi (BPM, tonalité, annuler) | `services/track_correction.py` → `correct` (`CorrectionChanges`), `flip_mode` ; `AnalysisRepository.personal_correction`, `.save_personal_correction`, `.effective_key` ; route `PATCH /tracks/{id}/correction` (champ absent = inchangé, `null` = annuler) |
 | Test d'une route qui exige une session | fixture `logged_in_client` (`tests/conftest.py`) |
 | Dépendances de route | `app/api/deps.py` → `get_db`, `get_queue`, `get_track_repository`, `get_current_user_id` (exige une session) |
@@ -63,8 +63,8 @@
 | Bouton ★ / ☆ (front) | `web/src/app/shared/favorite-button/` |
 | Égaliseur sur ce qui joue (front) | `web/src/app/shared/equalizer/` (Catalogue, Explorer, playlist) |
 | Élément qui vient d'arriver (s'allume puis s'éteint) | classe globale `.arrived` (`styles.scss`), posée par `PlaylistDetailPage.arrived` (éléments nouveaux au rechargement) |
-| URL d'un extrait Deezer (à l'écoute, jamais stockée) | `services/preview.py` → `PreviewService` ; route `GET /tracks/{id}/preview` (`no-store`, 404 avec `reason`, 503 si Deezer flanche ; `beat_grid` = temps et BPM Essentia de ce même extrait, sinon null ; le front ne s'en sert plus depuis le 12/12/2026) ; `DeezerClient.get_track`, `preview_expiry` |
-| Lecture des extraits (front, un seul son à la fois) | `web/src/app/core/audio-player.service.ts` → `AudioPlayerService` (`toggle`, `stop`, `current` = identifiant du morceau, `AUDIO_FACTORY`) ; pour les tests : `FakeAudioPlayerService` |
+| Écoute d'un morceau (front, un seul son à la fois, par YouTube) | `web/src/app/core/audio-player.service.ts` → `AudioPlayerService` (`toggle`, `play(id, vidéo)`, `stop`, `current` = identifiant du morceau, `state`, `progress`, `error.needsLink`, `slow`) ; API de YouTube : `core/youtube-api.ts` (`YOUTUBE_API`) ; pour les tests : `FakeAudioPlayerService`, `FakeYouTubePlayer` (`core/youtube-api.fake.ts`) |
+| Cadre de la vidéo, lien à coller (front) | `web/src/app/shared/video-player/`, posé une fois dans `app.html` : la lecture continue d'une page à l'autre. Publie sa hauteur dans `--video-height` (0 s'il est caché), que respectent `App` et `add-panel` ; `core/api/video.service.ts` → `VideoService` |
 | Vidéo YouTube d'un morceau (back) | table `track_video` (migration 015, une ligne par morceau, partagée par tous) ; `app/adapters/video_repository.py` → `VideoRepository` (`find` ignore une vidéo `search` de plus de 30 jours), `TrackVideo` ; routes `GET` (404 `reason: no_video`) / `PUT` (`{link}`, 422) / `DELETE /tracks/{id}/video` |
 | Lien de vidéo YouTube collé | `app/domain/youtube_link.py` → `video_id_from_link` (sans requête ; identifiant seul refusé) |
 | Notes des transitions (1 à 5, commentaire) | `app/adapters/rating_repository.py` → `RatingRepository`, `RATING_JOIN_SQL` (ma note dans les playlists et les suggestions : `my_rating`) ; routes `PUT` / `DELETE /transitions/{a}/{b}/rating`, `GET /transitions/ratings/count` |

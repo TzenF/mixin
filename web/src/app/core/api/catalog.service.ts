@@ -133,12 +133,6 @@ export interface CorrectionChanges {
   key?: string | null;
 }
 
-/** URL d'un extrait Deezer, à lire tout de suite ; null = expiration inconnue. */
-export interface Preview {
-  url: string;
-  expires_at: string | null;
-}
-
 /** Tonalité affichée après une correction perso. */
 export interface KeyCorrected {
   camelot: string;
@@ -281,10 +275,5 @@ export class CatalogService {
       `/api/tracks/${encodeURIComponent(trackId)}/analysis`,
       null,
     );
-  }
-
-  /** URL neuve de l'extrait (valable ~15 min) ; 404 avec `reason` s'il n'y en a pas, 503 si Deezer flanche. */
-  preview(trackId: string): Observable<Preview> {
-    return this.http.get<Preview>(`/api/tracks/${encodeURIComponent(trackId)}/preview`);
   }
 }

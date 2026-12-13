@@ -363,7 +363,7 @@ describe('CatalogPage', () => {
     expect(row.querySelector('[data-testid="bpm-corrected"]')).not.toBeNull();
   });
 
-  it('propose ▶ sur chaque ligne, désactivé pour un morceau sans extrait', async () => {
+  it('propose ▶ sur chaque ligne, même pour un morceau sans extrait à analyser', async () => {
     setup();
     const fixture = await render({
       total: 2,
@@ -372,7 +372,7 @@ describe('CatalogPage', () => {
     const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
       '[data-testid="track-row"] [data-testid="play"]',
     );
-    expect(Array.from(buttons).map((b) => b.disabled)).toEqual([false, true]);
+    expect(Array.from(buttons).map((b) => b.disabled)).toEqual([false, false]);
   });
 
   it('signale quand aucun morceau ne correspond', async () => {

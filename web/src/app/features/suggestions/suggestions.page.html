@@ -61,7 +61,7 @@
     <section class="seed" data-testid="seed">
       <p class="hint">Après</p>
       <p class="title">
-        <app-play-button [trackId]="seed.id" [noPreview]="seed.analysis_status === 'no_preview'" />
+        <app-play-button [trackId]="seed.id" />
         <app-favorite-button [trackId]="seed.id" [favorite]="seed.favorite" />
         {{ seed.title }}
       </p>

@@ -65,7 +65,7 @@ export class BridgeFinderComponent {
     return s.kind === 'ready'
       ? s.bridges.map((bridge) => ({
           bridge,
-          track: { ...bridge, id: bridge.track_id, noPreview: false } satisfies PickTrack,
+          track: { ...bridge, id: bridge.track_id } satisfies PickTrack,
           notes: [
             `Avant : ${describeTransition(bridge.incoming).text}`,
             `Après : ${describeTransition(bridge.outgoing).text}`,
@@ -84,7 +84,6 @@ export class BridgeFinderComponent {
           tracks: path.tracks.map((track) => ({
             track: {
               ...track,
-              noPreview: track.analysis_status === 'no_preview',
             } satisfies PickTrack,
             inPlaylist: this.playlistTrackIds().has(track.id),
           })),

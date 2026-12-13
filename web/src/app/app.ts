@@ -1,11 +1,11 @@
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
-import { AudioPlayerService } from './core/audio-player.service';
+import { filter } from 'rxjs';
 import { CAMELOT_KEYS } from './shared/camelot-geometry';
 import { IrisDiscComponent } from './shared/iris-disc/iris-disc.component';
 import { AccountMenuComponent } from './shared/account-menu/account-menu.component';
+import { VideoPlayerComponent } from './shared/video-player/video-player.component';
 
 /** Une entrée du menu principal. */
 interface NavLink {
@@ -31,14 +31,16 @@ export const NAV_LINKS: readonly NavLink[] = [
   { path: '/explore', label: 'Explorer' },
 ];
 
-/** Chemin d'une URL, sans les paramètres ni le fragment (`/explore?source=x` → `/explore`). */
-export function pagePath(url: string): string {
-  return url.split(/[?#]/, 1)[0];
-}
-
-/** Composant racine : barre de menu, puis la page correspondant à l'URL. */
+/** Composant racine : barre de menu, page correspondant à l'URL, et vidéo qui continue d'une page à l'autre. */
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, AccountMenuComponent, IrisDiscComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    AccountMenuComponent,
+    IrisDiscComponent,
+    VideoPlayerComponent,
+  ],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -58,22 +60,15 @@ export class App {
     slide: false,
   });
 
-  /** Coupe le son quand on change de page (mais pas quand seuls les filtres de l'URL changent) ; publie la hauteur du menu. */
+  /** Suit les changements de page pour placer la pastille ; publie la hauteur du menu. */
   constructor() {
-    const player = inject(AudioPlayerService);
-    let previous: string | null = null;
     let frame = 0;
     inject(Router)
       .events.pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        map((event) => pagePath(event.urlAfterRedirects)),
         takeUntilDestroyed(),
       )
-      .subscribe((path) => {
-        if (previous !== null && path !== previous) {
-          player.stop();
-        }
-        previous = path;
+      .subscribe(() => {
         // Après la mise à jour de la classe « active » des liens ; une seule mise en place par image.
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => this.placePill(true));

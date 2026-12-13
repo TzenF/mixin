@@ -47,8 +47,7 @@
             <button
               type="button"
               class="round play"
-              [disabled]="t.analysis_status === 'no_preview'"
-              [attr.aria-label]="playing() ? 'Mettre en pause' : 'Écouter l\'extrait'"
+              [attr.aria-label]="playing() ? 'Mettre en pause' : 'Écouter sur YouTube'"
               (click)="togglePlay()"
               data-testid="home-play"
             >
@@ -69,9 +68,6 @@
                   <app-key-label [key]="key" />
                 }
               </p>
-              @if (playError(); as message) {
-                <p class="error">{{ message }}</p>
-              }
             </div>
             <button
               type="button"

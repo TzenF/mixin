@@ -7,7 +7,7 @@ describe('PlayButtonComponent', () => {
   let player: FakeAudioPlayerService;
 
   /** Affiche le bouton du morceau t1. */
-  async function render(noPreview = false): Promise<ComponentFixture<PlayButtonComponent>> {
+  async function render(): Promise<ComponentFixture<PlayButtonComponent>> {
     player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
       imports: [PlayButtonComponent],
@@ -15,7 +15,6 @@ describe('PlayButtonComponent', () => {
     });
     const fixture = TestBed.createComponent(PlayButtonComponent);
     fixture.componentRef.setInput('trackId', 't1');
-    fixture.componentRef.setInput('noPreview', noPreview);
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -52,23 +51,15 @@ describe('PlayButtonComponent', () => {
     ).toBeNull();
   });
 
-  it('est désactivé avec la raison quand il n’y a pas d’extrait', async () => {
-    const known = await render(true);
-    expect(button(known).disabled).toBe(true);
-    expect(button(known).title).toBe("Pas d'extrait Deezer pour ce morceau");
-  });
-
-  it('se désactive après un 404, mais reste cliquable après une panne de Deezer', async () => {
+  it('donne la raison d’un échec, et reste cliquable pour réessayer', async () => {
     const fixture = await render();
-    player.error.set({ trackId: 't1', message: 'Deezer est indisponible', final: false });
+    player.error.set({ trackId: 't1', message: 'Pas encore de vidéo', needsLink: true });
     fixture.detectChanges();
-    expect([button(fixture).disabled, button(fixture).title]).toEqual([
-      false,
-      'Deezer est indisponible',
-    ]);
+    expect(button(fixture).title).toBe('Pas encore de vidéo');
 
-    player.error.set({ trackId: 't1', message: "Pas d'extrait", final: true });
+    button(fixture).click();
     fixture.detectChanges();
-    expect([button(fixture).disabled, button(fixture).title]).toEqual([true, "Pas d'extrait"]);
+    expect(player.calls).toEqual(['toggle:t1']);
+    expect(button(fixture).title).toBe('Mettre en pause');
   });
 });

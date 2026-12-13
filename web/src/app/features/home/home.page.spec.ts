@@ -200,26 +200,20 @@ describe('HomePage', () => {
     const fixture = render();
     currentPlaylist.select('current');
     connect(fixture);
-    const silent = item(4, false);
-    silent.track.analysis_status = 'no_preview';
-    flushSet(fixture, 'current', [item(1, false), item(2, true), item(3, false), silent]);
+    flushSet(fixture, 'current', [item(1, false), item(2, true), item(3, false)]);
 
     all(fixture, 'next')[0].click(); // rien ne joue : le disque tourne en silence
     expect(player.calls).toEqual([]);
 
     all(fixture, 'home-play')[0].click();
     all(fixture, 'next')[0].click();
-    player.state.set('loading'); // clics rapprochés : l'extrait précédent n'a pas fini de charger
+    player.state.set('loading'); // clics rapprochés : la vidéo précédente n'a pas fini de charger
     all(fixture, 'previous')[0].click();
     all(fixture, 'jump')[0].click(); // déjà sous le bras : il continue
     expect(player.calls).toEqual(['toggle:t2', 'toggle:t3', 'toggle:t2']);
 
     fixture.debugElement.query(By.directive(SetDiscComponent)).triggerEventHandler('picked', 0);
     expect(player.calls.at(-1)).toBe('toggle:t1');
-
-    all(fixture, 'previous')[0].click(); // sans extrait : silence, pas l'ancien morceau
-    expect(player.state()).toBe('idle');
-    expect(player.calls.length).toBe(4);
   });
 
   it('en pause, changer de morceau ne relance pas le son', () => {

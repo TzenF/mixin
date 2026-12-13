@@ -212,10 +212,7 @@
                   <span class="hint" title="Heure de passage" data-testid="start-time">{{
                     row.start
                   }}</span>
-                  <app-play-button
-                    [trackId]="row.item.track.id"
-                    [noPreview]="row.item.track.analysis_status === 'no_preview'"
-                  />
+                  <app-play-button [trackId]="row.item.track.id" />
                   <app-favorite-button
                     [trackId]="row.item.track.id"
                     [favorite]="row.item.track.favorite"

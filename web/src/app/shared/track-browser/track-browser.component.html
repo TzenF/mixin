@@ -167,10 +167,7 @@
               }
               <td>
                 <span class="toolbar">
-                  <app-play-button
-                    [trackId]="track.id"
-                    [noPreview]="track.analysis_status === 'no_preview'"
-                  />
+                  <app-play-button [trackId]="track.id" />
                   <app-favorite-button [trackId]="track.id" [favorite]="track.favorite" />
                 </span>
               </td>

@@ -186,7 +186,7 @@ export class SetDiscComponent {
     } else if (event.key === 'End') {
       this.goTo(last);
     } else if (event.key === 'Enter' || event.key === ' ') {
-      if (track !== null && track.analysis_status !== 'no_preview') {
+      if (track !== null) {
         this.player.toggle(track.id);
       }
     } else {

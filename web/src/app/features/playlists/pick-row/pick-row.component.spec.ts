@@ -16,7 +16,6 @@ describe('PickRowComponent', () => {
       artists: ['FISHER'],
       bpm: null,
       camelot: null,
-      noPreview: true,
     });
     fixture.componentRef.setInput('inSet', true);
     fixture.componentRef.setInput('notes', ['Avant : même tonalité']);
@@ -27,6 +26,6 @@ describe('PickRowComponent', () => {
     expect(root.textContent).toContain('— BPM');
     expect(root.textContent).toContain('déjà dans le set');
     expect(root.textContent).toContain('Avant : même tonalité');
-    expect(root.querySelector<HTMLButtonElement>('[data-testid="play"]')?.disabled).toBe(true);
+    expect(root.querySelector('[data-testid="play"]')).not.toBeNull();
   });
 });

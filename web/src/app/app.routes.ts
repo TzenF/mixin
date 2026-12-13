@@ -51,12 +51,5 @@ export const routes: Routes = [
       import('./features/playlists/playlist-detail.page').then((m) => m.PlaylistDetailPage),
     title: 'Set · Mixin',
   },
-  // Essai du 12/12/2026 (hors menu) : le son d'un set par le lecteur YouTube.
-  {
-    path: 'essai-youtube',
-    loadComponent: () =>
-      import('./features/youtube-trial/youtube-trial.page').then((m) => m.YoutubeTrialPage),
-    title: 'Essai YouTube · Mixin',
-  },
   { path: '**', redirectTo: '' },
 ];

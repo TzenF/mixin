@@ -1,0 +1,94 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Dans le coin en bas à droite ; sur téléphone, sur toute la largeur. Fond plein : la page défile dessous.
+aside {
+  position: fixed;
+  z-index: t.$z-video;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: t.$width-video;
+  max-width: 100%;
+  padding: t.$space-2 t.$space-4;
+  border-top-left-radius: t.$radius-lg;
+  background: var(--color-bg);
+  font-size: t.$font-size-sm;
+}
+
+// Écran peu haut (ordinateur portable, téléphone couché) : la vidéo garde la hauteur minimale, pour cacher moins.
+@media (max-height: t.$breakpoint-short) {
+  aside {
+    width: t.$width-video-short;
+  }
+}
+
+@media (max-width: t.$breakpoint-phone) {
+  aside {
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+[hidden] {
+  display: none;
+}
+
+p {
+  margin: 0 0 t.$space-2;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+  margin-bottom: t.$space-2;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-weight: t.$font-weight-bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  @include m.text-muted;
+}
+
+.note {
+  margin: t.$space-1 0 0;
+  font-size: t.$font-size-xs;
+}
+
+.error {
+  @include m.text-danger;
+}
+
+form {
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+  margin-bottom: t.$space-2;
+
+  input {
+    @include m.field;
+    flex: 1;
+    min-width: 0;
+    font-size: t.$font-size-md; // en dessous, l'iPhone zoome dans le champ
+  }
+}
+
+.frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: t.$height-video-min;
+  background: var(--color-surface);
+
+  &.playing {
+    box-shadow: var(--glow-sm);
+  }
+}

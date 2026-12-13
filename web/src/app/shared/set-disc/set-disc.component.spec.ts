@@ -125,10 +125,10 @@ describe('SetDiscComponent', () => {
     expect(picked).toEqual([1]); // la page d'un set y fait défiler sa liste
   });
 
-  it('ne lance rien pour un morceau sans extrait, et accepte un set vide', () => {
+  it('écoute aussi un morceau sans extrait à analyser, et accepte un set vide', () => {
     const fixture = render([item(1, null)]);
     press(fixture, 'Enter');
-    expect(player.calls).toEqual([]);
+    expect(player.calls).toEqual(['toggle:t1']);
     fixture.componentRef.setInput('items', []);
     fixture.detectChanges();
     expect(strokes(el(fixture, 'bars'))).toBe(0);

@@ -8,7 +8,10 @@
   box-sizing: border-box;
   position: sticky;
   top: calc(var(--topbar-height, 0px) + #{t.$height-compact-bar});
-  max-height: calc(100vh - var(--topbar-height, 0px) - #{t.$height-compact-bar + t.$space-4});
+  max-height: calc(
+    100vh - var(--topbar-height, 0px) - var(--video-height, 0px) - #{t.$height-compact-bar +
+      t.$space-4}
+  );
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -17,8 +20,11 @@
   :host {
     position: fixed;
     z-index: t.$z-compact-bar;
-    inset: auto 0 0;
-    max-height: t.$height-sheet;
+    inset: auto 0 var(--video-height, 0); // au-dessus de la vidéo, jamais devant
+    max-height: min(
+      #{t.$height-sheet},
+      calc(100dvh - var(--topbar-height, 0px) - var(--video-height, 0px))
+    );
     border-top: t.$border-width solid var(--color-primary);
     border-radius: t.$radius-card t.$radius-card 0 0;
   }

@@ -3,7 +3,9 @@
 
 :host {
   display: block;
+  box-sizing: border-box;
   min-height: 100vh;
+  padding-bottom: var(--video-height, 0); // le bas de la page se lit au-dessus de la vidéo
   overflow-x: clip; // les grands disques débordent à droite sans élargir la page
 }
 

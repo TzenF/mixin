@@ -1,204 +1,180 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Preview } from './api/catalog.service';
-import { AUDIO_FACTORY, AudioPlayerService } from './audio-player.service';
-
-/** Faux élément audio : on règle à la main sa durée, sa position et ses événements. */
-class FakeAudio {
-  src = '';
-  preload = '';
-  volume = 1;
-  currentTime = 0;
-  duration = Number.NaN;
-  paused = true;
-  ended = false;
-  refusePlay = false;
-  private readonly listeners = new Map<string, (() => void)[]>();
-
-  /** Enregistre un écouteur. */
-  addEventListener(event: string, listener: () => void): void {
-    this.listeners.set(event, [...(this.listeners.get(event) ?? []), listener]);
-  }
-
-  /** Comme le vrai : retirer src vide la source. */
-  removeAttribute(name: string): void {
-    if (name === 'src') {
-      this.src = '';
-    }
-  }
-
-  /** Démarre la lecture, ou la refuse comme un navigateur qui bloque la lecture automatique. */
-  play(): Promise<void> {
-    if (this.refusePlay) {
-      return Promise.reject(new Error('NotAllowedError'));
-    }
-    this.paused = false;
-    return Promise.resolve();
-  }
-
-  /** Met en pause. */
-  pause(): void {
-    this.paused = true;
-  }
-
-  /** Déclenche un événement. */
-  emit(event: string): void {
-    for (const listener of this.listeners.get(event) ?? []) {
-      listener();
-    }
-  }
-}
-
-/** Réponse de l'API pour un extrait qui expire dans 15 min. */
-function preview(url: string): Preview {
-  return { url, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() };
-}
+import { AudioPlayerService } from './audio-player.service';
+import { YOUTUBE_API, YouTubeApi } from './youtube-api';
+import { FakeYouTubePlayer } from './youtube-api.fake';
 
 describe('AudioPlayerService', () => {
-  let http: HttpTestingController;
-  let audios: FakeAudio[];
   let player: AudioPlayerService;
+  let http: HttpTestingController;
 
-  beforeEach(() => {
-    audios = [];
+  /** Prépare le lecteur avec un faux YouTube (ou celui donné). */
+  function setup(
+    api: () => Promise<YouTubeApi> = () => Promise.resolve({ Player: FakeYouTubePlayer }),
+  ): void {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        {
-          provide: AUDIO_FACTORY,
-          useValue: () => {
-            const audio = new FakeAudio();
-            audios.push(audio);
-            return audio as unknown as HTMLAudioElement;
-          },
-        },
+        { provide: YOUTUBE_API, useValue: api },
       ],
     });
-    http = TestBed.inject(HttpTestingController);
     player = TestBed.inject(AudioPlayerService);
-  });
+    http = TestBed.inject(HttpTestingController);
+    player.attach(document.createElement('div'));
+  }
+
+  /** Laisse les promesses en attente se terminer. */
+  async function settle(): Promise<void> {
+    for (let i = 0; i < 10; i++) {
+      await Promise.resolve();
+    }
+  }
+
+  /** Lance un morceau et répond à la demande de sa vidéo. */
+  async function play(trackId: string): Promise<void> {
+    player.toggle(trackId);
+    http
+      .expectOne(`/api/tracks/${trackId}/video`)
+      .flush({ video_id: `video-${trackId}`, origin: 'manual' });
+    await settle();
+  }
 
   afterEach(() => {
-    player.stop();
+    vi.useRealTimers();
+    player.detach();
     http.verify();
   });
 
-  /** Répond à la demande d'URL de ce morceau. */
-  function answer(trackId: string, url = `https://cdn/${trackId}.mp3`): void {
-    http.expectOne(`/api/tracks/${trackId}/preview`).flush(preview(url));
-  }
-
-  /** Laisse les promesses (play) se résoudre. */
-  const flush = () => Promise.resolve();
-
-  it('lit un morceau, le met en pause, le reprend', async () => {
-    player.toggle('a');
-    expect(player.state()).toBe('loading');
-    answer('a');
-    await flush();
-    expect(audios[0].src).toBe('https://cdn/a.mp3');
-    expect(player.state()).toBe('playing');
-
-    player.toggle('a');
-    expect([audios[0].paused, player.state()]).toEqual([true, 'paused']);
-    player.toggle('a');
-    await flush();
-    expect(player.state()).toBe('playing');
-    expect(audios.length).toBe(1); // pas de nouvel élément, pas de nouvel appel
+  it('ne demande rien à YouTube avant la première écoute', async () => {
+    const api = vi.fn(() => Promise.resolve({ Player: FakeYouTubePlayer }));
+    setup(api);
+    expect(api).not.toHaveBeenCalled();
+    await play('a');
+    expect(api).toHaveBeenCalledTimes(1);
   });
 
-  it('ne joue qu’un son à la fois', async () => {
+  it('charge, joue, suit la pause faite dans la vidéo, puis reprend', async () => {
+    vi.useFakeTimers();
+    setup();
+    await play('a');
+    const youtube = FakeYouTubePlayer.last;
+    expect([player.current(), player.state()]).toEqual(['a', 'loading']);
+    expect(youtube.calls).toEqual(['load:video-a']);
+
+    youtube.emit(1);
+    vi.advanceTimersByTime(300);
+    expect([player.state(), player.progress()]).toEqual(['playing', 0.25]);
+
+    youtube.emit(2);
+    expect(player.state()).toBe('paused');
     player.toggle('a');
-    answer('a');
-    await flush();
+    expect(youtube.calls.at(-1)).toBe('play');
+    youtube.emit(1);
+    player.toggle('a');
+    expect(youtube.calls.at(-1)).toBe('pause');
+  });
+
+  it('change de morceau dans le même lecteur, sans écouter les annonces de l’ancien', async () => {
+    setup();
+    await play('a');
+    const youtube = FakeYouTubePlayer.last;
+    youtube.emit(1);
+
     player.toggle('b');
-    answer('b');
-    await flush();
+    expect(youtube.calls.at(-1)).toBe('pause'); // l'ancien se tait tout de suite
+    youtube.emit(2);
+    expect([player.current(), player.state()]).toEqual(['b', 'loading']);
 
-    expect(audios[0].paused).toBe(true);
-    expect(audios[0].src).toBe('');
-    expect(player.current()).toBe('b');
+    http.expectOne('/api/tracks/b/video').flush({ video_id: 'video-b', origin: 'search' });
+    await settle();
+    expect(FakeYouTubePlayer.last).toBe(youtube);
+    expect(youtube.calls.at(-1)).toBe('load:video-b');
   });
 
-  it('réutilise une URL encore valable, et redemande une URL bientôt expirée', async () => {
+  it('ignore la vidéo d’un morceau abandonné entre-temps', async () => {
+    setup();
     player.toggle('a');
-    answer('a');
-    player.toggle('b');
-    http
-      .expectOne('/api/tracks/b/preview')
-      .flush({ url: 'https://cdn/b.mp3', expires_at: new Date(Date.now() + 60_000).toISOString() });
-    await flush();
-
-    player.toggle('a'); // encore valable : pas d'appel
-    http.expectNone('/api/tracks/a/preview');
-    player.toggle('b'); // expire dans moins de 2 min : redemandée
-    answer('b');
+    const late = http.expectOne('/api/tracks/a/video');
+    await play('b');
+    expect(late.cancelled).toBe(true);
+    expect(FakeYouTubePlayer.last.calls).toEqual(['load:video-b']);
   });
 
-  it('redemande une fois une URL expirée pendant l’écoute, puis abandonne', async () => {
-    player.toggle('a');
-    answer('a');
-    await flush();
-    audios[0].currentTime = 12;
-
-    audios[0].emit('error'); // le CDN répond 403
-    answer('a', 'https://cdn/a-neuf.mp3');
-    await flush();
-    expect([audios[0].src, audios[0].currentTime]).toEqual(['https://cdn/a-neuf.mp3', 12]);
-    expect(player.state()).toBe('playing');
-
-    audios[0].emit('error');
-    expect(player.error()).toEqual({
-      trackId: 'a',
-      message: "L'extrait n'a pas pu être lu.",
-      final: false,
-    });
-    expect(player.current()).toBeNull();
+  it('s’arrête à la fin de la vidéo', async () => {
+    setup();
+    await play('a');
+    FakeYouTubePlayer.last.emit(1);
+    FakeYouTubePlayer.last.emit(0);
+    expect([player.current(), player.state(), player.progress()]).toEqual([null, 'idle', 0]);
   });
 
-  it('signale l’absence d’extrait (définitive) et Deezer indisponible (réessayable)', () => {
+  it('demande un lien quand le morceau n’a pas de vidéo, puis la joue une fois choisie', async () => {
+    setup();
     player.toggle('a');
     http
-      .expectOne('/api/tracks/a/preview')
+      .expectOne('/api/tracks/a/video')
       .flush(
-        { detail: "Pas d'extrait : Deezer n'en propose pas", reason: 'no_preview' },
-        { status: 404, statusText: '' },
+        { detail: 'Pas encore de vidéo pour ce morceau', reason: 'no_video' },
+        { status: 404, statusText: 'Not Found' },
       );
+    expect(player.state()).toBe('idle');
     expect(player.error()).toEqual({
       trackId: 'a',
-      message: "Pas d'extrait : Deezer n'en propose pas",
-      final: true,
+      message: 'Pas encore de vidéo pour ce morceau',
+      needsLink: true,
     });
 
-    player.toggle('b');
-    http
-      .expectOne('/api/tracks/b/preview')
-      .flush({ detail: 'Deezer est indisponible' }, { status: 503, statusText: '' });
-    expect(player.error()?.final).toBe(false);
-  });
-
-  it('transforme un refus de lecture du navigateur en message', async () => {
-    player.toggle('a');
-    const req = http.expectOne('/api/tracks/a/preview');
-    req.flush(preview('https://cdn/a.mp3'));
-    audios[0].refusePlay = true;
-    audios[0].emit('error'); // force un nouvel essai de lecture
-    answer('a');
-    await flush();
-    await flush();
-    expect(player.error()?.message).toContain('refusé la lecture');
-  });
-
-  it('ignore les événements tardifs d’un extrait arrêté', async () => {
-    player.toggle('a');
-    answer('a');
-    await flush();
-    player.stop();
-
-    audios[0].emit('error');
-    audios[0].emit('ended');
+    player.play('a', 'choisie');
+    await settle();
     expect(player.error()).toBeNull();
+    expect(FakeYouTubePlayer.last.calls.at(-1)).toBe('load:choisie');
+  });
+
+  it('une panne de notre serveur ne demande pas de lien', () => {
+    setup();
+    player.toggle('a');
+    http
+      .expectOne('/api/tracks/a/video')
+      .flush(null, { status: 500, statusText: 'Internal Server Error' });
+    expect(player.error()).toMatchObject({ trackId: 'a', needsLink: false });
+  });
+
+  it('demande un autre lien quand la vidéo est bloquée ou supprimée', async () => {
+    setup();
+    for (const code of [2, 100, 101, 150]) {
+      await play('a');
+      FakeYouTubePlayer.last.emitError(code);
+      expect(player.error()).toMatchObject({ trackId: 'a', needsLink: true });
+      expect(player.current()).toBeNull();
+    }
+    await play('a');
+    FakeYouTubePlayer.last.emitError(5); // panne du lecteur : le lien n'y est pour rien
+    expect(player.error()?.needsLink).toBe(false);
+  });
+
+  it('signale une vidéo qui tarde à partir, jusqu’à ce qu’elle joue', async () => {
+    vi.useFakeTimers();
+    setup();
+    await play('a');
+    vi.advanceTimersByTime(3_900);
+    expect(player.slow()).toBe(false);
+    vi.advanceTimersByTime(200);
+    expect(player.slow()).toBe(true);
+    FakeYouTubePlayer.last.emit(1);
+    expect(player.slow()).toBe(false);
+  });
+
+  it('explique que YouTube n’a pas pu se charger, et réessaie au clic suivant', async () => {
+    const api = vi
+      .fn<() => Promise<YouTubeApi>>()
+      .mockRejectedValueOnce(new Error('bloqué'))
+      .mockResolvedValue({ Player: FakeYouTubePlayer });
+    setup(api);
+    await play('a');
+    expect(player.error()?.message).toContain("n'a pas pu se charger");
+    await play('a');
+    expect(FakeYouTubePlayer.last.calls).toEqual(['load:video-a']);
   });
 });

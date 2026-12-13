@@ -10,7 +10,6 @@ export interface PickTrack {
   artists: string[];
   bpm: number | null;
   camelot: string | null;
-  noPreview: boolean;
 }
 
 /** Un morceau proposé pour le set : écoute, titre, valeurs, remarques ; le bouton d'ajout est projeté. */

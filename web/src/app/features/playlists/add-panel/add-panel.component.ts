@@ -211,7 +211,7 @@ export class AddPanelComponent {
         map((found) => ({
           total: found.length,
           picks: found.map((s) => ({
-            track: { ...s, id: s.track_id, noPreview: false },
+            track: { ...s, id: s.track_id },
             notes: [
               s.half_double
                 ? `${KEY_MOVE_LABELS[s.key_move]}, demi ou double tempo`
@@ -248,7 +248,7 @@ export class AddPanelComponent {
         map((page) => ({
           total: page.total,
           picks: page.items.map((t) => ({
-            track: { ...t, noPreview: t.analysis_status === 'no_preview' },
+            track: t,
             notes: [],
           })),
         })),

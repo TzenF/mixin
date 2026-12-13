@@ -125,16 +125,6 @@ export class HomePage {
     () => this.player.current() === this.track()?.id && this.player.state() === 'playing',
   );
 
-  /** Pourquoi ce morceau ne s'écoute pas, ou null. */
-  protected readonly playError = computed(() => {
-    const track = this.track();
-    if (track?.analysis_status === 'no_preview') {
-      return "Pas d'extrait Deezer pour ce morceau";
-    }
-    const error = this.player.error();
-    return error !== null && error.trackId === track?.id ? error.message : null;
-  });
-
   constructor() {
     inject(AuthService)
       .me()
@@ -184,14 +174,10 @@ export class HomePage {
     ) {
       return;
     }
-    if (track.analysis_status === 'no_preview') {
-      this.player.stop();
-    } else {
-      this.player.toggle(track.id);
-    }
+    this.player.toggle(track.id);
   }
 
-  /** Écoute l'extrait du morceau sous le bras, ou le met en pause. */
+  /** Écoute le morceau sous le bras, ou le met en pause. */
   protected togglePlay(): void {
     const track = this.track();
     if (track !== null) {

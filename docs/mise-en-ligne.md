@@ -9,8 +9,8 @@ de la base) et masque `/docs`.
 Reste à faire au déploiement : vrais mots de passe Postgres et Redis, conteneurs non-root, pas de `--reload`
 ni de `watchfiles`, aucun port de base ou de Redis publié, reverse proxy HTTPS qui sert le front et `/api` sur
 la même origine, avec rate limiting sur `/auth/spotify/login` (sans session, il écrit une clé Redis à chaque
-appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser `media-src https://cdnt-preview.dzcdn.net`
-pour les extraits, si on les garde), sauvegardes PostgreSQL, worker sur x86_64.
+appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser le script
+`https://www.youtube.com` et l'iframe `https://www.youtube-nocookie.com`), sauvegardes PostgreSQL, worker sur x86_64.
 
 Ajouté le 12/12/2026 (revue de sécurité, de coût et juridique ; rien n'est codé) :
 - **Coût plafonné** : hébergeur à prix fixe, ou plafond qui coupe vraiment le service (une alerte de budget n'arrête

@@ -85,19 +85,13 @@ describe('App (menu)', () => {
     expect(root.querySelector('[data-testid="nav-catalog"]')?.classList).toContain('active');
   });
 
-  it('coupe le son quand on change de page', async () => {
-    await render('/catalog');
+  it('laisse jouer le morceau, vidéo visible, quand on change de page', async () => {
+    const root = await render('/catalog');
     player.toggle('t1');
     await TestBed.inject(Router).navigateByUrl('/explore');
-
-    expect(player.state()).toBe('idle');
-  });
-
-  it('laisse jouer le son quand seuls les paramètres de l’URL changent', async () => {
-    await render('/explore?source=a');
-    player.toggle('t1');
-    await TestBed.inject(Router).navigateByUrl('/explore?source=b');
+    TestBed.tick();
 
     expect(player.state()).toBe('playing');
+    expect(root.querySelector<HTMLElement>('[data-testid="video"]')?.hidden).toBe(false);
   });
 });
