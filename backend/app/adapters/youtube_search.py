@@ -44,7 +44,7 @@ class YouTubeSearch:
         self._client = client
         self._api_key = api_key
 
-    async def search(self, words: str, limit: int = 5) -> list[YouTubeResult]:
+    async def search(self, words: str, limit: int = 10) -> list[YouTubeResult]:
         """Vidéos lisibles hors de YouTube qui répondent à ces mots, dans l'ordre de YouTube."""
         try:
             resp = await self._client.get(

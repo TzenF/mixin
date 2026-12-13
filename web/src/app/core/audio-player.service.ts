@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { apiErrorMessage, apiErrorReason } from './api/api-error';
-import { VideoService } from './api/video.service';
+import { TrackVideo, VideoService } from './api/video.service';
 import { YOUTUBE_API, YouTubePlayer } from './youtube-api';
 
 /** État du lecteur. */
@@ -55,6 +55,8 @@ export class AudioPlayerService {
   /** Numéro de la lecture en cours, et de celle dont la vidéo est dans le lecteur (réponses tardives ignorées). */
   private session = 0;
   private loadedSession = -1;
+  /** Dernière vidéo demandée au lecteur. */
+  private video: TrackVideo | null = null;
 
   /** Indique dans quel élément poser le lecteur. */
   attach(frame: HTMLElement): void {
@@ -64,10 +66,15 @@ export class AudioPlayerService {
   /** Retire le lecteur de la page. */
   detach(): void {
     this.stop();
+    this.removePlayer();
+    this.frame = null;
+  }
+
+  /** Enlève le lecteur ; la prochaine lecture en créera un neuf. */
+  private removePlayer(): void {
     this.player?.destroy();
     this.player = null;
     this.ready = null;
-    this.frame = null;
   }
 
   /** Lit le morceau, ou le met en pause / le reprend s'il est déjà en cours. */
@@ -75,7 +82,7 @@ export class AudioPlayerService {
     if (this.current() !== trackId) {
       const session = this.begin(trackId);
       this.request = this.videos.find(trackId).subscribe({
-        next: (video) => void this.load(session, video.video_id),
+        next: (video) => void this.load(session, video),
         error: (err: HttpErrorResponse) =>
           this.fail(
             apiErrorMessage(err, "Impossible d'obtenir la vidéo."),
@@ -91,7 +98,7 @@ export class AudioPlayerService {
 
   /** Lit cette vidéo pour ce morceau, depuis le début (elle vient d'être choisie). */
   play(trackId: string, videoId: string): void {
-    void this.load(this.begin(trackId), videoId);
+    void this.load(this.begin(trackId), { video_id: videoId, origin: 'manual' });
   }
 
   /** Arrête tout, et oublie le dernier échec. */
@@ -125,14 +132,15 @@ export class AudioPlayerService {
   }
 
   /** Charge la vidéo, sauf si un autre morceau a été choisi entre-temps. */
-  private async load(session: number, videoId: string): Promise<void> {
+  private async load(session: number, video: TrackVideo): Promise<void> {
     try {
       this.ready ??= this.create();
       const player = await this.ready;
       if (session === this.session) {
         this.loadedSession = session;
+        this.video = video;
         this.slowTimer = setTimeout(() => this.slow.set(true), SLOW_START_MS);
-        player.loadVideoById(videoId);
+        player.loadVideoById(video.video_id);
       }
     } catch {
       this.ready = null;
@@ -194,18 +202,41 @@ export class AudioPlayerService {
     this.progress.set(duration > 0 ? Math.min(1, position / duration) : 0);
   }
 
-  /** Traduit l'erreur de YouTube en phrase lisible. */
+  /** Essaie la vidéo suivante si celle-ci est bloquée, sinon traduit l'erreur de YouTube en phrase lisible. */
   private onError(code: number): void {
     if (this.loadedSession !== this.session) {
       return;
     }
-    if (EMBED_REFUSED.includes(code)) {
+    // Après un refus, le même lecteur ne signale plus toujours les suivants (mesuré le 13/12/2026).
+    this.loadedSession = -1;
+    this.removePlayer();
+    const unplayable = EMBED_REFUSED.includes(code) || NOT_FOUND.includes(code);
+    if (unplayable && this.video?.origin === 'search') {
+      this.tryNext(this.video.video_id);
+    } else if (EMBED_REFUSED.includes(code)) {
       this.fail('Cette vidéo ne peut pas être lue hors de YouTube.', true);
     } else if (NOT_FOUND.includes(code)) {
       this.fail("Cette vidéo n'existe plus ou est privée.", true);
     } else {
       this.fail("La vidéo n'a pas pu être lue.", false);
     }
+  }
+
+  /** Remplace la vidéo bloquée du morceau en cours par la suivante, et la lit. */
+  private tryNext(blocked: string): void {
+    const trackId = this.current();
+    if (trackId === null) {
+      return;
+    }
+    const session = this.begin(trackId);
+    this.request = this.videos.next(trackId, blocked).subscribe({
+      next: (video) => void this.load(session, video),
+      error: (err: HttpErrorResponse) =>
+        this.fail(
+          apiErrorMessage(err, "Impossible d'obtenir une autre vidéo."),
+          apiErrorReason(err) !== null,
+        ),
+    });
   }
 
   /** Arrête la lecture et note l'échec du morceau en cours. */

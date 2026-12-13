@@ -1,4 +1,4 @@
-"""Choisir, parmi les vidéos trouvées, celle du bon morceau, d'après leurs titres seulement.
+"""Classer les vidéos trouvées pour un morceau, la bonne d'abord, d'après leurs titres seulement.
 
 Mesuré le 13/12/2026 sur 20 titres connus : le premier résultat de YouTube est le bon 18 fois ; les deux
 erreurs étaient un set de festival entier et un remix. D'où cette règle, et pas plus.
@@ -32,10 +32,9 @@ def _main_title(title: str) -> str:
     return main if _words(main) else title
 
 
-def choose_video(title: str, candidates: Sequence[str]) -> int | None:
-    """Rang de la première vidéo qui porte ce titre, de préférence pas une autre version ; None si aucune."""
+def rank_videos(title: str, candidates: Sequence[str]) -> list[int]:
+    """Rangs des vidéos qui portent ce titre, les autres versions (remix, live…) en dernier."""
     wanted = _words(_main_title(title))
     unwanted = _OTHER_VERSION - _words(title)
     same_title = [rank for rank, candidate in enumerate(candidates) if wanted <= _words(candidate)]
-    same_version = [rank for rank in same_title if not _words(candidates[rank]) & unwanted]
-    return next(iter(same_version or same_title), None)
+    return sorted(same_title, key=lambda rank: bool(_words(candidates[rank]) & unwanted))

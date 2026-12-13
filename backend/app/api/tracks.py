@@ -442,6 +442,12 @@ class VideoLinkIn(BaseModel):
     link: Annotated[str, Field(min_length=1, max_length=2000)]
 
 
+class BlockedVideoIn(BaseModel):
+    """Vidéo que YouTube refuse de lire hors de son site."""
+
+    blocked: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{11}$")]
+
+
 @router.get("/{track_id}/video", response_model=VideoOut)
 async def track_video(
     track_id: UUID, tracks: Tracks, videos: Videos, _user_id: CurrentUser
@@ -467,6 +473,20 @@ async def search_track_video(
     """Cherche la vidéo d'un morceau qui n'en a pas (100 recherches par jour) ; 404 avec la raison sinon."""
     track = await _track_view(tracks, user_id, track_id)
     return VideoOut(**asdict(await finder.find(track_id, track.title, track.artists)))
+
+
+@router.post("/{track_id}/video/next")
+async def next_track_video(
+    track_id: UUID,
+    body: BlockedVideoIn,
+    tracks: Tracks,
+    finder: Annotated[VideoFinder, Depends(get_video_finder)],
+    user_id: CurrentUser,
+) -> VideoOut:
+    """Remplace une vidéo trouvée que YouTube refuse de lire ici ; 404 avec la raison s'il n'y en a plus."""
+    track = await _track_view(tracks, user_id, track_id)
+    video = await finder.replace_blocked(track_id, track.title, track.artists, body.blocked)
+    return VideoOut(**asdict(video))
 
 
 @router.put("/{track_id}/video")

@@ -116,6 +116,7 @@ def test_video_requires_a_session(client: TestClient) -> None:
     assert client.put(url, json={"link": f"https://youtu.be/{SHINE}"}).status_code == 401
     assert client.delete(url).status_code == 401
     assert client.post(f"{url}/search").status_code == 401
+    assert client.post(f"{url}/next", json={"blocked": SHINE}).status_code == 401
 
 
 @pytest.mark.anyio
@@ -171,6 +172,50 @@ async def test_search_never_replaces_a_pasted_link(db: Database, track: uuid.UUI
 
 
 @pytest.mark.anyio
+async def test_a_blocked_video_gives_way_to_the_next(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    youtube = FakeYouTube(
+        [
+            YouTubeResult(SKY_HIGH, "Von dutch (Remix)", "Autre"),
+            YouTubeResult(SHINE, "Charli xcx - Von dutch", "Charli"),
+        ]
+    )
+    finder = VideoFinder(videos, youtube)
+    await finder.find(track, "Von dutch", [])
+
+    for _ in range(2):  # deux pages ouvertes signalent le même blocage : on n'avance que d'une vidéo
+        assert (await finder.replace_blocked(track, "Von dutch", [], SHINE)).video_id == SKY_HIGH
+    for _ in range(2):
+        with pytest.raises(VideoNotFoundError) as exc:
+            await finder.replace_blocked(track, "Von dutch", [], SKY_HIGH)
+        assert exc.value.reason == "blocked"
+    assert len(youtube.calls) == 1
+
+
+@pytest.mark.anyio
+async def test_a_video_found_before_candidates_is_searched_again_once(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    await videos.save(track, TrackVideo(video_id=SHINE, origin="search"))  # remplaçantes jamais relevées
+    youtube = FakeYouTube([YouTubeResult(SHINE, "Von dutch", "Charli")])
+    for _ in range(2):
+        with pytest.raises(VideoNotFoundError) as exc:
+            await VideoFinder(videos, youtube).replace_blocked(track, "Von dutch", [], SHINE)
+        assert exc.value.reason == "blocked"
+    assert len(youtube.calls) == 1
+
+
+@pytest.mark.anyio
+async def test_a_blocked_pasted_link_is_kept(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    pasted = TrackVideo(video_id=SHINE, origin="manual")
+    await videos.save_found(track, SKY_HIGH, [SHINE])
+    await videos.save(track, pasted)
+    with pytest.raises(VideoNotFoundError):
+        await VideoFinder(videos, FakeYouTube()).replace_blocked(track, "Von dutch", [], SHINE)
+    assert await videos.find(track) == pasted
+
+
+@pytest.mark.anyio
 async def test_reasons_when_the_search_finds_nothing(db: Database, track: uuid.UUID) -> None:
     async def reason(youtube: FakeYouTube | None) -> str:
         """Raison donnée avec cette recherche."""
@@ -209,6 +254,11 @@ def test_search_route(logged_in_client: TestClient, track: uuid.UUID, fake_youtu
 
     fake_youtube.results = [YouTubeResult(SHINE, "Von dutch", "Charli")]
     assert logged_in_client.post(url).json() == {"video_id": SHINE, "origin": "search"}
+
+    following = f"/tracks/{track}/video/next"
+    assert logged_in_client.post(following, json={"blocked": "pas un identifiant"}).status_code == 422
+    blocked = logged_in_client.post(following, json={"blocked": SHINE})
+    assert (blocked.status_code, blocked.json()["reason"]) == (404, "blocked")
 
     unknown = logged_in_client.post(f"/tracks/{uuid.uuid4()}/video/search")
     assert unknown.status_code == 404 and "reason" not in unknown.json()

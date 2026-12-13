@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
@@ -43,19 +44,41 @@ class VideoRepository:
             """INSERT INTO track_video (track_id, video_id, origin)
                VALUES (%(track)s, %(video)s, %(origin)s)
                ON CONFLICT (track_id) DO UPDATE
-                   SET video_id = EXCLUDED.video_id, origin = EXCLUDED.origin, found_at = now()""",
+                   SET video_id = EXCLUDED.video_id, origin = EXCLUDED.origin,
+                       found_at = now(), candidates = NULL""",
             {"track": track_id, "video": video.video_id, "origin": video.origin},
         )
 
-    async def save_found(self, track_id: UUID, video_id: str) -> TrackVideo:
-        """Enregistre une vidéo trouvée, sans jamais écraser un lien collé ; renvoie celle gardée."""
+    async def save_found(self, track_id: UUID, video_id: str, candidates: Sequence[str] = ()) -> TrackVideo:
+        """Enregistre une vidéo trouvée et ses remplaçantes, sauf si un lien est collé ; renvoie la gardée."""
         await self._db.fetch_one(
-            """INSERT INTO track_video (track_id, video_id, origin) VALUES (%(track)s, %(video)s, 'search')
-               ON CONFLICT (track_id) DO UPDATE SET video_id = EXCLUDED.video_id, found_at = now()
+            """INSERT INTO track_video (track_id, video_id, origin, candidates)
+               VALUES (%(track)s, %(video)s, 'search', %(candidates)s::text[])
+               ON CONFLICT (track_id) DO UPDATE
+                   SET video_id = EXCLUDED.video_id, candidates = EXCLUDED.candidates, found_at = now()
                    WHERE track_video.origin = 'search'""",
-            {"track": track_id, "video": video_id},
+            {"track": track_id, "video": video_id, "candidates": list(candidates)},
         )
         return await self.find(track_id) or TrackVideo(video_id=video_id, origin="search")
+
+    async def use_next(self, track_id: UUID, blocked: str) -> TrackVideo | None:
+        """Remplace cette vidéo bloquée par la suivante de la même recherche ; None s'il n'en reste pas."""
+        row = await self._db.fetch_one(
+            """UPDATE track_video SET video_id = candidates[1], candidates = candidates[2:]
+               WHERE track_id = %(track)s AND origin = 'search' AND video_id = %(blocked)s
+                 AND cardinality(candidates) > 0
+               RETURNING video_id""",
+            {"track": track_id, "blocked": blocked},
+        )
+        return TrackVideo(video_id=row["video_id"], origin="search") if row else None
+
+    async def has_candidates(self, track_id: UUID) -> bool:
+        """Vrai si les remplaçantes ont été relevées, même s'il n'en reste aucune."""
+        row = await self._db.fetch_one(
+            "SELECT 1 FROM track_video WHERE track_id = %(track)s AND candidates IS NOT NULL",
+            {"track": track_id},
+        )
+        return row is not None
 
     async def delete_expired(self) -> int:
         """Efface les vidéos trouvées par recherche il y a trop longtemps ; renvoie leur nombre."""

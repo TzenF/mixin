@@ -28,6 +28,11 @@ export class VideoService {
       );
   }
 
+  /** Vidéo suivante quand YouTube refuse celle-ci ; 404 avec `reason` s'il n'y en a plus. */
+  next(trackId: string, blocked: string): Observable<TrackVideo> {
+    return this.http.post<TrackVideo>(`${this.url(trackId)}/next`, { blocked });
+  }
+
   /** Associe au morceau la vidéo de ce lien ; 422 si ce n'est pas une vidéo YouTube. */
   set(trackId: string, link: string): Observable<TrackVideo> {
     return this.http.put<TrackVideo>(this.url(trackId), { link });

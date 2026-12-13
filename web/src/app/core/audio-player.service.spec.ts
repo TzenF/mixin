@@ -172,6 +172,30 @@ describe('AudioPlayerService', () => {
     expect(player.error()?.needsLink).toBe(false);
   });
 
+  it('essaie la vidéo suivante, dans un lecteur neuf, quand celle trouvée est bloquée', async () => {
+    setup();
+    player.toggle('a');
+    http.expectOne('/api/tracks/a/video').flush({ video_id: 'un', origin: 'search' });
+    await settle();
+    const first = FakeYouTubePlayer.last;
+    first.emitError(150);
+    expect([player.current(), player.state(), player.error()]).toEqual(['a', 'loading', null]);
+    expect(first.calls.at(-1)).toBe('destroy');
+
+    const next = http.expectOne('/api/tracks/a/video/next');
+    expect(next.request.body).toEqual({ blocked: 'un' });
+    next.flush({ video_id: 'deux', origin: 'search' });
+    await settle();
+    expect(FakeYouTubePlayer.last).not.toBe(first);
+    expect(FakeYouTubePlayer.last.calls).toEqual(['load:deux']);
+
+    FakeYouTubePlayer.last.emitError(150);
+    http
+      .expectOne('/api/tracks/a/video/next')
+      .flush({ detail: 'Plus rien', reason: 'blocked' }, { status: 404, statusText: 'Not Found' });
+    expect(player.error()).toEqual({ trackId: 'a', message: 'Plus rien', needsLink: true });
+  });
+
   it('signale une vidéo qui tarde à partir, jusqu’à ce qu’elle joue', async () => {
     vi.useFakeTimers();
     setup();

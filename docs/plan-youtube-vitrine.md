@@ -71,7 +71,8 @@ Pas testé : publicité, vrai téléphone, Safari.
 
 Mesure sur 20 titres connus (hors base de l'autrice), jugée aux titres des vidéos : le premier résultat est le bon
 18 fois. Règle ajoutée : le titre doit y être, les autres versions (remix, live…) passent après ; sinon, on demande un
-lien. Durée et chaîne « Topic » : pas utilisées, à revoir après le point d'arrêt si les mauvaises vidéos sont fréquentes.
+lien. Vidéo bloquée : l'appli essaie la suivante. Les blocages venaient surtout de l'adresse `127.0.0.1` : l'appli
+s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisées, à revoir après le point d'arrêt si les mauvaises vidéos sont fréquentes.
 
 - **L'autrice crée la clé** : projet Google Cloud, « YouTube Data API v3 » activée, clé limitée à cette API. Dans
   `.env` (`YOUTUBE_API_KEY`), `.env.example` vide, `docker-compose.yml`, `config.py`. Jamais dans le chat.
