@@ -6,12 +6,14 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.adapters.db import Database
 from app.adapters.playlist_repository import PlaylistItemRow, PlaylistRepository
 from app.adapters.queue import TaskQueue
 from app.adapters.track_repository import CatalogFilters, CatalogSort, TrackRepository
+from app.adapters.video_repository import TrackVideo, VideoOrigin, VideoRepository
 from app.api.deps import (
     get_analysis_requester,
     get_current_user_id,
@@ -20,9 +22,11 @@ from app.api.deps import (
     get_preview_service,
     get_queue,
     get_track_repository,
+    get_video_repository,
 )
 from app.api.transitions import RatingOut, Transition
 from app.domain.camelot import CamelotKey
+from app.domain.youtube_link import video_id_from_link
 from app.services.analysis_request import AnalysisRequester
 from app.services.placement import PlacementFinder
 from app.services.preview import PreviewService
@@ -40,6 +44,7 @@ router = APIRouter(prefix="/tracks", tags=["tracks"])
 
 Tracks = Annotated[TrackRepository, Depends(get_track_repository)]
 CurrentUser = Annotated[UUID, Depends(get_current_user_id)]
+Videos = Annotated[VideoRepository, Depends(get_video_repository)]
 AnalysisStatus = Literal["pending", "done", "no_preview", "failed", "not_requested"]
 # Écart de BPM accepté par défaut entre deux morceaux (±6 %), comme la fonction SQL suggest_tracks.
 DEFAULT_BPM_TOLERANCE = 0.06
@@ -459,3 +464,54 @@ async def track_preview(
         expires_at=preview.expires_at,
         beat_grid=BeatGridOut(bpm=grid.bpm, beats=list(grid.beats)) if grid else None,
     )
+
+
+class VideoOut(BaseModel):
+    """Vidéo YouTube d'un morceau ; origin : lien collé à la main, ou trouvée par une recherche."""
+
+    video_id: str
+    origin: VideoOrigin
+
+
+class VideoLinkIn(BaseModel):
+    """Lien YouTube collé par l'utilisateur."""
+
+    link: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+@router.get("/{track_id}/video", response_model=VideoOut)
+async def track_video(
+    track_id: UUID, tracks: Tracks, videos: Videos, _user_id: CurrentUser
+) -> VideoOut | JSONResponse:
+    """Vidéo YouTube du morceau ; 404 sinon, avec `reason: no_video` si le morceau existe."""
+    await _ensure_exists(tracks, track_id)
+    video = await videos.find(track_id)
+    if video is None:
+        return JSONResponse(
+            {"detail": "Pas encore de vidéo pour ce morceau", "reason": "no_video"},
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+    return VideoOut(**asdict(video))
+
+
+@router.put("/{track_id}/video")
+async def set_track_video(
+    track_id: UUID, body: VideoLinkIn, tracks: Tracks, videos: Videos, _user_id: CurrentUser
+) -> VideoOut:
+    """Associe au morceau la vidéo du lien collé (pour tous) ; 422 si ce n'est pas une vidéo YouTube."""
+    await _ensure_exists(tracks, track_id)
+    video_id = video_id_from_link(body.link)
+    if video_id is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Ce lien n'est pas celui d'une vidéo YouTube"
+        )
+    video = TrackVideo(video_id=video_id, origin="manual")
+    await videos.save(track_id, video)
+    return VideoOut(**asdict(video))
+
+
+@router.delete("/{track_id}/video", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_track_video(track_id: UUID, videos: Videos, _user_id: CurrentUser) -> Response:
+    """Efface la vidéo du morceau (sans effet s'il n'en a pas)."""
+    await videos.delete(track_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

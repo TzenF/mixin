@@ -1,7 +1,8 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Rien n'est codé, sauf la page d'essai
-> (`web/src/app/features/youtube-trial/`). Pour lancer : « fais le lot 1 de `docs/plan-youtube-vitrine.md` ».
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : la page d'essai
+> (`web/src/app/features/youtube-trial/`) et le lot 1 (13/12/2026).
+> Pour la suite : « fais le lot 2 de `docs/plan-youtube-vitrine.md` ».
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -25,14 +26,11 @@
 - Dire que BPM et tonalités ne viennent pas de YouTube. Page de confidentialité pour le site en ligne.
 - Ce que l'API de recherche renvoie se garde **30 jours au plus**. Un lien collé à la main n'est pas concerné.
 
-## Avant de commencer
-
-Trois travaux finis attendent un commit (accord à demander) : retrait de rekordbox, retrait de « Écouter
-l'enchaînement », page d'essai YouTube ; plus la documentation. Les commiter d'abord, pour partir d'un état propre.
-
 ## Partie 1 : YouTube dans l'appli
 
-### Lot 1. La vidéo d'un morceau (back, environ 4 h)
+### Lot 1. La vidéo d'un morceau (back, environ 4 h) : fait le 13/12/2026
+
+Vidéo partagée par tous les utilisateurs (une ligne par morceau). `GET` sans vidéo : 404 avec `reason: no_video`.
 
 - `db/migrations/015_track_video.sql`, idempotente : table `track_video` (`track_id` clé primaire avec suppression en
   cascade, `video_id` 11 caractères, `origin` = `manual` ou `search`, `found_at`). Table à part plutôt que
@@ -77,6 +75,8 @@ l'enchaînement », page d'essai YouTube ; plus la documentation. Les commiter d
   même chose, l'appli marche.
 - Choix de la vidéo : d'abord le premier résultat. Mesurer sur 20 morceaux d'un set fictif combien sont les bons,
   **avant** d'inventer des règles (chaîne « Topic », durée proche, pas de « live »).
+- **Effacer** chaque jour les vidéos `search` de plus de 30 jours (cron du worker) : le lot 1 les ignore à la
+  lecture, mais la ligne reste en base.
 - Tests : faux YouTube, quota, aucun résultat, vidéo de plus de 30 jours redemandée, lien collé jamais écrasé.
 
 **Point d'arrêt : l'autrice utilise l'appli quelques jours** (pubs, vrai téléphone, Safari, mauvaises vidéos).

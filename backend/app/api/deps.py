@@ -18,6 +18,7 @@ from app.adapters.spotify_auth import SpotifyAuth
 from app.adapters.spotify_provider import SpotifyProvider
 from app.adapters.token_cipher import TokenCipher
 from app.adapters.track_repository import TrackRepository
+from app.adapters.video_repository import VideoRepository
 from app.config import Settings
 from app.services.analysis_request import AnalysisRequester
 from app.services.explore import ExploreSync
@@ -157,6 +158,11 @@ def get_preview_service(
 def get_rating_repository(db: Annotated[Database, Depends(get_db)]) -> RatingRepository:
     """Fournit le dépôt des notes de transitions."""
     return RatingRepository(db)
+
+
+def get_video_repository(db: Annotated[Database, Depends(get_db)]) -> VideoRepository:
+    """Fournit le dépôt des vidéos YouTube des morceaux."""
+    return VideoRepository(db)
 
 
 def get_explore_repository(db: Annotated[Database, Depends(get_db)]) -> ExploreRepository:
