@@ -27,12 +27,16 @@ class Settings(BaseSettings):
     # Passe par le proxy Angular : front et API partagent la même origine, donc le cookie de session.
     spotify_redirect_uri: str = "http://127.0.0.1:4200/api/auth/spotify/callback"
 
+    # Adresse où s'ouvre l'appli, si ce n'est pas celle du retour de Spotify. En dev : http://localhost:4200,
+    # car YouTube bloque la musique sur 127.0.0.1 et Spotify refuse localhost. Vide : la même adresse.
+    app_url: str = ""
+
     # Clé Fernet qui chiffre les jetons des services musicaux en base (voir .env.example).
     token_encryption_key: str = ""
     # Clé de l'API YouTube Data v3 ; vide : pas de recherche, les liens se collent à la main.
     youtube_api_key: str = ""
     session_days: int = 30
-    # True dès que l'application est servie en HTTPS ; False en dev (http://127.0.0.1).
+    # True dès que l'application est servie en HTTPS ; False en dev (http://localhost).
     session_cookie_secure: bool = False
 
     @property

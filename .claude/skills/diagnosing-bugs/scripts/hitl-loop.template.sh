@@ -27,7 +27,7 @@ capture() {
 
 # --- à adapter ci-dessous -----------------------------------------------
 
-step "Ouvrir http://127.0.0.1:4200 (pas localhost) et se connecter."
+step "Ouvrir http://localhost:4200 (pas 127.0.0.1) et se connecter."
 
 capture ERRORED "Cliquer sur « Exporter vers Spotify ». Un message d'erreur s'affiche-t-il ? (o/n)"
 

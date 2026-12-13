@@ -16,7 +16,7 @@ make up                   # premier lancement : quelques minutes (Essentia + dé
 
 | Service | Adresse |
 |---|---|
-| Front (Angular) | http://127.0.0.1:4200 |
+| Front (Angular) | http://localhost:4200 |
 | API (documentation interactive) | http://127.0.0.1:8000/docs |
 | PostgreSQL | `localhost:5432` (dj / dj) — ou `make psql` |
 

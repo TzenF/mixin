@@ -6,7 +6,7 @@ Tout tourne dans Docker. Sous Linux (Chromebook / Crostini), **`DOCKER_BUILDKIT=
 Makefile l'exporte. Pas sur macOS : le worker y serait construit en ARM, sans Essentia.
 
 ```bash
-make up          # construit et démarre tout — front http://127.0.0.1:4200, API :8000/docs
+make up          # construit et démarre tout — front http://localhost:4200, API :8000/docs
 make test        # tests back (pytest) + front (vitest)
 make lint        # ruff check + ruff format --check (dont docstrings)
 make logs | make down | make psql

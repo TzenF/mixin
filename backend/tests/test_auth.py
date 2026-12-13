@@ -78,6 +78,7 @@ def spotify_client() -> Iterator[TestClient]:
             **get_settings().model_dump(),
             "spotify_client_id": "client-de-test",
             "token_encryption_key": Fernet.generate_key().decode(),
+            "app_url": "http://appli.test",
         }
     )
     with TestClient(create_app(settings)) as c:
@@ -115,10 +116,21 @@ def test_login_redirects_to_spotify_with_pkce(spotify_client: TestClient) -> Non
 
 
 @requires_services
+def test_callback_continues_on_the_app_address(spotify_client: TestClient) -> None:
+    resp = spotify_client.get("/auth/spotify/callback?code=a%26b&state=s", follow_redirects=False)
+
+    url = urlparse(resp.headers["location"])
+    assert (resp.status_code, url.netloc, url.path) == (302, "appli.test", "/api/auth/spotify/callback")
+    assert parse_qs(url.query) == {"code": ["a&b"], "state": ["s"], "forwarded": ["true"]}
+
+
+@requires_services
 def test_callback_rejects_a_state_from_another_browser(spotify_client: TestClient) -> None:
     spotify_client.get("/auth/spotify/login", follow_redirects=False)
 
-    resp = spotify_client.get("/auth/spotify/callback?code=x&state=pas-le-bon", follow_redirects=False)
+    resp = spotify_client.get(
+        "/auth/spotify/callback?code=x&state=pas-le-bon&forwarded=true", follow_redirects=False
+    )
 
     assert resp.status_code == 302
     assert resp.headers["location"] == "/spotify?spotify_error=invalid_state"
@@ -126,6 +138,8 @@ def test_callback_rejects_a_state_from_another_browser(spotify_client: TestClien
 
 @requires_services
 def test_callback_when_user_refuses(spotify_client: TestClient) -> None:
-    resp = spotify_client.get("/auth/spotify/callback?error=access_denied&state=s", follow_redirects=False)
+    resp = spotify_client.get(
+        "/auth/spotify/callback?error=access_denied&state=s&forwarded=true", follow_redirects=False
+    )
 
     assert resp.headers["location"] == "/spotify?spotify_error=access_denied"

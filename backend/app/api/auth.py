@@ -64,9 +64,17 @@ async def spotify_callback(
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
+    forwarded: bool = False,
     oauth_state: Annotated[str | None, Cookie(alias=STATE_COOKIE)] = None,
 ) -> RedirectResponse:
     """Retour de Spotify : ouvre une session puis renvoie vers /spotify (avec ?spotify_error=… si échec)."""
+    if settings.app_url and not forwarded:
+        # Les cookies sont sur l'adresse de l'appli, pas sur celle que Spotify accepte : on finit là-bas.
+        params = {"code": code, "state": state, "error": error, "forwarded": "true"}
+        query = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
+        return RedirectResponse(
+            f"{settings.app_url.rstrip('/')}/api/auth/spotify/callback?{query}", status.HTTP_302_FOUND
+        )
     if error or not code or not state:
         return _login_failed(error or "missing_code")
     if state != oauth_state:

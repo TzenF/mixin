@@ -42,7 +42,7 @@ Appliquer une ligne là où son symptôme existe, pas toute la table par habitud
 
 1. Navigateur à 375 px, puis 320 : mise en page, débordement (`scrollWidth` égal à `innerWidth`), taille des cibles.
 2. **L'émulation ne montre pas** le survol collé, le zoom d'un champ, l'encoche, le clavier ni la barre du navigateur.
-   - iPhone : simulateur iOS du Mac, sur `http://127.0.0.1:4200` (il partage le réseau du Mac).
+   - iPhone : simulateur iOS du Mac, sur `http://localhost:4200` (il partage le réseau du Mac).
    - Android : `adb reverse tcp:4200 tcp:4200`, téléphone branché en USB, même adresse.
    - **Ne jamais publier le port du front sur le réseau local** : son proxy ouvrirait toute l'API (`docs/pieges.md`).
 3. Le toucher, la fluidité et le son sur iOS demandent un vrai téléphone.
