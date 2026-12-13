@@ -20,6 +20,7 @@ from app.adapters.essentia_analyzer import EssentiaAnalyzer
 from app.adapters.explore_repository import ExploreRepository
 from app.adapters.queue import TaskQueue
 from app.adapters.track_repository import TrackRepository
+from app.adapters.video_repository import VideoRepository
 from app.config import get_settings
 from app.services.explore import ExploreSourceMissingError, ExploreSync
 from app.services.track_analysis import TrackAnalyzer, enqueue_pending
@@ -42,6 +43,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     for source_id in await ExploreRepository(ctx["db"]).ids(never_synced_only=True):
         await ctx["queue"].enqueue_explore_sync(str(source_id))
     await requeue_pending(ctx)
+    await delete_expired_videos(ctx)
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
@@ -95,6 +97,11 @@ async def requeue_pending(ctx: dict[str, Any]) -> int:
     return queued
 
 
+async def delete_expired_videos(ctx: dict[str, Any]) -> int:
+    """Efface les vidéos cherchées il y a plus de 30 jours (règle de YouTube) ; renvoie leur nombre."""
+    return await VideoRepository(ctx["db"]).delete_expired()
+
+
 class WorkerSettings:
     """Configuration lue par arq : tâches disponibles, connexion Redis, parallélisme."""
 
@@ -103,6 +110,7 @@ class WorkerSettings:
     cron_jobs = [
         cron(sync_all_explore_sources, hour={5}, minute={0}),
         cron(requeue_pending, minute={30}),  # chaque heure
+        cron(delete_expired_videos, hour={4}, minute={0}),
     ]
     on_startup = startup
     on_shutdown = shutdown

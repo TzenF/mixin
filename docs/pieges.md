@@ -53,6 +53,12 @@
 - Les annonces d'état de l'ancienne vidéo arrivent encore après un changement de morceau : `AudioPlayerService` les
   ignore par numéro de lecture (`session`).
 - Vidéo refusée hors de YouTube : codes 101 et 150 ; supprimée ou privée : 100. Invisible avant d'essayer de la lire.
+- **Recherche : 100 par jour** (`search.list`, vérifié le 13/12/2026 dans la documentation de Google), remise à zéro
+  à minuit, heure du Pacifique. Jamais de recherche en masse ni dans les tests ; chaque ▶ sans résultat en consomme une.
+- La clé part dans l'en-tête `X-Goog-Api-Key` : dans l'URL, httpx l'écrirait dans les logs. Après un changement de
+  `.env`, `docker compose up -d api worker` (un simple redémarrage ne relit pas le fichier).
+- Pour un titre inconnu, YouTube renvoie des vidéos sans rapport : `choose_video` exige les mots du titre. Elle ne
+  regarde ni l'artiste ni la durée : « Extended Mix » peut donner la version courte.
 - **Non testé** : publicité avant un morceau, Safari, vrai téléphone (lecture automatique peut-être refusée : après
   4 s, le cadre propose de cliquer sur la vidéo).
 

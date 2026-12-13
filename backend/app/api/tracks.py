@@ -20,6 +20,7 @@ from app.api.deps import (
     get_playlist_repository,
     get_queue,
     get_track_repository,
+    get_video_finder,
     get_video_repository,
 )
 from app.api.transitions import RatingOut, Transition
@@ -36,6 +37,7 @@ from app.services.track_correction import (
     correct,
     flip_mode,
 )
+from app.services.video_search import VideoFinder
 
 router = APIRouter(prefix="/tracks", tags=["tracks"])
 
@@ -453,6 +455,18 @@ async def track_video(
             status_code=status.HTTP_404_NOT_FOUND,
         )
     return VideoOut(**asdict(video))
+
+
+@router.post("/{track_id}/video/search")
+async def search_track_video(
+    track_id: UUID,
+    tracks: Tracks,
+    finder: Annotated[VideoFinder, Depends(get_video_finder)],
+    user_id: CurrentUser,
+) -> VideoOut:
+    """Cherche la vidéo d'un morceau qui n'en a pas (100 recherches par jour) ; 404 avec la raison sinon."""
+    track = await _track_view(tracks, user_id, track_id)
+    return VideoOut(**asdict(await finder.find(track_id, track.title, track.artists)))
 
 
 @router.put("/{track_id}/video")

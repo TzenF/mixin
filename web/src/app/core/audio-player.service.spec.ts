@@ -119,10 +119,17 @@ describe('AudioPlayerService', () => {
         { detail: 'Pas encore de vidéo pour ce morceau', reason: 'no_video' },
         { status: 404, statusText: 'Not Found' },
       );
+    expect(player.state()).toBe('loading'); // on la cherche
+    const search = http.expectOne('/api/tracks/a/video/search');
+    expect(search.request.method).toBe('POST');
+    search.flush(
+      { detail: "YouTube n'a rien trouvé", reason: 'no_result' },
+      { status: 404, statusText: 'Not Found' },
+    );
     expect(player.state()).toBe('idle');
     expect(player.error()).toEqual({
       trackId: 'a',
-      message: 'Pas encore de vidéo pour ce morceau',
+      message: "YouTube n'a rien trouvé",
       needsLink: true,
     });
 
@@ -130,6 +137,17 @@ describe('AudioPlayerService', () => {
     await settle();
     expect(player.error()).toBeNull();
     expect(FakeYouTubePlayer.last.calls.at(-1)).toBe('load:choisie');
+  });
+
+  it('cherche la vidéo à la première écoute, puis la joue', async () => {
+    setup();
+    player.toggle('a');
+    http
+      .expectOne('/api/tracks/a/video')
+      .flush({ detail: '', reason: 'no_video' }, { status: 404, statusText: 'Not Found' });
+    http.expectOne('/api/tracks/a/video/search').flush({ video_id: 'trouvée', origin: 'search' });
+    await settle();
+    expect(FakeYouTubePlayer.last.calls).toEqual(['load:trouvée']);
   });
 
   it('une panne de notre serveur ne demande pas de lien', () => {

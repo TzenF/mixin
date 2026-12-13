@@ -29,6 +29,8 @@ class Settings(BaseSettings):
 
     # Clé Fernet qui chiffre les jetons des services musicaux en base (voir .env.example).
     token_encryption_key: str = ""
+    # Clé de l'API YouTube Data v3 ; vide : pas de recherche, les liens se collent à la main.
+    youtube_api_key: str = ""
     session_days: int = 30
     # True dès que l'application est servie en HTTPS ; False en dev (http://127.0.0.1).
     session_cookie_secure: bool = False

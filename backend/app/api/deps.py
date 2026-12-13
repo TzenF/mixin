@@ -18,6 +18,7 @@ from app.adapters.spotify_provider import SpotifyProvider
 from app.adapters.token_cipher import TokenCipher
 from app.adapters.track_repository import TrackRepository
 from app.adapters.video_repository import VideoRepository
+from app.adapters.youtube_search import YouTubeSearch
 from app.config import Settings
 from app.services.analysis_request import AnalysisRequester
 from app.services.explore import ExploreSync
@@ -28,6 +29,7 @@ from app.services.playlist_reorder import PlaylistReorderer
 from app.services.sessions import SessionService
 from app.services.set_duration import SetCutter
 from app.services.spotify_connection import SpotifyConnection
+from app.services.video_search import VideoFinder
 
 SESSION_COOKIE = "session"
 
@@ -152,6 +154,16 @@ def get_rating_repository(db: Annotated[Database, Depends(get_db)]) -> RatingRep
 def get_video_repository(db: Annotated[Database, Depends(get_db)]) -> VideoRepository:
     """Fournit le dépôt des vidéos YouTube des morceaux."""
     return VideoRepository(db)
+
+
+def get_video_finder(
+    videos: Annotated[VideoRepository, Depends(get_video_repository)],
+    client: Annotated[httpx.AsyncClient, Depends(get_http_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> VideoFinder:
+    """Fournit le service qui trouve la vidéo d'un morceau (sans recherche si la clé YouTube manque)."""
+    key = settings.youtube_api_key
+    return VideoFinder(videos, YouTubeSearch(client, key) if key else None)
 
 
 def get_explore_repository(db: Annotated[Database, Depends(get_db)]) -> ExploreRepository:

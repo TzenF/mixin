@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { apiErrorMessage } from './api/api-error';
+import { apiErrorMessage, apiErrorReason } from './api/api-error';
 import { VideoService } from './api/video.service';
 import { YOUTUBE_API, YouTubePlayer } from './youtube-api';
 
@@ -74,10 +74,13 @@ export class AudioPlayerService {
   toggle(trackId: string): void {
     if (this.current() !== trackId) {
       const session = this.begin(trackId);
-      this.request = this.videos.get(trackId).subscribe({
+      this.request = this.videos.find(trackId).subscribe({
         next: (video) => void this.load(session, video.video_id),
         error: (err: HttpErrorResponse) =>
-          this.fail(apiErrorMessage(err, "Impossible d'obtenir la vidéo."), err.status === 404),
+          this.fail(
+            apiErrorMessage(err, "Impossible d'obtenir la vidéo."),
+            apiErrorReason(err) !== null,
+          ),
       });
     } else if (this.state() === 'playing') {
       this.player?.pauseVideo();

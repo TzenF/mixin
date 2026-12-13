@@ -47,6 +47,26 @@ class VideoRepository:
             {"track": track_id, "video": video.video_id, "origin": video.origin},
         )
 
+    async def save_found(self, track_id: UUID, video_id: str) -> TrackVideo:
+        """Enregistre une vidéo trouvée, sans jamais écraser un lien collé ; renvoie celle gardée."""
+        await self._db.fetch_one(
+            """INSERT INTO track_video (track_id, video_id, origin) VALUES (%(track)s, %(video)s, 'search')
+               ON CONFLICT (track_id) DO UPDATE SET video_id = EXCLUDED.video_id, found_at = now()
+                   WHERE track_video.origin = 'search'""",
+            {"track": track_id, "video": video_id},
+        )
+        return await self.find(track_id) or TrackVideo(video_id=video_id, origin="search")
+
+    async def delete_expired(self) -> int:
+        """Efface les vidéos trouvées par recherche il y a trop longtemps ; renvoie leur nombre."""
+        rows = await self._db.fetch_all(
+            """DELETE FROM track_video
+               WHERE origin = 'search' AND found_at <= now() - make_interval(days => %(days)s::int)
+               RETURNING track_id""",
+            {"days": SEARCH_MAX_DAYS},
+        )
+        return len(rows)
+
     async def delete(self, track_id: UUID) -> None:
         """Efface la vidéo du morceau (sans effet s'il n'en a pas)."""
         await self._db.fetch_one("DELETE FROM track_video WHERE track_id = %(track)s", {"track": track_id})

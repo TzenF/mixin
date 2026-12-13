@@ -18,6 +18,7 @@ from app.services.playlist_editor import (
     TrackMissingError,
 )
 from app.services.playlist_import import PlaylistEditedError
+from app.services.video_search import VideoNotFoundError
 
 log = logging.getLogger(__name__)
 
@@ -66,6 +67,12 @@ async def _invalid_source(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
+async def _no_video(request: Request, exc: Exception) -> JSONResponse:
+    """Réponse 404 : pas de vidéo trouvée pour ce morceau, avec la raison (`reason`)."""
+    assert isinstance(exc, VideoNotFoundError)
+    return JSONResponse({"detail": str(exc), "reason": exc.reason}, status_code=status.HTTP_404_NOT_FOUND)
+
+
 async def _deezer_down(request: Request, exc: Exception) -> JSONResponse:
     """Réponse 503 : Deezer ne répond pas pour l'instant (sans détail : une URL signée pourrait fuiter)."""
     log.warning("Deezer indisponible : %s", exc.__class__.__name__)
@@ -84,6 +91,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PlaylistEditedError, _conflict)
     app.add_exception_handler(NothingToUndoError, _conflict)
     app.add_exception_handler(OrderMismatchError, _stale_order)
+    app.add_exception_handler(VideoNotFoundError, _no_video)
     app.add_exception_handler(ExploreSourceMissingError, _not_found)
     app.add_exception_handler(InvalidSourceError, _invalid_source)
     app.add_exception_handler(DeezerUnavailableError, _deezer_down)

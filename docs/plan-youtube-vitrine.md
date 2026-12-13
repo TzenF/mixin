@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 et 2 (13/12/2026).
-> Pour la suite : « fais le lot 3 de `docs/plan-youtube-vitrine.md` ».
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026).
+> **On en est au point d'arrêt** : quelques jours d'utilisation, puis « fais le lot 4 de `docs/plan-youtube-vitrine.md` ».
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -67,7 +67,11 @@ Pas testé : publicité, vrai téléphone, Safari.
 - Navigateur : accueil, un set, Morceaux, Explorer, suggestions ; téléphone 360 et 375 px ; petite fenêtre.
 - Docs : `inventaire.md`, `pieges.md` (écoute), `skills/tdd/mocking.md`.
 
-### Lot 3. Recherche automatique (local seulement, environ 4 h, si confirmée)
+### Lot 3. Recherche automatique (local seulement, environ 4 h) : fait le 13/12/2026
+
+Mesure sur 20 titres connus (hors base de l'autrice), jugée aux titres des vidéos : le premier résultat est le bon
+18 fois. Règle ajoutée : le titre doit y être, les autres versions (remix, live…) passent après ; sinon, on demande un
+lien. Durée et chaîne « Topic » : pas utilisées, à revoir après le point d'arrêt si les mauvaises vidéos sont fréquentes.
 
 - **L'autrice crée la clé** : projet Google Cloud, « YouTube Data API v3 » activée, clé limitée à cette API. Dans
   `.env` (`YOUTUBE_API_KEY`), `.env.example` vide, `docker-compose.yml`, `config.py`. Jamais dans le chat.
