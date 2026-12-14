@@ -61,6 +61,37 @@ async def test_other_refusals_are_not_a_quota(respond: Callable[[httpx.Request],
     assert not isinstance(exc.value, YouTubeQuotaError)
 
 
+async def test_playable_drops_dead_and_blocked_videos() -> None:
+    def video(video_id: str, embeddable: bool = True, region: dict[str, list[str]] | None = None) -> dict:
+        """Vidéo telle que la décrit YouTube."""
+        details = {} if region is None else {"regionRestriction": region}
+        return {"id": video_id, "status": {"embeddable": embeddable}, "contentDetails": details}
+
+    items = [
+        video("libre"),
+        video("pas-integrable", embeddable=False),
+        video("ok-en-france", region={"allowed": ["BE", "FR"]}),
+        video("pas-en-france", region={"allowed": ["US"]}),
+        video("bloquee-ailleurs", region={"blocked": ["US"]}),
+        video("bloquee-ici", region={"blocked": ["FR"]}),
+    ]
+    youtube = _youtube(lambda _req: httpx.Response(200, json={"items": items}))
+    asked = [item["id"] for item in items] + ["supprimee"]
+    assert await youtube.playable(asked) == {"libre", "ok-en-france", "bloquee-ailleurs"}
+
+
+async def test_playable_asks_50_videos_at_a_time() -> None:
+    sizes: list[int] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        """Note combien de vidéos sont demandées."""
+        sizes.append(len(request.url.params["id"].split(",")))
+        return httpx.Response(200, json={"items": []})
+
+    assert await _youtube(respond).playable([f"v{n}" for n in range(120)]) == set()
+    assert sizes == [50, 50, 20]
+
+
 async def test_network_error() -> None:
     def respond(request: httpx.Request) -> httpx.Response:
         """Simule une coupure réseau."""

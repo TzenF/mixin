@@ -21,9 +21,11 @@ from app.adapters.explore_repository import ExploreRepository
 from app.adapters.queue import TaskQueue
 from app.adapters.track_repository import TrackRepository
 from app.adapters.video_repository import VideoRepository
+from app.adapters.youtube_search import YouTubeSearch, YouTubeSearchError
 from app.config import get_settings
 from app.services.explore import ExploreSourceMissingError, ExploreSync
 from app.services.track_analysis import TrackAnalyzer, enqueue_pending
+from app.services.video_check import VideoChecker
 
 log = logging.getLogger("worker")
 settings = get_settings()
@@ -43,7 +45,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     for source_id in await ExploreRepository(ctx["db"]).ids(never_synced_only=True):
         await ctx["queue"].enqueue_explore_sync(str(source_id))
     await requeue_pending(ctx)
-    await delete_expired_videos(ctx)
+    await check_videos(ctx)
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
@@ -97,9 +99,17 @@ async def requeue_pending(ctx: dict[str, Any]) -> int:
     return queued
 
 
-async def delete_expired_videos(ctx: dict[str, Any]) -> int:
-    """Efface les vidéos cherchées il y a plus de 30 jours (règle de YouTube) ; renvoie leur nombre."""
-    return await VideoRepository(ctx["db"]).delete_expired()
+async def check_videos(ctx: dict[str, Any]) -> None:
+    """Revérifie les vidéos trouvées par recherche, puis efface celles restées 30 jours sans vérification."""
+    videos = VideoRepository(ctx["db"])
+    due = await videos.due_for_check()
+    if due and settings.youtube_api_key:
+        try:
+            dead = await VideoChecker(videos, YouTubeSearch(ctx["http"], settings.youtube_api_key)).check(due)
+            log.info("%s vidéo(s) revérifiée(s), dont %s qui ne marchent plus", len(due), dead)
+        except YouTubeSearchError as e:
+            log.warning("Vidéos non revérifiées, nouvel essai demain : %s", e)
+    await videos.delete_expired()
 
 
 class WorkerSettings:
@@ -110,7 +120,7 @@ class WorkerSettings:
     cron_jobs = [
         cron(sync_all_explore_sources, hour={5}, minute={0}),
         cron(requeue_pending, minute={30}),  # chaque heure
-        cron(delete_expired_videos, hour={4}, minute={0}),
+        cron(check_videos, hour={4}, minute={0}),
     ]
     on_startup = startup
     on_shutdown = shutdown

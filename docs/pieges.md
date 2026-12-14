@@ -59,6 +59,10 @@
   signale plus toujours les suivants : `AudioPlayerService` en crée un neuf.
 - **Recherche : 100 par jour** (`search.list`, vérifié le 13/12/2026 dans la documentation de Google), remise à zéro
   à minuit, heure du Pacifique. Jamais de recherche en masse ni dans les tests ; chaque ▶ sans résultat en consomme une.
+- **Une vidéo trouvée par la recherche se garde tant qu'elle marche, à condition d'être revérifiée** : après 30 jours,
+  YouTube impose d'effacer ou de rafraîchir (règle III.E.4.d, lue le 13/12/2026). Le worker revérifie celles de plus de
+  7 jours (`videos.list`, hors du quota de recherche) ; une vidéo morte laisse place à sa remplaçante, sinon elle est
+  effacée. Sans vérification pendant 30 jours (pas de clé, ordinateur éteint), elle est effacée. Ne pas retirer ce délai.
 - La clé part dans l'en-tête `X-Goog-Api-Key` : dans l'URL, httpx l'écrirait dans les logs. Après un changement de
   `.env`, `docker compose up -d api worker` (un simple redémarrage ne relit pas le fichier).
 - Pour un titre inconnu, YouTube renvoie des vidéos sans rapport : `rank_videos` exige les mots du titre. Elle ne

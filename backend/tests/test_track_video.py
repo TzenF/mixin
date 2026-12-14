@@ -1,6 +1,7 @@
 """Vidéo YouTube d'un morceau : coller un lien, le remplacer, l'effacer ; recherche trop ancienne ignorée."""
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Annotated
 
@@ -14,6 +15,7 @@ from app.adapters.video_repository import TrackVideo, VideoRepository
 from app.adapters.youtube_search import YouTubeQuotaError, YouTubeResult, YouTubeSearchError
 from app.api.deps import get_video_finder, get_video_repository
 from app.config import get_settings
+from app.services.video_check import VideoChecker
 from app.services.video_search import VideoFinder, VideoNotFoundError
 from tests.conftest import requires_services
 
@@ -228,6 +230,83 @@ async def test_reasons_when_the_search_finds_nothing(db: Database, track: uuid.U
     assert await reason(FakeYouTube(error=YouTubeQuotaError())) == "quota"
     assert await reason(FakeYouTube(error=YouTubeSearchError())) == "search_failed"
     assert await VideoRepository(db).find(track) is None
+
+
+@dataclass
+class FakeStatus:
+    """Fausse vérification : seules ces vidéos marchent encore, ou YouTube est en panne."""
+
+    alive: set[str] = field(default_factory=set)
+    error: Exception | None = None
+
+    async def playable(self, video_ids: Sequence[str]) -> set[str]:
+        """Garde celles qui marchent encore."""
+        if self.error is not None:
+            raise self.error
+        return self.alive & set(video_ids)
+
+
+async def _check(videos: VideoRepository, track_id: uuid.UUID, youtube: FakeStatus) -> int:
+    """Revérifie la vidéo de ce seul morceau : la base de dev contient aussi les vraies vidéos."""
+    due = [video for video in await videos.due_for_check() if video.track_id == track_id]
+    return await VideoChecker(videos, youtube).check(due)
+
+
+@pytest.mark.anyio
+async def test_a_video_that_still_works_is_kept(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    await videos.save_found(track, SHINE, [SKY_HIGH])
+    _age(track, 31)
+    assert await videos.find(track) is None
+    assert await _check(videos, track, FakeStatus(alive={SHINE, SKY_HIGH})) == 0
+    assert await videos.find(track) == TrackVideo(video_id=SHINE, origin="search")
+    assert track not in {video.track_id for video in await videos.due_for_check()}
+    assert await videos.use_next(track, SHINE) == TrackVideo(video_id=SKY_HIGH, origin="search")
+
+
+@pytest.mark.anyio
+async def test_a_dead_video_is_replaced_then_deleted(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    await videos.save_found(track, SHINE, [SKY_HIGH])
+    _age(track, 8)
+    assert await _check(videos, track, FakeStatus(alive={SKY_HIGH})) == 1
+    assert await videos.find(track) == TrackVideo(video_id=SKY_HIGH, origin="search")
+    _age(track, 8)
+    assert await _check(videos, track, FakeStatus()) == 1
+    assert await videos.find(track) is None
+
+
+@pytest.mark.anyio
+async def test_only_old_searches_are_checked(db: Database, tracks: dict[str, uuid.UUID]) -> None:
+    videos = VideoRepository(db)
+    recent, pasted = tracks["Von dutch"], tracks["Dernière danse"]
+    await videos.save_found(recent, SHINE)
+    _age(recent, 6)
+    await videos.save(pasted, TrackVideo(video_id=SHINE, origin="manual"))
+    _age(pasted, 400)
+    assert not {recent, pasted} & {video.track_id for video in await videos.due_for_check()}
+
+
+@pytest.mark.anyio
+async def test_a_failed_check_changes_nothing(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    await videos.save_found(track, SHINE)
+    _age(track, 8)
+    with pytest.raises(YouTubeSearchError):
+        await _check(videos, track, FakeStatus(error=YouTubeSearchError()))
+    assert await videos.find(track) == TrackVideo(video_id=SHINE, origin="search")
+
+
+@pytest.mark.anyio
+async def test_a_link_pasted_during_the_check_is_kept(db: Database, track: uuid.UUID) -> None:
+    videos = VideoRepository(db)
+    await videos.save_found(track, SHINE)
+    _age(track, 8)
+    due = [video for video in await videos.due_for_check() if video.track_id == track]
+    pasted = TrackVideo(video_id=SHINE, origin="manual")
+    await videos.save(track, pasted)
+    await VideoChecker(videos, FakeStatus()).check(due)
+    assert await videos.find(track) == pasted
 
 
 @pytest.mark.anyio

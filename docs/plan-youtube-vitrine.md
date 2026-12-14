@@ -22,7 +22,8 @@
 - Vidéo visible pendant toute l'écoute, 200 × 200 px au moins, **rien devant** ; jamais de son seul.
 - Pas de téléchargement, pas d'extraction du son, pas d'analyse.
 - Dire que BPM et tonalités ne viennent pas de YouTube. Page de confidentialité pour le site en ligne.
-- Ce que l'API de recherche renvoie se garde **30 jours au plus**. Un lien collé à la main n'est pas concerné.
+- Ce que l'API de recherche renvoie s'efface ou se **revérifie** au bout de 30 jours : en local, le worker revérifie, et
+  une vidéo se garde tant qu'elle marche. Un lien collé à la main n'est pas concerné.
 
 ## Partie 1 : YouTube dans l'appli
 
@@ -83,7 +84,7 @@ s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisé
 - Choix de la vidéo : d'abord le premier résultat. Mesurer sur 20 morceaux d'un set fictif combien sont les bons,
   **avant** d'inventer des règles (chaîne « Topic », durée proche, pas de « live »).
 - **Effacer** chaque jour les vidéos `search` de plus de 30 jours (cron du worker) : le lot 1 les ignore à la
-  lecture, mais la ligne reste en base.
+  lecture, mais la ligne reste en base. Remplacé le 13/12/2026 : elles sont revérifiées et gardées si elles marchent.
 - Tests : faux YouTube, quota, aucun résultat, vidéo de plus de 30 jours redemandée, lien collé jamais écrasé.
 
 **Point d'arrêt : l'autrice utilise l'appli quelques jours** (pubs, vrai téléphone, Safari, mauvaises vidéos).
@@ -101,7 +102,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 - Réserve : au 13/12/2026, les trois playlists font 92 morceaux, dont 60 s'enchaînent avec le set (demi-tempo et
   double tempo non comptés) ; chaque titre mesuré du set y a au moins 5 suggestions. Les 32 autres ne servent pas.
 - Autrice : remplir `spikes/vitrine/data/reserve.csv` (hors du dépôt) : morceaux gardés, BPM et tonalité lus dans
-  Rekordbox, lien YouTube choisi à la main (une vidéo trouvée par la recherche ne se garde que 30 jours).
+  Rekordbox, lien YouTube choisi à la main (la vitrine, sans clé ni worker, ne peut pas revérifier une vidéo trouvée par la recherche).
   Après le tri, vérifier que chaque titre du set garde des suggestions.
 - Commande qui écrit `db/showcase/set.json` (titre, artistes, BPM, tonalité, durée, vidéo) et **refuse** un morceau
   sans vidéo ou sans valeurs de Rekordbox. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.

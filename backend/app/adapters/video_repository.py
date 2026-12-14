@@ -10,8 +10,10 @@ from uuid import UUID
 from app.adapters.db import Queryable
 
 VideoOrigin = Literal["manual", "search"]
-# Durée maximale de conservation d'un résultat de l'API YouTube (conditions lues le 12/12/2026).
+# YouTube : après 30 jours, un résultat de son API est effacé ou revérifié (règle III.E.4.d, lue en 12/2026).
 SEARCH_MAX_DAYS = 30
+# Revérifier bien avant laisse de la marge si l'ordinateur reste éteint.
+CHECK_AFTER_DAYS = 7
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +24,15 @@ class TrackVideo:
     origin: VideoOrigin
 
 
+@dataclass(frozen=True, slots=True)
+class FoundVideo:
+    """Vidéo trouvée par recherche : morceau, identifiant et remplaçantes (None : jamais relevées)."""
+
+    track_id: UUID
+    video_id: str
+    candidates: list[str] | None
+
+
 class VideoRepository:
     """Lecture et écriture de la vidéo d'un morceau."""
 
@@ -29,7 +40,7 @@ class VideoRepository:
         self._db = db
 
     async def find(self, track_id: UUID) -> TrackVideo | None:
-        """Vidéo du morceau ; None s'il n'en a pas, ou si elle vient d'une recherche trop ancienne."""
+        """Vidéo du morceau ; None s'il n'en a pas, ou si une recherche n'a pas été revérifiée à temps."""
         row = await self._db.fetch_one(
             """SELECT video_id, origin FROM track_video
                WHERE track_id = %(track)s
@@ -80,8 +91,39 @@ class VideoRepository:
         )
         return row is not None
 
+    async def due_for_check(self) -> list[FoundVideo]:
+        """Vidéos trouvées par recherche qu'il est temps de revérifier."""
+        rows = await self._db.fetch_all(
+            """SELECT track_id, video_id, candidates FROM track_video
+               WHERE origin = 'search' AND found_at <= now() - make_interval(days => %(days)s::int)""",
+            {"days": CHECK_AFTER_DAYS},
+        )
+        return [FoundVideo(r["track_id"], r["video_id"], r["candidates"]) for r in rows]
+
+    async def keep_checked(self, before: FoundVideo, video_id: str, candidates: list[str] | None) -> None:
+        """Garde cette vidéo revérifiée pour 30 jours, sauf si elle a changé entre-temps."""
+        await self._db.fetch_one(
+            """UPDATE track_video
+               SET video_id = %(video)s, candidates = %(candidates)s::text[], found_at = now()
+               WHERE track_id = %(track)s AND origin = 'search' AND video_id = %(before)s""",
+            {
+                "track": before.track_id,
+                "before": before.video_id,
+                "video": video_id,
+                "candidates": candidates,
+            },
+        )
+
+    async def delete_dead(self, dead: FoundVideo) -> None:
+        """Efface une vidéo qui ne marche plus, sauf si elle a changé entre-temps."""
+        await self._db.fetch_one(
+            """DELETE FROM track_video
+               WHERE track_id = %(track)s AND origin = 'search' AND video_id = %(video)s""",
+            {"track": dead.track_id, "video": dead.video_id},
+        )
+
     async def delete_expired(self) -> int:
-        """Efface les vidéos trouvées par recherche il y a trop longtemps ; renvoie leur nombre."""
+        """Efface les vidéos trouvées par recherche et non revérifiées à temps ; renvoie leur nombre."""
         rows = await self._db.fetch_all(
             """DELETE FROM track_video
                WHERE origin = 'search' AND found_at <= now() - make_interval(days => %(days)s::int)

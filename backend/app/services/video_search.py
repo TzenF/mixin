@@ -1,4 +1,4 @@
-"""Cas d'usage « trouver la vidéo d'un morceau » : à sa première écoute, une recherche, gardée 30 jours."""
+"""Cas d'usage « trouver la vidéo d'un morceau » : une recherche à sa première écoute, puis gardée."""
 
 from __future__ import annotations
 
