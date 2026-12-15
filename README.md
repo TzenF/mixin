@@ -1,73 +1,119 @@
-# DJ Platform
+# Mixin
 
-Plateforme web d'aide à la préparation de sets DJ : suggestions de morceaux compatibles (BPM et tonalité
-Camelot), playlists exportées vers Spotify, analyse audio maison.
+Outil d'aide à la préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux selon le
+tempo (BPM) et la tonalité (roue de Camelot), et un set dont on voit d'un coup d'œil chaque transition.
 
-> Projet personnel — inspiré de [Mixgraph](https://www.mixgraph.io), en gratuit et avec ses propres choix.
+**Démo en ligne : https://tzenf.github.io/mixin/** : un vrai set, modifiable librement, sans compte.
 
-## Démarrer
+Projet personnel et de portfolio, conçu et développé par une seule personne. Inspiré de
+[Mixgraph](https://www.mixgraph.io), avec ses propres choix : une règle d'enchaînement écrite en SQL, une analyse
+audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'une destination d'export).
 
-Prérequis : Docker et Docker Compose. Sur Chromebook, `DOCKER_BUILDKIT=0` est nécessaire (le Makefile le fait).
+## Ce que fait l'application
 
-```bash
-cp .env.example .env      # puis renseigner SPOTIFY_CLIENT_ID
-make up                   # premier lancement : quelques minutes (Essentia + dépendances npm)
-```
+- **Suggestions** : pour un morceau, les titres compatibles classés par score (tonalité identique, voisine,
+  relative, demi ou double tempo, écart de BPM réglable de 2 à 12 %).
+- **Sets** : ordre par glisser-déposer, qualité de chaque transition, courbe du BPM, durée et créneau, annulation.
+  Ce qui passe entre deux morceaux, ponts quand rien ne s'enchaîne directement, ordre proposé, morceaux à retirer
+  pour tenir un créneau.
+- **Catalogue** : filtres par BPM, tonalité, favoris, et « s'enchaîne avec mon set ». Carte des tonalités.
+- **Écoute** par YouTube, sans quitter la page ; la vidéo suit d'une page à l'autre.
+- **Version locale seulement** : import et export Spotify, analyse audio (Essentia), Explorer (tops et playlists
+  éditoriales Deezer analysés chaque jour), corrections manuelles, notes des transitions.
 
-| Service | Adresse |
+## La démo en ligne
+
+Un site statique sur GitHub Pages, sans serveur ni base de données :
+
+- les enchaînements entre les 75 morceaux sont **précalculés par les mêmes fonctions SQL** que l'application
+  (`make showcase-static`) ; le front ne recalcule jamais la règle ;
+- un faux serveur dans le navigateur répond aux appels de l'API ; les modifications restent dans l'onglet et
+  s'effacent au rechargement ;
+- ce qui manque reste visible, avec sa vraie raison : les conditions de Deezer et de Spotify interdisent
+  d'analyser leur contenu, et l'API Spotify est limitée à cinq comptes déclarés à la main ; d'autres fonctions
+  ont simplement besoin du serveur.
+
+Le tempo et la tonalité du set de démonstration ont été mesurés sur les fichiers audio de l'auteur, pas sur un
+service de streaming.
+
+## Pile technique
+
+| Partie | Choix |
 |---|---|
-| Front (Angular) | http://localhost:4200 |
-| API (documentation interactive) | http://127.0.0.1:8000/docs |
-| PostgreSQL | `localhost:5432` (dj / dj) — ou `make psql` |
-
-La page d'accueil affiche l'état de la base et de la file de tâches : si tout est vert, la chaîne
-navigateur → Angular → API → PostgreSQL / Redis fonctionne.
-
-Autres commandes : `make test`, `make lint`, `make logs`, `make down`, `make reset-db`.
+| Front | Angular 22 (composants standalone, signals), Vitest |
+| API | Python 3.13, FastAPI, Pydantic, psycopg 3 |
+| Base | PostgreSQL : schéma, règle d'enchaînement et suggestions en fonctions SQL |
+| Tâches longues | Redis et arq ; analyse audio avec Essentia, l'extrait est supprimé après mesure |
+| Outillage | Docker Compose, Makefile, ruff, Prettier, GitHub Actions (CI et publication de la démo) |
 
 ## Architecture
 
 ```
-web/        Angular 22        -> appelle /api/* (proxy de dev vers l'API)
-backend/    FastAPI + worker  -> une base de code, deux images (api / worker)
-db/         migrations SQL    -> chargées au premier démarrage de PostgreSQL
-spikes/     tests de faisabilité (historique des décisions)
+web/        Angular            appelle /api/* ; en démo, un intercepteur répond à la place du serveur
+backend/    FastAPI + worker   une base de code, deux images (api, worker)
+db/         migrations SQL     numérotées, jamais modifiées après coup
+docs/       décisions          architecture, charte, pièges, feuille de route
+spikes/     faisabilité        mesures qui ont guidé les choix (BPM, tonalité, énergie)
 ```
 
-Le backend est découpé en couches ; **une couche ne dépend que de celles en dessous** :
+Le backend suit des couches qui ne dépendent que de celles en dessous : `api` (routes HTTP) → `services` (cas
+d'usage) → `domain` (logique pure, testable sans base ni réseau) ← `adapters` (PostgreSQL, Redis, Spotify,
+Deezer, YouTube). Le SQL ne vit que dans `adapters`.
 
-| Couche | Rôle | Exemple |
-|---|---|---|
-| `app/api` | Routes HTTP, validation des entrées/sorties | `tracks.py` |
-| `app/services` | Cas d'usage (importer, suggérer, exporter) | *à venir* |
-| `app/domain` | Logique métier pure, testable sans base ni réseau | `camelot.py`, `music_provider.py` |
-| `app/adapters` | Monde extérieur : PostgreSQL, Redis, Spotify, Deezer | `db.py`, `queue.py` |
-| `app/worker` | Tâches longues (analyse audio) exécutées hors requête HTTP | `main.py` |
+Quelques choix du modèle de données ([`db/migrations/`](db/migrations/)) :
 
-### Données
+- BPM et tonalité : **une ligne par source**, jamais écrasée ; la valeur affichée est choisie à la lecture
+  (`effective_features` : correction de l'utilisateur, puis correction commune, puis mesure Essentia).
+- Règle d'enchaînement en deux fonctions pures, `transition` et `transition_score`, appelées par
+  `suggest_tracks` et par l'export de la démo.
+- L'audio n'est jamais stocké : seuls les chiffres mesurés sont gardés.
 
-Schéma complet : [`db/migrations/001_init.sql`](db/migrations/001_init.sql). Points clés :
+Le détail est dans [`docs/architecture.md`](docs/architecture.md).
 
-- **Nos propres identifiants** ; Spotify/Deezer dans `track_external_id`, l'ISRC sert de clé commune.
-- **Les playlists vivent ici** ; Spotify n'est qu'une destination d'export.
-- **BPM et tonalité : une ligne par source** (`track_analysis`), jamais écrasée. La valeur affichée est
-  choisie à la lecture par `effective_features(user)` : correction perso > correction admin > Essentia.
-- **Suggestions** : `suggest_tracks(user, morceau)` — roue Camelot, ±6 % de BPM, demi/double tempo,
-  score pondéré par la confiance de la tonalité.
+## Lancer la version locale
 
-`db/test_fixtures.sql` insère 11 morceaux réels avec leurs valeurs Essentia et affiche des suggestions,
-les priorités entre sources et les contraintes. Pour le lancer (il **ajoute des données** à la base) :
+Prérequis : Docker et Docker Compose, un compte développeur Spotify (Client ID) ; une clé YouTube Data API est
+facultative.
 
 ```bash
-docker compose exec -T db psql -U dj -d dj < db/test_fixtures.sql
+cp .env.example .env
 ```
 
-## État
+Renseigner `.env` en suivant ses commentaires (Client ID Spotify, clé de chiffrement), puis :
 
-- [x] Tests de faisabilité ([`spikes/`](spikes/README.md))
-- [x] Modèle de données V1
-- [x] Squelette : Compose, API, worker, front, CI
-- [ ] Connexion Spotify (OAuth) et import des playlists
-- [ ] Worker : Deezer par ISRC + Essentia
-- [ ] Catalogue filtrable, suggestions, playlists, favoris
-- [ ] Export Spotify / TXT, corrections manuelles
+```bash
+make up
+```
+
+| Service | Adresse |
+|---|---|
+| Application | http://localhost:4200 (pas `127.0.0.1` : YouTube y bloque la lecture) |
+| API, documentation interactive | http://127.0.0.1:8000/docs |
+| PostgreSQL | `make psql` |
+
+Le premier lancement prend quelques minutes (image d'Essentia, dépendances npm). Les ports ne sont ouverts que
+sur la machine locale.
+
+## Commandes
+
+```bash
+make test          # tests backend (pytest) et front (Vitest)
+make lint          # ruff check et ruff format --check
+make build-front   # build de production, budgets compris
+make logs          # journaux des conteneurs
+make down          # arrêt
+```
+
+Voir la démo en local : bouton « Essayer la démo » sur la page de connexion. Régénérer ses données après un
+changement du set ou de la règle : `make showcase-static`.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Exceptions, chacune sous sa propre licence :
+
+- **Essentia** (analyse audio, image du worker seulement) : AGPL-3.0 ; le worker qui l'utilise est soumis à
+  l'AGPL, le reste du code n'en dépend pas.
+- **Polices** Inter et Big Shoulders Display : SIL Open Font License ([`web/public/fonts/`](web/public/fonts/)).
+- **Skills Claude Code** adaptées de projets tiers : MIT, licences d'origine dans [`.claude/skills/`](.claude/skills/).
+- **Morceaux du set de démonstration** : titres et artistes cités à titre d'information ; les vidéos restent
+  sur YouTube, aucun fichier audio n'est publié.

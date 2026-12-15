@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
 > Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lots 5, 6 et 7 (15/12/2026) ; lot 4 abandonné.
-> **Lot 8 fait, sauf la publication** (dépôt public, licence, Pages à activer : décisions de l'autrice).
+> **Lot 8 fait, sauf la publication** (dépôt public et Pages à activer par l'autrice ; licence MIT choisie le 15/12/2026).
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -174,7 +174,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   compatibles, lues dans la table. Entre deux morceaux, l'onglet « Ce qui passe ici » propose ce qui suit le
   morceau d'avant (au lieu des ponts). Aussi supprimés : le chargement de la vitrine dans une base
   (`showcase-load`, `load_showcase`) et ses méthodes de dépôt. La démo marche aussi en local (« Essayer la démo »).
-  Polices déplacées dans `web/src/fonts/` (chemin relatif). Reste : dépôt public, licence, activer Pages (autrice).
+  Polices déplacées dans `web/src/fonts/` (chemin relatif). Reste : dépôt public, activer Pages (autrice). Licence : MIT, au nom de TzenF.
 - Ajouté le 15/12/2026 (demande de l'autrice) : l'écart de BPM se règle aussi en démo (suggestions précalculées
   pour les 6 écarts, 89 ko compressé en tout) ; ce qui manque reste visible : boutons grisés qui disent la vraie
   raison (`app-unavailable`), et aperçu avec capture réelle pour Explorer et l'import Spotify. Adresse des commits

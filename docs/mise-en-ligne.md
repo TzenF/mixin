@@ -27,7 +27,7 @@ Ajouté le 12/12/2026 (revue de sécurité, de coût et juridique ; rien n'est c
 - **Suppression de compte** et de ses données : n'existe pas encore.
 - **Conditions vérifiées le 12/12/2026** : Deezer, Spotify et Tidal interdisent l'analyse de leur contenu (voir
   « Mise en ligne » dans `docs/feuille-de-route.md`). Essentia : AGPL, donc code public sous licence compatible
-  (le dépôt n'en a pas encore).
+  (choisie le 15/12/2026 : MIT, au nom de TzenF ; Essentia reste AGPL pour le worker).
 
 ## Le son de la vitrine : toutes les pistes (audit du 12/12/2026)
 
