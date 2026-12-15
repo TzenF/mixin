@@ -8,6 +8,7 @@ from uuid import UUID
 
 from app.adapters.analysis_repository import AnalysisRepository
 from app.adapters.db import Database, Queryable
+from app.adapters.demo_repository import MODEL_EMAIL
 from app.adapters.playlist_repository import PlaylistRepository
 from app.adapters.track_repository import TrackRepository
 from app.adapters.user_repository import UserRepository
@@ -16,8 +17,7 @@ from app.domain.camelot import CamelotKey
 from app.domain.showcase import ShowcaseContent, ShowcaseError, ShowcaseTrack, read_list
 from app.services.video_check import VideoStatusSource
 
-# Compte modèle que le mode vitrine copiera pour chaque visiteur (lot 6).
-MODEL_EMAIL = "modele@vitrine.invalid"
+# Compte modèle (adresse MODEL_EMAIL) que la démo copie pour chaque visiteur.
 MODEL_NAME = "Démo"
 RESERVE_NAME = "Réserve"
 

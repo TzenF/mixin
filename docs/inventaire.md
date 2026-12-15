@@ -86,6 +86,9 @@
 | Liens d'un morceau avec une playlist (« ce qui rentre dans mon set ») | SQL `playlist_fit(user, playlist, tolerance)` (migration 008) ; `GET /tracks?fits=<playlist>&fits_only=true` → champ `fit_count` (`CatalogFilters.fits_playlist` / `fits_only`) ; case et badge dans `track-browser` |
 | Contenu de la vitrine (set, réserve, valeurs relues, vidéos) | `app/domain/showcase.py` → `read_list` (liste CSV de l'auteur), `to_json` / `from_json`, `ShowcaseError` ; `app/services/showcase.py` → `build_showcase` (durées en base, vidéos vérifiées), `load_showcase` (base vide seulement), compte modèle `MODEL_EMAIL` avec le set et « Réserve » ; commandes `make showcase-export` / `make showcase-load` (`app/commands/`) |
 | Valeurs relues par un humain pour tous | `AnalysisRepository.save_global_values` (ligne `manual` sans utilisateur) |
+| Démo (copie par visiteur) | `app/services/demo.py` → `DemoService` (`start` : visiteur jetable `visiteur-…@vitrine.invalid` + copie des playlists du compte modèle, session de 7 jours, expirés effacés ; `reset`) ; `app/adapters/demo_repository.py` → `DemoRepository` (`MODEL_EMAIL`, `is_visitor`) ; routes `POST /demo` (429, 503 sans vitrine), `POST /demo/reset` (403 si pas visiteur) ; champ `demo` de `GET /auth/me` |
+| Mode vitrine (en ligne) | réglage `SHOWCASE` (`Settings.showcase`) ; `GET /mode` (`{showcase}`, sans session) ; routes locales seulement : `local_router` de `api/auth.py`, `api/tracks.py`, `api/playlists.py`, plus `spotify` et `explore`, non montés par `create_app` en vitrine |
+| Limiter les appels par clé (adresse IP…) | `app/adapters/rate_limit.py` → `RateLimiter.allow(key, limit, window_seconds)` (Redis) |
 | Où insérer un morceau dans ma playlist | `app/domain/placement.py` → `find_placements` ; `services/placement.py` → `PlacementFinder` ; route `GET /tracks/{id}/placements?playlist=` ; composant `web/src/app/shared/placement-finder/` |
 
 Tenir ce tableau à jour quand on ajoute un élément réutilisable.

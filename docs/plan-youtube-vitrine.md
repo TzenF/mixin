@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lot 5 (15/12/2026) ; lot 4 abandonné.
-> **Prochaine étape : le lot 6**, quand l'autrice le demande.
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lots 5 et 6 (15/12/2026) ; lot 4 abandonné.
+> **Prochaine étape : le lot 7**, quand l'autrice le demande.
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -118,7 +118,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   sans vidéo ou sans valeurs de Rekordbox. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
 - Commande qui charge ce fichier dans une base vide. Vérifier chaque vidéo (lisible hors de YouTube).
 
-### Lot 6. Mode vitrine, back (environ 8 h)
+### Lot 6. Mode vitrine, back (environ 8 h) : fait le 15/12/2026
 
 - `SHOWCASE=true` dans `config.py`. Routes Spotify, Explorer, analyse, correction et changement de vidéo **non montées**
   (404), pas seulement cachées. Démarre sans worker, ni clé Spotify, ni clé YouTube.
@@ -127,6 +127,9 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   Un visiteur ne voit et ne modifie que sa copie ; les morceaux et mesures sont en lecture seule.
 - « Réinitialiser » ; copies sans visite depuis 7 jours supprimées ; copies et appels limités par adresse IP.
 - Tests : deux visiteurs ne se voient pas ; routes absentes ; nettoyage ; limite atteinte.
+- Fait autrement : une copie vit **7 jours après sa création** (sa session aussi), aucune table ne gardant la dernière
+  visite ; elle est effacée à la création suivante d'une démo (pas de worker en ligne). Limite par adresse : 10 démos
+  par heure ; la limite générale des appels ira au reverse proxy (lot 8). Le front saura le mode par `GET /mode`.
 
 ### Lot 7. Mode vitrine, front (environ 8 h)
 

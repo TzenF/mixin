@@ -14,6 +14,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from app.adapters.db import Database
+from app.adapters.demo_repository import DemoRepository
 from app.adapters.oauth_state_store import TTL_SECONDS
 from app.adapters.user_repository import UserRepository
 from app.api.deps import (
@@ -31,12 +32,14 @@ from app.services.spotify_connection import SpotifyConnection
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["auth"])
+# Routes de l'appli locale seulement : absentes de la vitrine en ligne (voir `create_app`).
+local_router = APIRouter(prefix="/auth", tags=["auth"])
 
 STATE_COOKIE = "oauth_state"
 AFTER_LOGIN = "/spotify"
 
 
-@router.get("/spotify/login")
+@local_router.get("/spotify/login")
 async def spotify_login(
     connection: Annotated[SpotifyConnection, Depends(get_spotify_connection)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -56,7 +59,7 @@ async def spotify_login(
     return resp
 
 
-@router.get("/spotify/callback")
+@local_router.get("/spotify/callback")
 async def spotify_callback(
     connection: Annotated[SpotifyConnection, Depends(get_spotify_connection)],
     sessions: Annotated[SessionService, Depends(get_session_service)],
@@ -125,6 +128,8 @@ class Me(BaseModel):
     id: UUID
     display_name: str
     spotify_connected: bool
+    # Visiteur de la démo : sa copie se réinitialise et disparaît au bout de 7 jours.
+    demo: bool = False
 
 
 @router.get("/me")
@@ -133,11 +138,17 @@ async def me(
     db: Annotated[Database, Depends(get_db)],
 ) -> Me:
     """Renvoie l'utilisateur connecté ; HTTP 401 si personne ne l'est."""
+    return await current_me(user_id, db)
+
+
+async def current_me(user_id: UUID, db: Database) -> Me:
+    """Description de cet utilisateur, qui existe forcément (sa session est supprimée avec lui)."""
     users = UserRepository(db)
     user = await users.get(user_id)
-    assert user is not None  # la session est supprimée en cascade avec l'utilisateur
+    assert user is not None
     return Me(
         id=user.id,
         display_name=user.display_name,
         spotify_connected=await users.get_music_account(user_id, "spotify") is not None,
+        demo=await DemoRepository(db).is_visitor(user_id),
     )

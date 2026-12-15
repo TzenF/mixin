@@ -121,6 +121,11 @@
 
 ## Tests
 
+- **Une erreur de test affiche les réglages** : pytest montre la valeur d'un `Settings` comparé. Tout secret de
+  `config.py` se déclare `Field(..., repr=False)` (vu le 15/12/2026 : clés YouTube et de chiffrement affichées).
+- `TestClient` suit les redirections : pour tester une route qui renvoie vers Spotify, `follow_redirects=False`,
+  sinon on lit le 404 du faux Spotify.
+
 - **Les tests utilisent la base Redis 15** (forcée dans `tests/conftest.py`) : le worker de dev, sur la
   base 0, n'exécute pas leurs tâches.
 - **Les tests PostgreSQL tournent sur la base de dev** (choix assumé), qui contient de vrais morceaux

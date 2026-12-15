@@ -7,7 +7,8 @@ from pydantic import BaseModel
 
 from app.adapters.db import Database
 from app.adapters.queue import TaskQueue
-from app.api.deps import get_db, get_queue
+from app.api.deps import get_db, get_queue, get_settings
+from app.config import Settings
 
 router = APIRouter(tags=["health"])
 
@@ -18,6 +19,18 @@ class Health(BaseModel):
     status: str
     database: bool
     queue: bool
+
+
+class Mode(BaseModel):
+    """Ce que sert l'API : la vitrine en ligne (démo seulement) ou l'appli complète en local."""
+
+    showcase: bool
+
+
+@router.get("/mode")
+async def mode(settings: Annotated[Settings, Depends(get_settings)]) -> Mode:
+    """Dit au front s'il tourne en vitrine (sans session)."""
+    return Mode(showcase=settings.showcase)
 
 
 @router.get("/health")

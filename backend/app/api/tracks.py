@@ -40,6 +40,8 @@ from app.services.track_correction import (
 from app.services.video_search import VideoFinder
 
 router = APIRouter(prefix="/tracks", tags=["tracks"])
+# Routes de l'appli locale seulement : absentes de la vitrine en ligne (voir `create_app`).
+local_router = APIRouter(prefix="/tracks", tags=["tracks"])
 
 Tracks = Annotated[TrackRepository, Depends(get_track_repository)]
 CurrentUser = Annotated[UUID, Depends(get_current_user_id)]
@@ -343,7 +345,7 @@ class CorrectionIn(BaseModel):
     key: Annotated[str, Field(min_length=1, max_length=10, description="Ex. 8A, Am, F#m")] | None = None
 
 
-@router.patch("/{track_id}/correction")
+@local_router.patch("/{track_id}/correction")
 async def correct_track(
     track_id: UUID,
     body: CorrectionIn,
@@ -372,7 +374,7 @@ class AnalysisRequested(BaseModel):
     job_id: str | None
 
 
-@router.post("/{track_id}/analysis", status_code=status.HTTP_202_ACCEPTED)
+@local_router.post("/{track_id}/analysis", status_code=status.HTTP_202_ACCEPTED)
 async def request_analysis(
     track_id: UUID,
     tracks: Tracks,
@@ -392,7 +394,7 @@ class KeyCorrected(BaseModel):
     key_source: Literal["manual"] = "manual"
 
 
-@router.post("/{track_id}/key/flip-mode")
+@local_router.post("/{track_id}/key/flip-mode")
 async def flip_key_mode(
     track_id: UUID,
     tracks: Tracks,
@@ -463,7 +465,7 @@ async def track_video(
     return VideoOut(**asdict(video))
 
 
-@router.post("/{track_id}/video/search")
+@local_router.post("/{track_id}/video/search")
 async def search_track_video(
     track_id: UUID,
     tracks: Tracks,
@@ -475,7 +477,7 @@ async def search_track_video(
     return VideoOut(**asdict(await finder.find(track_id, track.title, track.artists)))
 
 
-@router.post("/{track_id}/video/next")
+@local_router.post("/{track_id}/video/next")
 async def next_track_video(
     track_id: UUID,
     body: BlockedVideoIn,
@@ -489,7 +491,7 @@ async def next_track_video(
     return VideoOut(**asdict(video))
 
 
-@router.put("/{track_id}/video")
+@local_router.put("/{track_id}/video")
 async def set_track_video(
     track_id: UUID, body: VideoLinkIn, tracks: Tracks, videos: Videos, _user_id: CurrentUser
 ) -> VideoOut:
@@ -505,7 +507,7 @@ async def set_track_video(
     return VideoOut(**asdict(video))
 
 
-@router.delete("/{track_id}/video", status_code=status.HTTP_204_NO_CONTENT)
+@local_router.delete("/{track_id}/video", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_track_video(track_id: UUID, videos: Videos, _user_id: CurrentUser) -> Response:
     """Efface la vidéo du morceau (sans effet s'il n'en a pas)."""
     await videos.delete(track_id)
