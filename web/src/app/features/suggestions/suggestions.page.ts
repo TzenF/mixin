@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -5,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import {
   CatalogService,
   CatalogTrack,
@@ -56,7 +57,9 @@ export class SuggestionsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
   protected readonly tolerances = TOLERANCES;
   protected readonly moveLabels = KEY_MOVE_LABELS;
 

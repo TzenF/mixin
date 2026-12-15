@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import { ExploreService, ExploreSource } from '../../core/api/explore.service';
 import { CurrentPlaylistBarComponent } from '../../shared/current-playlist-bar/current-playlist-bar.component';
 import { HeroComponent } from '../../shared/hero/hero.component';
@@ -30,7 +30,7 @@ export class ExplorePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Source choisie (dans l'URL : ?source=…), ou la première. */
   private readonly chosen = signal<string | null>(this.route.snapshot.queryParamMap.get('source'));

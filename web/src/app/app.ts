@@ -1,7 +1,8 @@
-import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { AccessService } from './core/access.service';
 import { CAMELOT_KEYS } from './shared/camelot-geometry';
 import { IrisDiscComponent } from './shared/iris-disc/iris-disc.component';
 import { AccountMenuComponent } from './shared/account-menu/account-menu.component';
@@ -31,6 +32,9 @@ export const NAV_LINKS: readonly NavLink[] = [
   { path: '/explore', label: 'Explorer' },
 ];
 
+/** Pages absentes de la vitrine et de la démo (elles demandent Deezer). */
+const LOCAL_ONLY_PATHS = new Set(['/explore']);
+
 /** Composant racine : barre de menu, page correspondant à l'URL, et vidéo qui continue d'une page à l'autre. */
 @Component({
   imports: [
@@ -46,7 +50,11 @@ export const NAV_LINKS: readonly NavLink[] = [
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly links = NAV_LINKS;
+  private readonly access = inject(AccessService);
+  /** Pages du menu, sans celles que la vitrine et la démo n'ont pas. */
+  protected readonly links = computed(() =>
+    NAV_LINKS.filter((link) => !(this.access.limited() && LOCAL_ONLY_PATHS.has(link.path))),
+  );
   /** Toutes les tonalités, pour le disque du nom « Mixin ». */
   protected readonly allKeys = [...CAMELOT_KEYS];
   private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');
@@ -62,6 +70,7 @@ export class App {
 
   /** Suit les changements de page pour placer la pastille ; publie la hauteur du menu. */
   constructor() {
+    this.access.load();
     let frame = 0;
     inject(Router)
       .events.pipe(

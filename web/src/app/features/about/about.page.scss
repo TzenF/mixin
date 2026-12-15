@@ -1,0 +1,16 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+main {
+  @include m.page(t.$width-narrow);
+}
+
+section {
+  margin-top: t.$space-6;
+  padding-top: t.$space-4;
+  border-top: t.$border-width solid var(--color-border);
+}
+
+li + li {
+  margin-top: t.$space-2;
+}

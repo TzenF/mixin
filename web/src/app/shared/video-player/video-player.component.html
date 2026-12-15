@@ -6,7 +6,7 @@
         {{ t.title }} <span class="hint">{{ t.artists.join(', ') }}</span>
       }
     </p>
-    @if (player.error()?.needsLink !== true) {
+    @if (player.error()?.needsLink !== true && !limited()) {
       <button
         type="button"
         class="secondary small"
@@ -35,7 +35,7 @@
     <p role="status" data-testid="video-slow">Rien ne démarre ? Clique sur la vidéo.</p>
   }
 
-  @if (asking()) {
+  @if (asking() && !limited()) {
     <form (submit)="$event.preventDefault(); save(link.value)" data-testid="video-form">
       <input
         #link

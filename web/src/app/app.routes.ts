@@ -1,10 +1,28 @@
 import { Routes } from '@angular/router';
+import { loggedIn } from './core/logged-in.guard';
 
 export const routes: Routes = [
   {
     path: '',
+    canMatch: [loggedIn],
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
     title: 'Mixin',
+  },
+  // Personne n'est connecté : la présentation du projet.
+  {
+    path: '',
+    loadComponent: () => import('./features/landing/landing.page').then((m) => m.LandingPage),
+    title: 'Mixin, préparation de sets DJ',
+  },
+  {
+    path: 'connexion',
+    loadComponent: () => import('./features/login/login.page').then((m) => m.LoginPage),
+    title: 'Connexion · Mixin',
+  },
+  {
+    path: 'a-propos',
+    loadComponent: () => import('./features/about/about.page').then((m) => m.AboutPage),
+    title: 'À propos et confidentialité · Mixin',
   },
   {
     path: 'status',

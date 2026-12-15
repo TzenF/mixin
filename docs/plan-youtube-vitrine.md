@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lots 5 et 6 (15/12/2026) ; lot 4 abandonné.
-> **Prochaine étape : le lot 7**, quand l'autrice le demande.
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lots 5, 6 et 7 (15/12/2026) ; lot 4 abandonné.
+> **Prochaine étape : le lot 8**, quand l'autrice le demande.
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -131,7 +131,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   visite ; elle est effacée à la création suivante d'une démo (pas de worker en ligne). Limite par adresse : 10 démos
   par heure ; la limite générale des appels ira au reverse proxy (lot 8). Le front saura le mode par `GET /mode`.
 
-### Lot 7. Mode vitrine, front (environ 8 h)
+### Lot 7. Mode vitrine, front (environ 8 h) : fait le 15/12/2026
 
 - Le front demande à l'API s'il est en vitrine. Cachés : Explorer, import, export, « Corriger », connexion Spotify,
   « Changer la vidéo ». Restent : Sets et Morceaux.
@@ -141,6 +141,12 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   en ligne, il est affiché mais verrouillé (message, puis la démo). Après connexion : l'accueil actuel, sans
   changement, rempli avec les données du compte.
 - Passer les skills `break-ui`, `mobile-native` et `no-ai-design-slop`.
+- Fait : `AccessService` (`limited` = vitrine ou visiteur de la démo) cache aussi tout cela pour un visiteur en
+  local ; garde `loggedIn` sur `/` (sinon la landing page) ; `/connexion`, `/a-propos` ; « Réinitialiser ma démo »
+  dans le menu du compte ; tous les « Se connecter » mènent à `/connexion`. Pas fait : la capture d'écran de la
+  landing page (au lot 9, avec celles du README) ; le lien « Voir le code » mène à un dépôt encore **privé**
+  (à ouvrir au lot 8, avec la licence). En local, la démo répond « pas disponible » : la base de dev n'a pas de
+  compte modèle.
 
 ### Lot 8. Mise en ligne (environ 8 h)
 

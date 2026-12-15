@@ -14,8 +14,8 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir tes morceaux.</p>
-      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
+      <p class="hint">Connexion requise pour voir les morceaux.</p>
+      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Se connecter</a>
     }
     @case ('error') {
       <p class="error" data-testid="error">{{ errorMessage() }}</p>

@@ -1,0 +1,43 @@
+<main>
+  <h1>Connexion</h1>
+
+  <div class="choices">
+    <section>
+      @if (showcase()) {
+        <button type="button" class="secondary" (click)="showLocked()" data-testid="login-me">
+          Moi
+        </button>
+      } @else {
+        <a class="button secondary" [href]="spotifyUrl" data-testid="login-me">Moi</a>
+      }
+      <p class="hint">
+        Compte de l'auteur : bibliothèque complète et Spotify. Disponible en local uniquement.
+      </p>
+      @if (locked()) {
+        <p role="alert" data-testid="login-locked">
+          Ce compte est réservé à l'auteur et ne fonctionne que sur son ordinateur. La démo donne
+          accès aux mêmes outils de préparation.
+        </p>
+      }
+    </section>
+
+    <section>
+      <button
+        #demo
+        type="button"
+        class="accent"
+        [disabled]="starting()"
+        (click)="startDemo()"
+        data-testid="login-demo"
+      >
+        {{ starting() ? 'Ouverture…' : 'Essayer la démo' }}
+      </button>
+      <p class="hint">
+        Un set réel, dans une copie personnelle conservée 7 jours. Aucun compte à créer.
+      </p>
+      @if (error(); as message) {
+        <p class="error" role="alert" data-testid="login-error">{{ message }}</p>
+      }
+    </section>
+  </div>
+</main>

@@ -1,0 +1,54 @@
+<main>
+  <app-hero [keys]="allKeys" tall>
+    <h1>Mixin</h1>
+    <p class="lead">
+      Outil de préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux.
+    </p>
+    <p class="toolbar">
+      <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login">Se connecter</a>
+      <a
+        class="button secondary"
+        [href]="codeUrl"
+        target="_blank"
+        rel="noopener"
+        data-testid="landing-code"
+        >Voir le code</a
+      >
+    </p>
+  </app-hero>
+
+  <section>
+    <h2>Le projet</h2>
+    <p>
+      Le projet vise à accélérer la préparation d'un set : trouver un ordre de passage où les
+      morceaux s'enchaînent sans rupture de tempo ni de tonalité. Mixin croise le tempo (BPM) et la
+      tonalité de chaque morceau pour proposer les meilleurs enchaînements.
+    </p>
+    <p>
+      Projet personnel, conçu et développé de bout en bout : back-end Python, base PostgreSQL,
+      interface Angular.
+    </p>
+  </section>
+
+  <section>
+    <h2>Fonctionnement</h2>
+    <ol>
+      <li>
+        Chaque morceau est décrit par son tempo et sa tonalité, notée sur la roue Camelot (8A, 9B…).
+      </li>
+      <li>
+        Pour un morceau donné, Mixin propose les titres au tempo proche et à la tonalité voisine sur
+        la roue.
+      </li>
+      <li>Le set se construit dans l'ordre, avec l'écoute de chaque morceau sur YouTube.</li>
+    </ol>
+    <p class="hint">
+      La démo reprend un set réel : 15 morceaux, plus 60 titres pour tester d'autres enchaînements.
+      Chaque visiteur dispose de sa propre copie pendant 7 jours.
+    </p>
+  </section>
+
+  <p class="hint">
+    <a routerLink="/a-propos" data-testid="landing-about">À propos et confidentialité</a>
+  </p>
+</main>

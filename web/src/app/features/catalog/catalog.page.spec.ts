@@ -394,15 +394,13 @@ describe('CatalogPage', () => {
     expect(byTestId(fixture, 'error')?.textContent).toContain('Tonalité non reconnue');
   });
 
-  it('propose de se connecter sur une réponse 401', async () => {
+  it('mène à la page de connexion sur une réponse 401', async () => {
     setup();
     const fixture = TestBed.createComponent(CatalogPage);
     fixture.detectChanges();
     await respondError(fixture);
 
-    expect(byTestId(fixture, 'connect-spotify')?.getAttribute('href')).toBe(
-      '/api/auth/spotify/login',
-    );
+    expect(byTestId(fixture, 'connect-spotify')?.getAttribute('href')).toBe('/connexion');
     expect(byTestId(fixture, 'tracks')).toBeNull();
   });
 

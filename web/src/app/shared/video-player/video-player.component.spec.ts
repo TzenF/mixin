@@ -4,20 +4,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AudioPlayerService } from '../../core/audio-player.service';
 import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { VideoPlayerComponent } from './video-player.component';
+import { AccessService } from '../../core/access.service';
+import { FakeAccessService } from '../../core/access.service.fake';
 
 describe('VideoPlayerComponent', () => {
   let player: FakeAudioPlayerService;
   let http: HttpTestingController;
   let fixture: ComponentFixture<VideoPlayerComponent>;
+  let access: FakeAccessService;
 
   beforeEach(() => {
     player = new FakeAudioPlayerService();
+    access = new FakeAccessService();
     TestBed.configureTestingModule({
       imports: [VideoPlayerComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AudioPlayerService, useValue: player },
+        { provide: AccessService, useValue: access },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -85,6 +90,19 @@ describe('VideoPlayerComponent', () => {
     expect(player.calls).toEqual(['play:a:n4tK7LYFxI0']);
     expect(byId('video-form')).toBeNull();
     expect(byId('video-frame')!.hidden).toBe(false);
+  });
+
+  it('en démo, ne propose ni de changer la vidéo ni de coller un lien', () => {
+    access.demo.set(true);
+    player.toggle('a');
+    fixture.detectChanges();
+    flushTrack();
+    expect(byId('video-change')).toBeNull();
+
+    player.error.set({ trackId: 'a', message: 'Pas encore de vidéo', needsLink: true });
+    fixture.detectChanges();
+    expect(byId('video-error')!.textContent).toContain('Pas encore de vidéo');
+    expect(byId('video-form')).toBeNull();
   });
 
   it('explique un lien refusé et laisse réessayer', () => {

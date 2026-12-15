@@ -45,8 +45,8 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir les suggestions.</p>
-      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
+      <p class="hint">Connexion requise pour voir les suggestions.</p>
+      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Se connecter</a>
     }
     @case ('not_found') {
       <p class="error" data-testid="not-found">Ce morceau n'existe pas.</p>
@@ -87,7 +87,9 @@
           ⇄
         </button>
         <app-add-to-playlist [trackId]="seed.id" />
-        <app-track-correction [track]="seed" (corrected)="load()" />
+        @if (!limited()) {
+          <app-track-correction [track]="seed" (corrected)="load()" />
+        }
       </p>
     </section>
 

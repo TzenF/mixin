@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import {
   Component,
@@ -9,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { AuthService, LOGIN_PAGE } from '../../core/api/auth.service';
 import { CatalogQuery, CatalogService } from '../../core/api/catalog.service';
 import { PlaylistDetail, PlaylistItem, PlaylistService } from '../../core/api/playlist.service';
 import { AudioPlayerService } from '../../core/audio-player.service';
@@ -79,9 +80,11 @@ export class HomePage {
   private readonly playlists = inject(PlaylistService);
   private readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly player = inject(AudioPlayerService);
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
 
   protected readonly maxJumps = MAX_JUMPS;
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
   /** Les 24 tonalités : le disque montré tant qu'il n'y a pas de set. */
   protected readonly allKeys = [...CAMELOT_KEYS];
   /** Vrai si personne n'est connecté. */

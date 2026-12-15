@@ -1,0 +1,27 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+main {
+  @include m.page(t.$width-narrow);
+}
+
+// Deux choix côte à côte, l'un sous l'autre sur téléphone.
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(#{t.$width-card}, 100%), 1fr));
+  gap: t.$space-8;
+  max-width: t.$width-narrow;
+}
+
+section {
+  padding-top: t.$space-4;
+  border-top: t.$border-width solid var(--color-border);
+}
+
+.hint {
+  @include m.text-muted;
+}
+
+.error {
+  @include m.text-danger;
+}

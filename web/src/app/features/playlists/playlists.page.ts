@@ -1,8 +1,9 @@
+import { AccessService } from '../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import { PlaylistService, PlaylistSummary } from '../../core/api/playlist.service';
 import { RatingService } from '../../core/api/rating.service';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
@@ -28,7 +29,9 @@ export class PlaylistsPage {
   private readonly router = inject(Router);
   protected readonly currentPlaylist = inject(CurrentPlaylistService);
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
   /** Nombre d'enchaînements que j'ai notés, ou null tant qu'il n'est pas connu. */
   protected readonly ratedCount = signal<number | null>(null);
   /** Tonalités de chacun de mes sets (couleurs de leurs disques). */

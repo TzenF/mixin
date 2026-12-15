@@ -14,7 +14,7 @@
         [style.width.px]="pill().width"
         [style.height.px]="pill().height"
       ></li>
-      @for (link of links; track link.path) {
+      @for (link of links(); track link.path) {
         <li>
           <a
             [routerLink]="link.path"

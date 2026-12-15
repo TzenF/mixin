@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -15,7 +16,7 @@ import {
 import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import {
   AnalysisStatus,
   CatalogPage as Page,
@@ -106,7 +107,9 @@ export class TrackBrowserComponent implements OnInit {
   );
   private initialized = false;
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
   protected readonly statuses = STATUSES;
   protected readonly statusLabels = STATUS_LABELS;
 

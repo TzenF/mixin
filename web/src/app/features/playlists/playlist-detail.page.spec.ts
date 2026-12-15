@@ -8,6 +8,8 @@ import { CatalogTrack } from '../../core/api/catalog.service';
 import { PlaylistDetail, PlaylistItem, Transition } from '../../core/api/playlist.service';
 import { describeTransition } from '../../shared/key-moves';
 import { PlaylistDetailPage } from './playlist-detail.page';
+import { AccessService } from '../../core/access.service';
+import { FakeAccessService } from '../../core/access.service.fake';
 import { PlaylistCurveComponent } from './playlist-curve/playlist-curve.component';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
 import { FakeCurrentPlaylistService } from '../../core/current-playlist.service.fake';
@@ -120,11 +122,13 @@ describe('PlaylistDetailPage', () => {
   let navigate: ReturnType<typeof vi.fn>;
   let saveText: ReturnType<typeof vi.fn>;
   let player: FakeAudioPlayerService;
+  let access: FakeAccessService;
 
   beforeEach(() => {
     navigate = vi.fn().mockResolvedValue(true);
     saveText = vi.fn();
     player = new FakeAudioPlayerService();
+    access = new FakeAccessService();
     TestBed.configureTestingModule({
       imports: [PlaylistDetailPage],
       providers: [
@@ -133,6 +137,7 @@ describe('PlaylistDetailPage', () => {
         { provide: CurrentPlaylistService, useValue: new FakeCurrentPlaylistService() },
         { provide: AudioPlayerService, useValue: player },
         { provide: FileDownloadService, useValue: { saveText } },
+        { provide: AccessService, useValue: access },
         { provide: Router, useValue: { navigate } },
         {
           provide: ActivatedRoute,
@@ -191,6 +196,17 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'imported')[0].textContent).toContain('Importé de Spotify');
     expect(all(fixture, 'undo')[0].textContent).toContain('Annuler le réimport');
     for (const id of ['set-name', 'export-spotify', 'move-handle', 'remove-item', 'add-here']) {
+      expect([id, all(fixture, id).length > 0]).toEqual([id, true]);
+    }
+  });
+
+  it('en démo, garde l’édition mais cache l’export vers Spotify et « Corriger »', async () => {
+    access.demo.set(true);
+    const fixture = await render((req) => req.flush(PLAYLIST));
+
+    expect(all(fixture, 'export-spotify').length).toBe(0);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-track-correction')).toBeNull();
+    for (const id of ['set-name', 'move-handle', 'remove-item', 'add-here']) {
       expect([id, all(fixture, id).length > 0]).toEqual([id, true]);
     }
   });

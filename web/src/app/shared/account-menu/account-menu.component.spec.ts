@@ -3,16 +3,20 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Me } from '../../core/api/auth.service';
+import { AccessService } from '../../core/access.service';
+import { FakeAccessService } from '../../core/access.service.fake';
 import { AccountMenuComponent, RELOAD_HOME } from './account-menu.component';
 
-const ME: Me = { id: 'u', display_name: 'Katia', spotify_connected: true };
+const ME: Me = { id: 'u', display_name: 'Katia', spotify_connected: true, demo: false };
 
 describe('AccountMenuComponent', () => {
   let http: HttpTestingController;
   let reloadHome: ReturnType<typeof vi.fn<() => void>>;
+  let access: FakeAccessService;
 
   beforeEach(() => {
     reloadHome = vi.fn<() => void>();
+    access = new FakeAccessService();
     TestBed.configureTestingModule({
       imports: [AccountMenuComponent],
       providers: [
@@ -20,6 +24,7 @@ describe('AccountMenuComponent', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: RELOAD_HOME, useValue: reloadHome },
+        { provide: AccessService, useValue: access },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -70,12 +75,11 @@ describe('AccountMenuComponent', () => {
     expect(byTestId(fixture, 'account-status')?.getAttribute('href')).toBe('/status');
   });
 
-  it('propose de connecter Spotify, sans déconnexion, quand personne n’est connecté', async () => {
+  it('mène à la page de connexion, sans déconnexion, quand personne n’est connecté', async () => {
     const fixture = await renderOpen(null);
 
-    expect(byTestId(fixture, 'account-connect')?.getAttribute('href')).toBe(
-      '/api/auth/spotify/login',
-    );
+    expect(byTestId(fixture, 'account-login')?.getAttribute('href')).toBe('/connexion');
+    expect(byTestId(fixture, 'account-about')?.getAttribute('href')).toBe('/a-propos');
     expect(byTestId(fixture, 'account-soon')).toBeNull();
     expect(byTestId(fixture, 'logout')).toBeNull();
   });
@@ -84,6 +88,38 @@ describe('AccountMenuComponent', () => {
     const fixture = await renderOpen({ ...ME, spotify_connected: false });
 
     expect(byTestId(fixture, 'account-connect')).not.toBeNull();
+    expect(byTestId(fixture, 'logout')).not.toBeNull();
+  });
+
+  it('propose au visiteur de la démo de la réinitialiser, sans Spotify ni compte', async () => {
+    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur', demo: true });
+
+    expect(byTestId(fixture, 'demo-reset')).not.toBeNull();
+    expect(byTestId(fixture, 'account-connect')).toBeNull();
+    expect(byTestId(fixture, 'account-spotify')).toBeNull();
+    expect(byTestId(fixture, 'account-soon')).toBeNull();
+  });
+
+  it('réinitialise la démo, puis recharge l’accueil ; signale un échec', async () => {
+    const fixture = await renderOpen({ ...ME, demo: true });
+    byTestId(fixture, 'demo-reset')!.click();
+    http.expectOne('/api/demo/reset').flush(null, { status: 500, statusText: '' });
+    await fixture.whenStable();
+    expect(byTestId(fixture, 'demo-reset-error')).not.toBeNull();
+    expect(reloadHome).not.toHaveBeenCalled();
+
+    byTestId(fixture, 'demo-reset')!.click();
+    const request = http.expectOne('/api/demo/reset');
+    expect(request.request.method).toBe('POST');
+    request.flush(null, { status: 204, statusText: '' });
+    expect(reloadHome).toHaveBeenCalledTimes(1);
+  });
+
+  it('ne propose pas Spotify sur la vitrine en ligne', async () => {
+    access.showcase.set(true);
+    const fixture = await renderOpen({ ...ME, spotify_connected: false });
+
+    expect(byTestId(fixture, 'account-connect')).toBeNull();
     expect(byTestId(fixture, 'logout')).not.toBeNull();
   });
 

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import { CatalogService, LibraryMap } from '../../core/api/catalog.service';
 import { CAMELOT_KEYS } from '../../shared/camelot-geometry';
 import { HeroComponent } from '../../shared/hero/hero.component';
@@ -25,7 +25,7 @@ type State =
 export class LibraryPage {
   private readonly catalog = inject(CatalogService);
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
   protected readonly state = signal<State>({ kind: 'loading' });
 
   /** Carte chargée, ou null. */

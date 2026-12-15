@@ -22,9 +22,11 @@
         />
       </label>
       <button type="submit" data-testid="create-playlist">Créer</button>
-      <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
-        >Importer de Spotify</a
-      >
+      @if (!limited()) {
+        <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
+          >Importer de Spotify</a
+        >
+      }
     </form>
   </app-hero>
 
@@ -37,8 +39,8 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir tes sets.</p>
-      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
+      <p class="hint">Connexion requise pour voir les sets.</p>
+      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Se connecter</a>
     }
     @case ('error') {
       <p class="error" data-testid="error">{{ errorMessage() }}</p>

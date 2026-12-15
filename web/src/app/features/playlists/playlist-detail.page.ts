@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import {
   CdkDrag,
   CdkDragDrop,
@@ -21,7 +22,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
-import { SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
+import { LOGIN_PAGE } from '../../core/api/auth.service';
 import {
   ExportOutcome,
   PlaylistDetail,
@@ -102,7 +103,9 @@ export class PlaylistDetailPage {
   private readonly player = inject(AudioPlayerService);
   private readonly playlistId = inject(ActivatedRoute).snapshot.paramMap.get('playlistId') ?? '';
 
-  protected readonly loginUrl = SPOTIFY_LOGIN_URL;
+  protected readonly loginUrl = LOGIN_PAGE;
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
   protected readonly state = signal<State>({ kind: 'loading' });
   private readonly titleElement = viewChild<ElementRef<HTMLElement>>('title');
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameInput');

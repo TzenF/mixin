@@ -4,6 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Component } from '@angular/core';
 import { App } from './app';
+import { AccessService } from './core/access.service';
+import { FakeAccessService } from './core/access.service.fake';
+
 import { AudioPlayerService } from './core/audio-player.service';
 import { FakeAudioPlayerService } from './core/audio-player.service.fake';
 
@@ -14,9 +17,11 @@ class EmptyPage {}
 describe('App (menu)', () => {
   let player: FakeAudioPlayerService;
 
-  /** Affiche l'application sur cette URL. */
-  async function render(url: string) {
+  /** Affiche l'application sur cette URL (sur la vitrine en ligne si `showcase`). */
+  async function render(url: string, showcase = false) {
     player = new FakeAudioPlayerService();
+    const access = new FakeAccessService();
+    access.showcase.set(showcase);
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -29,6 +34,7 @@ describe('App (menu)', () => {
           })),
         ),
         { provide: AudioPlayerService, useValue: player },
+        { provide: AccessService, useValue: access },
       ],
     });
     const fixture = TestBed.createComponent(App);
@@ -45,6 +51,12 @@ describe('App (menu)', () => {
     );
     expect(hrefs).toEqual(['/', '/playlists', '/catalog', '/explore']);
     expect(root.querySelector('[data-testid="account"]')).not.toBeNull();
+  });
+
+  it('cache Explorer sur la vitrine et en démo', async () => {
+    const root = await render('/', true);
+    const hrefs = Array.from(root.querySelectorAll('.links a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/playlists', '/catalog']);
   });
 
   it("glisse la pastille d'une page à l'autre, sans glisser à son apparition", async () => {

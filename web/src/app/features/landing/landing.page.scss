@@ -1,0 +1,37 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+main {
+  @include m.page(t.$width-page);
+}
+
+.lead {
+  max-width: t.$width-narrow;
+  font-size: t.$font-size-lg;
+}
+
+.toolbar {
+  @include m.toolbar;
+}
+
+// Des filets fins entre les parties, pas de cadres.
+section {
+  max-width: t.$width-narrow;
+  margin-top: t.$space-8;
+  padding-top: t.$space-6;
+  border-top: t.$border-width solid var(--color-border);
+}
+
+ol {
+  padding-left: t.$space-6;
+
+  li + li {
+    margin-top: t.$space-2;
+  }
+}
+
+.hint {
+  @include m.text-muted;
+  max-width: t.$width-narrow;
+  margin-top: t.$space-8;
+}

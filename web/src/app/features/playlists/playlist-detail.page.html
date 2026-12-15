@@ -10,8 +10,8 @@
       <p class="hint" data-testid="loading">Chargement…</p>
     }
     @case ('disconnected') {
-      <p class="hint">Connecte-toi avec Spotify pour voir ce set.</p>
-      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
+      <p class="hint">Connexion requise pour voir ce set.</p>
+      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Se connecter</a>
     }
     @case ('not_found') {
       <p class="error" data-testid="not-found">Ce set n'existe pas.</p>
@@ -77,21 +77,23 @@
             {{ label }}
           </button>
         }
-        <button
-          type="button"
-          class="accent"
-          [disabled]="exporting() || playlist.items.length === 0"
-          (click)="exportToSpotify()"
-          data-testid="export-spotify"
-        >
-          {{
-            exporting()
-              ? 'Export…'
-              : playlist.spotify_export
-                ? 'Mettre à jour sur Spotify'
-                : 'Exporter vers Spotify'
-          }}
-        </button>
+        @if (!limited()) {
+          <button
+            type="button"
+            class="accent"
+            [disabled]="exporting() || playlist.items.length === 0"
+            (click)="exportToSpotify()"
+            data-testid="export-spotify"
+          >
+            {{
+              exporting()
+                ? 'Export…'
+                : playlist.spotify_export
+                  ? 'Mettre à jour sur Spotify'
+                  : 'Exporter vers Spotify'
+            }}
+          </button>
+        }
         <button
           type="button"
           class="secondary small"
@@ -244,7 +246,9 @@
                   >
                     Retirer
                   </button>
-                  <app-track-correction [track]="row.item.track" (corrected)="onCorrected()" />
+                  @if (!limited()) {
+                    <app-track-correction [track]="row.item.track" (corrected)="onCorrected()" />
+                  }
                 </div>
                 @if (row.transition; as t) {
                   <app-transition-row

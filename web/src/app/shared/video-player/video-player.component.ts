@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -28,6 +29,8 @@ import { AudioPlayerService } from '../../core/audio-player.service';
 })
 export class VideoPlayerComponent {
   protected readonly player = inject(AudioPlayerService);
+  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
+  protected readonly limited = inject(AccessService).limited;
   private readonly catalog = inject(CatalogService);
   private readonly videos = inject(VideoService);
   private readonly dock = viewChild.required<ElementRef<HTMLElement>>('dock');

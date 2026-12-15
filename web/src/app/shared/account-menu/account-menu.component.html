@@ -19,24 +19,39 @@
 
 <ul id="account-panel" [hidden]="!open()" data-testid="account-panel">
   @if (user(); as me) {
-    <li class="entry soon" data-testid="account-soon">
-      <span>Mon compte</span>
-      <span class="hint">À venir</span>
-    </li>
-    <li>
-      @if (me.spotify_connected) {
-        <a class="entry" routerLink="/spotify" data-testid="account-spotify">
-          <span>Spotify</span>
-          <span class="hint">Relié</span>
-        </a>
-      } @else {
-        <a class="entry" [href]="loginUrl" data-testid="account-connect">Connecter Spotify</a>
-      }
-    </li>
+    @if (me.demo) {
+      <li>
+        <button type="button" class="entry" (click)="resetDemo()" data-testid="demo-reset">
+          <span>Réinitialiser la démo</span>
+          <span class="hint">Retour au set d'origine</span>
+        </button>
+        @if (resetFailed()) {
+          <p class="error" role="alert" data-testid="demo-reset-error">
+            La réinitialisation a échoué. Réessayer plus tard.
+          </p>
+        }
+      </li>
+    } @else if (!showcase()) {
+      <li class="entry soon" data-testid="account-soon">
+        <span>Mon compte</span>
+        <span class="hint">À venir</span>
+      </li>
+      <li>
+        @if (me.spotify_connected) {
+          <a class="entry" routerLink="/spotify" data-testid="account-spotify">
+            <span>Spotify</span>
+            <span class="hint">Relié</span>
+          </a>
+        } @else {
+          <a class="entry" [href]="spotifyUrl" data-testid="account-connect">Connecter Spotify</a>
+        }
+      </li>
+    }
   } @else {
-    <li><a class="entry" [href]="loginUrl" data-testid="account-connect">Connecter Spotify</a></li>
+    <li><a class="entry" [href]="loginUrl" data-testid="account-login">Se connecter</a></li>
   }
   <li><a class="entry" routerLink="/status" data-testid="account-status">État des services</a></li>
+  <li><a class="entry" routerLink="/a-propos" data-testid="account-about">À propos</a></li>
   @if (user()) {
     <li>
       <button type="button" class="entry" (click)="logout()" data-testid="logout">
