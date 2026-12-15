@@ -139,17 +139,6 @@ class AnalysisRepository:
             },
         )
 
-    async def save_global_values(self, track_id: UUID, bpm: float, key: CamelotKey) -> None:
-        """Enregistre des valeurs relues par un humain pour tous les utilisateurs (correction globale)."""
-        await self._db.fetch_one(
-            """INSERT INTO track_analysis (track_id, source, bpm, camelot_num, camelot_letter)
-               VALUES (%(track_id)s, 'manual', %(bpm)s, %(num)s, %(letter)s)
-               ON CONFLICT (track_id, source, COALESCE(user_id, '00000000-0000-0000-0000-000000000000'))
-               DO UPDATE SET bpm = EXCLUDED.bpm, camelot_num = EXCLUDED.camelot_num,
-                             camelot_letter = EXCLUDED.camelot_letter, created_at = now()""",
-            {"track_id": track_id, "bpm": bpm, "num": key.number, "letter": key.letter},
-        )
-
     async def delete_personal_correction(self, track_id: UUID, user_id: UUID) -> None:
         """Supprime la correction perso : les autres sources (Essentia…) s'appliquent de nouveau."""
         await self._db.fetch_one(

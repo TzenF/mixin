@@ -1,3 +1,4 @@
+import { AccessService } from '../../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { apiErrorMessage } from '../../../core/api/api-error';
@@ -18,6 +19,8 @@ type CutState =
 })
 export class SetDurationComponent {
   private readonly playlists = inject(PlaylistService);
+  /** Vrai dans la démo : « Proposer quoi retirer » est calculé par le serveur, il est caché. */
+  protected readonly limited = inject(AccessService).limited;
 
   readonly playlist = input.required<PlaylistDetail>();
   /** Émis quand le créneau, la part jouée ou les morceaux ont changé : la page recharge la playlist. */

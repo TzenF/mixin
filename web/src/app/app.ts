@@ -70,7 +70,6 @@ export class App {
 
   /** Suit les changements de page pour placer la pastille ; publie la hauteur du menu. */
   constructor() {
-    this.access.load();
     let frame = 0;
     inject(Router)
       .events.pipe(

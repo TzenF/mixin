@@ -1,19 +1,10 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { AuthService, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { AccessService } from '../../core/access.service';
 import { RELOAD_HOME } from '../../shared/account-menu/account-menu.component';
 
-/** Message montré quand la démo ne s'ouvre pas, selon la réponse du serveur. */
-export function demoErrorMessage(status: number): string {
-  if (status === 429) {
-    return 'Trop de démos ouvertes depuis cette connexion. Réessayer dans une heure.';
-  }
-  if (status === 503) {
-    return "La démo n'est pas disponible sur ce serveur pour le moment.";
-  }
-  return "La démo n'a pas pu s'ouvrir. Réessayer plus tard.";
-}
+/** Message montré quand la démo ne s'ouvre pas (ses données n'ont pas pu être chargées). */
+export const DEMO_ERROR = "La démo n'a pas pu s'ouvrir. Réessayer plus tard.";
 
 /** Page de connexion : « Moi » (mon compte, en local seulement) ou « Essayer la démo ». */
 @Component({
@@ -46,9 +37,9 @@ export class LoginPage {
     this.error.set(null);
     this.auth.startDemo().subscribe({
       next: () => this.reloadHome(),
-      error: (err: HttpErrorResponse) => {
+      error: () => {
         this.starting.set(false);
-        this.error.set(demoErrorMessage(err.status));
+        this.error.set(DEMO_ERROR);
       },
     });
   }

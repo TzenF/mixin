@@ -30,8 +30,6 @@ from app.services.set_duration import SetCutter
 from app.services.spotify_connection import SpotifyConnection
 
 router = APIRouter(prefix="/playlists", tags=["playlists"])
-# Routes de l'appli locale seulement : absentes de la vitrine en ligne (voir `create_app`).
-local_router = APIRouter(prefix="/playlists", tags=["playlists"])
 
 CurrentUser = Annotated[UUID, Depends(get_current_user_id)]
 
@@ -341,7 +339,7 @@ class ExportOutcome(BaseModel):
     exported_at: datetime
 
 
-@local_router.post("/{playlist_id}/export/spotify")
+@router.post("/{playlist_id}/export/spotify")
 async def export_to_spotify(
     playlist_id: UUID,
     user_id: CurrentUser,

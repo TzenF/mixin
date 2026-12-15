@@ -33,7 +33,8 @@
         {{ starting() ? 'Ouverture…' : 'Essayer la démo' }}
       </button>
       <p class="hint">
-        Un set réel, dans une copie personnelle conservée 7 jours. Aucun compte à créer.
+        Un set réel, modifiable librement, sans compte. Tout repart de zéro au rechargement de la
+        page.
       </p>
       @if (error(); as message) {
         <p class="error" role="alert" data-testid="login-error">{{ message }}</p>

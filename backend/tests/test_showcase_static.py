@@ -1,0 +1,52 @@
+import pytest
+
+from app.adapters.db import Database
+from app.adapters.transition_table import TransitionTable
+from app.domain.showcase import ShowcaseContent, ShowcaseTrack
+from app.services.showcase_static import build_static_demo
+from tests.conftest import requires_services
+
+
+def _track(title: str, bpm: int, key: str) -> ShowcaseTrack:
+    """Morceau de vitrine minimal pour les tests."""
+    return ShowcaseTrack(title, ("Artiste",), bpm, key, 200_000, "n4tK7LYFxI0")
+
+
+pytestmark = [requires_services, pytest.mark.anyio]
+
+CONTENT = ShowcaseContent(
+    "Mon set",
+    (_track("Un", 120, "8A"), _track("Deux", 122, "9A")),
+    (_track("Trois", 140, "3B"),),
+)
+
+
+async def test_the_static_demo_lists_tracks_and_every_pair(db: Database) -> None:
+    demo = await build_static_demo(CONTENT, TransitionTable(db), 0.06)
+
+    assert [t["id"] for t in demo["tracks"]] == ["demo-01", "demo-02", "demo-03"]
+    assert demo["set"] == ["demo-01", "demo-02"]
+    assert demo["reserve"] == ["demo-03"]
+    assert len(demo["pairs"]) == 6  # 3 morceaux, dans les deux sens, jamais vers soi
+    assert demo["tracks"][1]["camelot"] == "9A"
+
+
+async def test_a_pair_is_what_the_sql_rule_says(db: Database) -> None:
+    demo = await build_static_demo(CONTENT, TransitionTable(db), 0.06)
+    pairs = {(p[0], p[1]): dict(zip(demo["pair_fields"], p, strict=True)) for p in demo["pairs"]}
+
+    expected = await db.fetch_one(
+        """SELECT tr.key_move, tr.compatible,
+                  transition_score(tr.key_move, tr.half_double, tr.bpm_diff, 1.0, 0.06)::float AS score
+           FROM transition(120, 8::smallint, 'A', 122, 9::smallint, 'A', 0.06) tr"""
+    )
+    one_two = pairs[("demo-01", "demo-02")]
+    assert expected is not None
+    assert (one_two["key_move"], one_two["compatible"], one_two["score"]) == (
+        expected["key_move"],
+        expected["compatible"],
+        expected["score"],
+    )
+    assert one_two["key_move"] == "adjacent"
+    far = pairs[("demo-01", "demo-03")]
+    assert (far["compatible"], far["score"]) == (False, None)

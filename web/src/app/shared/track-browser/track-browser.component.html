@@ -98,17 +98,19 @@
     />
   </label>
 
-  <label>
-    Statut
-    <select (change)="setStatus(valueOf($event))" data-testid="status">
-      <option value="" [selected]="query().status === ''">Tous</option>
-      @for (status of statuses; track status) {
-        <option [value]="status" [selected]="query().status === status">
-          {{ statusLabels[status] }}
-        </option>
-      }
-    </select>
-  </label>
+  @if (!limited()) {
+    <label>
+      Statut
+      <select (change)="setStatus(valueOf($event))" data-testid="status">
+        <option value="" [selected]="query().status === ''">Tous</option>
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="query().status === status">
+            {{ statusLabels[status] }}
+          </option>
+        }
+      </select>
+    </label>
+  }
 
   <label>
     Trier par
@@ -155,7 +157,9 @@
             <th scope="col">Artistes</th>
             <th scope="col" class="number">BPM</th>
             <th scope="col">Tonalité</th>
-            <th scope="col">Analyse</th>
+            @if (!limited()) {
+              <th scope="col">Analyse</th>
+            }
             <th scope="col" aria-label="Actions"></th>
           </tr>
         </thead>
@@ -197,7 +201,7 @@
               <td class="muted">{{ track.artists.join(', ') }}</td>
               <td class="number" data-testid="bpm">
                 {{ track.bpm === null ? '—' : (track.bpm | number: '1.1-1') }}
-                @if (track.bpm_source === 'manual') {
+                @if (track.bpm_source === 'manual' && !limited()) {
                   <span class="corrected" data-testid="bpm-corrected" title="Corrigé par toi"
                     >corrigé</span
                   >
@@ -206,41 +210,45 @@
               <td class="key">
                 <span class="toolbar">
                   <app-key-label [key]="track.camelot" data-testid="camelot" />
-                  @if (track.key_source === 'manual') {
+                  @if (track.key_source === 'manual' && !limited()) {
                     <span class="corrected" data-testid="corrected" title="Corrigée par toi"
                       >corrigée</span
                     >
                   }
-                  <button
-                    type="button"
-                    class="flip"
-                    title="Inverser majeur/mineur (même tonique)"
-                    aria-label="Inverser majeur/mineur"
-                    [disabled]="track.camelot === null || flipping() === track.id"
-                    (click)="flipMode(track)"
-                    data-testid="flip-mode"
-                  >
-                    ⇄
-                  </button>
+                  @if (!limited()) {
+                    <button
+                      type="button"
+                      class="flip"
+                      title="Inverser majeur/mineur (même tonique)"
+                      aria-label="Inverser majeur/mineur"
+                      [disabled]="track.camelot === null || flipping() === track.id"
+                      (click)="flipMode(track)"
+                      data-testid="flip-mode"
+                    >
+                      ⇄
+                    </button>
+                  }
                 </span>
               </td>
-              <td>
-                @if (track.analysis_status === 'not_requested') {
-                  <button
-                    type="button"
-                    class="secondary small"
-                    title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
-                    (click)="requestAnalysis(track)"
-                    data-testid="request-analysis"
-                  >
-                    Analyser
-                  </button>
-                } @else {
-                  <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
-                    {{ statusLabels[track.analysis_status] }}
-                  </span>
-                }
-              </td>
+              @if (!limited()) {
+                <td>
+                  @if (track.analysis_status === 'not_requested') {
+                    <button
+                      type="button"
+                      class="secondary small"
+                      title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
+                      (click)="requestAnalysis(track)"
+                      data-testid="request-analysis"
+                    >
+                      Analyser
+                    </button>
+                  } @else {
+                    <span [class]="'badge ' + track.analysis_status" data-testid="status-badge">
+                      {{ statusLabels[track.analysis_status] }}
+                    </span>
+                  }
+                </td>
+              }
               <td>
                 <span class="toolbar">
                   <button
@@ -252,7 +260,7 @@
                     Suggestions
                   </button>
                   <app-add-to-playlist [trackId]="track.id" />
-                  @if (track.fit_count && currentPlaylist.current()) {
+                  @if (track.fit_count && currentPlaylist.current() && !limited()) {
                     <button
                       type="button"
                       class="secondary small"

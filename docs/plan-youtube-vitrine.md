@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
 > Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lots 5, 6 et 7 (15/12/2026) ; lot 4 abandonné.
-> **Prochaine étape : le lot 8**, quand l'autrice le demande.
+> **Lot 8 fait, sauf la publication** (dépôt public, licence, Pages à activer : décisions de l'autrice).
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -22,6 +22,14 @@
   en ligne. Le bouton « Moi » s'affiche aussi en ligne, mais y est verrouillé : un clic dit que ce compte est
   réservé à l'auteur et tourne sur son ordinateur, puis propose la démo. Le vrai verrou est côté serveur : en
   ligne, les routes Spotify ne sont pas montées, donc personne ne peut s'y connecter, même en contournant le bouton.
+
+- **Démo statique** (15/12/2026, remplace le serveur en ligne) : le site en ligne est le front seul, sur GitHub
+  Pages, sans serveur, sans base et sans clé YouTube. Données de la démo **en dur** dans le front ; les
+  modifications vivent **en mémoire** : recharger la page remet tout à zéro. La règle d'enchaînement reste
+  écrite **une seule fois, en SQL** : l'export calcule toutes les paires avec `transition` et
+  `transition_score`, le navigateur ne fait que lire. « Où insérer » et les « ponts », qui dépendent de l'ordre
+  du set en cours, sont cachés dans la démo. Le code serveur des lots 6 et 7 (mode vitrine, copie par visiteur,
+  limite par adresse) est supprimé. Le front des lots 7 (landing, connexion, à propos, appli réduite) reste.
 
 ## Règles de YouTube à tenir partout (lues le 12/12/2026)
 
@@ -148,12 +156,25 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
   (à ouvrir au lot 8, avec la licence). En local, la démo répond « pas disponible » : la base de dev n'a pas de
   compte modèle.
 
-### Lot 8. Mise en ligne (environ 8 h)
+### Lot 8. Démo statique sur GitHub Pages (environ 10 à 12 h) : fait le 15/12/2026, sauf la publication
 
-- Décider d'abord : hébergeur à prix fixe (prix à vérifier), nom de domaine, licence du dépôt (Essentia est en AGPL).
-- Images de production, conteneurs non-root, HTTPS, aucun port de base publié, CSP qui autorise YouTube. Liste
-  complète : `docs/mise-en-ligne.md`. Pas de sauvegarde : la base se reconstruit avec `set.json`.
-- Créer le compte, payer et accepter les conditions de l'hébergeur : par l'autrice.
+- **Export** : `make showcase-static` lit `db/showcase/set.json` et calcule, avec les fonctions SQL `transition`
+  et `transition_score`, toutes les paires de morceaux (75 × 75) ; écrit `web/src/app/demo/demo-data.json`
+  (morceaux, playlists, vidéos, paires). Rejoué à chaque changement du contenu ou de la règle.
+- **Faux serveur** dans le front : un intercepteur HTTP, actif seulement dans le build de démo, répond aux appels
+  `/api/…` des pages Sets, Morceaux, suggestions et détail d'un set, à partir de ces données ; état en mémoire.
+  « Essayer la démo » ouvre la session en mémoire ; « Réinitialiser » recharge la page.
+- Cachés en démo, en plus du lot 7 : « où insérer », les ponts, la notation des enchaînements.
+- Supprimés : `SHOWCASE`, `/mode`, `/demo`, `DemoService`, `DemoRepository`, `RateLimiter`, les `local_router`
+  (retour au montage d'avant), leurs tests et leur doc. Le build de démo sait qu'il l'est par sa configuration.
+- **Publication** : workflow GitHub Actions qui construit le front (`--base-href /mixin/`, copie `404.html` pour
+  les adresses profondes) et le publie sur Pages. À décider par l'autrice : dépôt public (Pages gratuit) et licence.
+- Tests : le faux serveur répond comme le vrai (mêmes formes que l'API) ; une paire lue = celle du SQL.
+- Fait autrement : « s'enchaîne avec mon set » (`playlist_fit`) **reste** : il ne fait que compter les paires
+  compatibles, lues dans la table. Entre deux morceaux, l'onglet « Ce qui passe ici » propose ce qui suit le
+  morceau d'avant (au lieu des ponts). Aussi supprimés : le chargement de la vitrine dans une base
+  (`showcase-load`, `load_showcase`) et ses méthodes de dépôt. La démo marche aussi en local (« Essayer la démo »).
+  Polices déplacées dans `web/src/fonts/` (chemin relatif). Reste : dépôt public, licence, activer Pages (autrice).
 
 ### Lot 9. Relecture (environ 3 h)
 
@@ -161,7 +182,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 
 ## Durée et risques
 
-Environ 47 h au total, estimation grossière : trois semaines au rythme actuel. La partie 1 en fait 16.
+Environ 50 h au total, estimation grossière : trois semaines au rythme actuel. La partie 1 en fait 16.
 
 | Risque | Parade |
 |---|---|

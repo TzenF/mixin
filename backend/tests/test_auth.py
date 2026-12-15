@@ -100,12 +100,7 @@ async def test_me_with_a_session(spotify_client: TestClient, db: Database, user_
     resp = spotify_client.get("/auth/me")
 
     assert resp.status_code == 200
-    assert resp.json() == {
-        "id": str(user_id),
-        "display_name": "Test",
-        "spotify_connected": False,
-        "demo": False,
-    }
+    assert resp.json() == {"id": str(user_id), "display_name": "Test", "spotify_connected": False}
 
 
 @requires_services

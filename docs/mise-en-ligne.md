@@ -12,9 +12,8 @@ la même origine, avec rate limiting sur `/auth/spotify/login` (sans session, il
 appel) et en-têtes de sécurité (CSP, HSTS ; la CSP doit autoriser le script
 `https://www.youtube.com` et l'iframe `https://www.youtube-nocookie.com`), sauvegardes PostgreSQL, worker sur x86_64.
 
-Vitrine (lot 6, 15/12/2026) : `SHOWCASE=true` ; sans Spotify, `TOKEN_ENCRYPTION_KEY` et `SPOTIFY_REDIRECT_URI`
-ne sont pas exigés. Derrière le reverse proxy, lancer uvicorn avec `--proxy-headers` et `--forwarded-allow-ips`
-réglé sur le proxy : sinon la limite de 10 démos par heure compte l'adresse du proxy pour tout le monde.
+Démo en ligne (15/12/2026) : **statique**, sur GitHub Pages (`.github/workflows/pages.yml`), sans serveur ni
+base : rien de cette page ne la concerne. Ce qui suit vaut seulement si l'appli complète va un jour en ligne.
 
 Ajouté le 12/12/2026 (revue de sécurité, de coût et juridique ; rien n'est codé) :
 - **Coût plafonné** : hébergeur à prix fixe, ou plafond qui coupe vraiment le service (une alerte de budget n'arrête

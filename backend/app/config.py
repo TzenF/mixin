@@ -37,8 +37,6 @@ class Settings(BaseSettings):
     # Clé de l'API YouTube Data v3 ; vide : pas de recherche, les liens se collent à la main.
     youtube_api_key: str = Field("", repr=False)
     session_days: int = 30
-    # Vitrine en ligne : la démo seulement ; Spotify, Explorer, analyse et corrections ne sont pas montés.
-    showcase: bool = False
     # True dès que l'application est servie en HTTPS ; False en dev (http://localhost).
     session_cookie_secure: bool = False
 
@@ -55,10 +53,9 @@ class Settings(BaseSettings):
         problems = []
         if not self.session_cookie_secure:
             problems.append("SESSION_COOKIE_SECURE doit valoir true (cookie envoyé en HTTPS seulement)")
-        # La vitrine n'a ni Spotify ni jeton à chiffrer.
-        if not self.showcase and not self.token_encryption_key:
+        if not self.token_encryption_key:
             problems.append("TOKEN_ENCRYPTION_KEY est vide")
-        if not self.showcase and not self.spotify_redirect_uri.startswith("https://"):
+        if not self.spotify_redirect_uri.startswith("https://"):
             problems.append("SPOTIFY_REDIRECT_URI doit être en https://")
         if DEV_DATABASE_CREDENTIALS in self.database_url:
             problems.append("DATABASE_URL utilise le mot de passe de dev")

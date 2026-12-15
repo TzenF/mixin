@@ -1,0 +1,68 @@
+# Publie la démo statique (front seul, données en dur) sur GitHub Pages, après une CI réussie sur main.
+# Avant la première fois : Settings → Pages → Source « GitHub Actions » (par l'autrice).
+name: Démo en ligne
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; celle en cours va jusqu'au bout.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Lancé à la main, ou après une CI verte (jamais après un échec).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Le commit que la CI a vérifié, pas le dernier de main.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Dépendances
+        run: npm ci
+
+      # Le site est servi sous /<nom du dépôt>/ ; 404.html = index.html, pour les adresses profondes
+      # (/mixin/playlists/…), que Pages ne connaît pas.
+      - name: Build de la démo
+        run: |
+          npx ng build --configuration demo --base-href "/${{ github.event.repository.name }}/"
+          cp dist/web/browser/index.html dist/web/browser/404.html
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist/web/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

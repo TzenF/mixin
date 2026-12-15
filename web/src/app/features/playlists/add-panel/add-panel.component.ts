@@ -1,3 +1,4 @@
+import { AccessService } from '../../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -63,6 +64,8 @@ type State =
 export class AddPanelComponent {
   private readonly catalog = inject(CatalogService);
   private readonly playlists = inject(PlaylistService);
+  /** Vrai dans la démo : les ponts sont calculés par le serveur ; l'onglet propose ce qui passe après le morceau d'avant. */
+  protected readonly limited = inject(AccessService).limited;
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   readonly playlistId = input.required<string>();
@@ -86,6 +89,8 @@ export class AddPanelComponent {
     const [a, b] = [this.before()?.track, this.next()?.track];
     return isAnalysed(a) && isAnalysed(b);
   });
+  /** Vrai quand les ponts (composant à part, hors démo) cherchent ce qui passe des deux côtés. */
+  protected readonly bridges = computed(() => this.bridging() && !this.limited());
   /** Vrai si l'enchaînement actuel passe déjà. */
   protected readonly compatible = computed(
     () => this.before()?.transition_to_next?.compatible ?? false,
@@ -138,7 +143,7 @@ export class AddPanelComponent {
   private readonly request = computed(() => {
     const source = this.source();
     if (source === 'fits') {
-      return this.bridging()
+      return this.bridges()
         ? null
         : ({ kind: 'after', trackId: this.before()?.track.id ?? '' } as const);
     }

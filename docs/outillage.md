@@ -20,6 +20,11 @@ CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarr
 worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, avec
 `EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
 
+Démo en ligne : `.github/workflows/pages.yml`, après une CI verte sur `main` (ou à la main) : `ng build
+--configuration demo --base-href /<dépôt>/`, `404.html` copié d'`index.html`, publication sur GitHub Pages.
+Données : `make showcase-static` (à relancer et commiter quand `set.json` ou la règle SQL change). Voir la démo
+en local : `docker compose exec web npx ng serve --configuration demo` (ou « Essayer la démo » dans l'appli).
+
 Un test backend seul : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`
 
 Outillage Claude Code (`.claude/`, versionné) :

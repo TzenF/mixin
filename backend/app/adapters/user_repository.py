@@ -41,15 +41,6 @@ class UserRepository:
         )
         return UserRow(**row) if row else None
 
-    async def create(self, display_name: str, email: str | None = None) -> UUID:
-        """Crée un utilisateur (sans mot de passe) et renvoie son identifiant."""
-        row = await self._db.fetch_one(
-            "INSERT INTO app_user (display_name, email) VALUES (%(name)s, %(email)s) RETURNING id",
-            {"name": display_name, "email": email},
-        )
-        assert row is not None
-        return row["id"]
-
     async def find_by_provider_account(self, provider: str, provider_user_id: str) -> UUID | None:
         """Renvoie l'utilisateur associé à ce compte du service musical, ou None."""
         row = await self._db.fetch_one(

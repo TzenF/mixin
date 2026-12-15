@@ -1,3 +1,4 @@
+import { AccessService } from '../../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
@@ -38,6 +39,8 @@ function tally(views: (TransitionView | null)[]): { warn: number; far: number } 
 })
 export class OrderProposalComponent {
   private readonly playlists = inject(PlaylistService);
+  /** Vrai dans la démo : l'ordre proposé est calculé par le serveur, il est caché. */
+  protected readonly limited = inject(AccessService).limited;
 
   readonly playlist = input.required<PlaylistDetail>();
   /** Émis après « Appliquer » : la playlist est à recharger. */

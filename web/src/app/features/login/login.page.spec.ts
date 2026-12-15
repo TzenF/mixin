@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccessService } from '../../core/access.service';
 import { FakeAccessService } from '../../core/access.service.fake';
 import { RELOAD_HOME } from '../../shared/account-menu/account-menu.component';
-import { LoginPage, demoErrorMessage } from './login.page';
+import { DEMO_ERROR, LoginPage } from './login.page';
 
 describe('LoginPage', () => {
   let http: HttpTestingController;
@@ -77,16 +77,11 @@ describe('LoginPage', () => {
   it('dit pourquoi la démo ne s’ouvre pas, et laisse réessayer', async () => {
     const fixture = await render(true);
     byTestId(fixture, 'login-demo')!.click();
-    http.expectOne('/api/demo').flush(null, { status: 429, statusText: '' });
+    http.expectOne('/api/demo').flush(null, { status: 404, statusText: '' });
     await fixture.whenStable();
 
-    expect(byTestId(fixture, 'login-error')?.textContent).toContain('une heure');
+    expect(byTestId(fixture, 'login-error')?.textContent).toContain(DEMO_ERROR);
     expect((byTestId(fixture, 'login-demo') as HTMLButtonElement).disabled).toBe(false);
     expect(reloadHome).not.toHaveBeenCalled();
-  });
-
-  it('a un message pour chaque refus du serveur', () => {
-    expect(demoErrorMessage(503)).toContain('pas disponible');
-    expect(demoErrorMessage(0)).toContain('plus tard');
   });
 });

@@ -1,3 +1,4 @@
+import { AccessService } from '../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
@@ -15,6 +16,8 @@ const SCALE = [1, 2, 3, 4, 5] as const;
 })
 export class TransitionRatingComponent {
   private readonly ratings = inject(RatingService);
+  /** Vrai dans la démo : les notes ne s'enregistrent pas, elles sont cachées. */
+  protected readonly limited = inject(AccessService).limited;
 
   readonly fromId = input.required<string>();
   readonly toId = input.required<string>();

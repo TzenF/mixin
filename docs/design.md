@@ -28,6 +28,6 @@
   Retirés le 12/12/2026 (clichés d'interface « faite par une IA ») : surtitres, « · » entre les infos d'un morceau
   (`meta-line`), emoji en guise d'icône, flèche dans un bouton (sauf retour), grille de cartes qui répète le menu.
   Polices **Inter** (texte, chiffres tabulaires) et **Big Shoulders Display**
-  (titres, boutons, menu, en capitales), servies depuis `web/public/fonts/` (licences OFL à côté), sans dépendance
+  (titres, boutons, menu, en capitales), fichiers dans `web/src/fonts/` (chemin relatif : le site en ligne est dans un sous-dossier), licences OFL dans `web/public/fonts/`, sans dépendance
   npm ni Google Fonts. **Pas de police à chasse fixe.** Maquettes : artefact « Design canvas » (piste X, CatalogueX,
   AccueilX).

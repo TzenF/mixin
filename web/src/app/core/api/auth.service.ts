@@ -13,8 +13,8 @@ export interface Me {
   id: string;
   display_name: string;
   spotify_connected: boolean;
-  /** Visiteur de la démo : sa copie se réinitialise, et l'appli est réduite. */
-  demo: boolean;
+  /** Visiteur de la démo (réponse du faux serveur seulement) : l'appli est réduite. */
+  demo?: boolean;
 }
 
 /** Session de l'utilisateur : qui est connecté, déconnexion. */
@@ -27,12 +27,12 @@ export class AuthService {
     return this.http.get<Me>('/api/auth/me');
   }
 
-  /** Ouvre une démo : un visiteur jetable avec sa copie du set (429 si trop, 503 sans vitrine). */
+  /** Ouvre la démo (répondu par le faux serveur de la démo, jamais par le vrai). */
   startDemo(): Observable<Me> {
     return this.http.post<Me>('/api/demo', null);
   }
 
-  /** Remet la copie du visiteur de la démo dans son état d'origine. */
+  /** Remet la démo dans son état d'origine (la page est ensuite rechargée). */
   resetDemo(): Observable<void> {
     return this.http.post<void>('/api/demo/reset', null);
   }

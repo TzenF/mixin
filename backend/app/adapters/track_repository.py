@@ -492,12 +492,6 @@ class TrackRepository:
         assert row is not None
         return row["id"]
 
-    async def count(self) -> int:
-        """Nombre de morceaux en base."""
-        row = await self._db.fetch_one("SELECT count(*) AS n FROM track")
-        assert row is not None
-        return int(row["n"])
-
     async def durations(self, track_ids: list[UUID]) -> dict[UUID, int | None]:
         """Durée de chacun de ces morceaux (millisecondes, None si inconnue) ; les absents sont omis."""
         rows = await self._db.fetch_all(

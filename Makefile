@@ -8,7 +8,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats showcase-export showcase-load
+.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats showcase-export showcase-static
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -53,5 +53,8 @@ showcase-export: ## Écrit db/showcase/set.json depuis la liste de la vitrine (v
 	$(COMPOSE) exec -T api python -m app.commands.showcase_export "$(SHOWCASE_SET)" < $(SHOWCASE_LIST) > db/showcase/set.json.tmp \
 		&& mv db/showcase/set.json.tmp db/showcase/set.json || (rm -f db/showcase/set.json.tmp; exit 1)
 
-showcase-load:  ## Charge db/showcase/set.json dans une base vide (refuse s'il y a déjà des morceaux)
-	$(COMPOSE) exec -T api python -m app.commands.showcase_load < db/showcase/set.json
+showcase-static: ## Écrit web/public/demo/demo-data.json (données de la démo statique) depuis db/showcase/set.json
+	mkdir -p web/public/demo
+	$(COMPOSE) exec -T api python -m app.commands.showcase_static < db/showcase/set.json > web/public/demo/demo-data.json.tmp \
+		&& mv web/public/demo/demo-data.json.tmp web/public/demo/demo-data.json || (rm -f web/public/demo/demo-data.json.tmp; exit 1)
+

@@ -11,7 +11,7 @@ describe('AboutPage', () => {
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.textContent).toContain('ne proviennent pas de YouTube');
-    expect(page.textContent).toContain('7 jours');
+    expect(page.textContent).toContain('aucune donnée');
     const links = [...page.querySelectorAll('a[target="_blank"]')].map((a) =>
       a.getAttribute('href'),
     );

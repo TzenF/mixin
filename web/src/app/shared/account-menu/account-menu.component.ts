@@ -10,8 +10,9 @@ import { AccessService } from '../../core/access.service';
 export const RELOAD_HOME = new InjectionToken<() => void>('RELOAD_HOME', {
   providedIn: 'root',
   factory: () => {
-    const { location } = inject(DOCUMENT);
-    return () => location.assign('/');
+    const { location, baseURI } = inject(DOCUMENT);
+    // La base du site, pas « / » : en ligne, le site est dans un sous-dossier (GitHub Pages).
+    return () => location.assign(baseURI);
   },
 });
 

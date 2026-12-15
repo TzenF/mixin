@@ -28,16 +28,19 @@
       />
       Favoris seulement
     </label>
-    <label>
-      Écart de BPM
-      <select (change)="setTolerance(valueOf($event))" data-testid="tolerance">
-        @for (tolerance of tolerances; track tolerance) {
-          <option [value]="tolerance" [selected]="options().bpmTolerance === tolerance">
-            ± {{ percent(tolerance) }} %
-          </option>
-        }
-      </select>
-    </label>
+    <!-- Démo : enchaînements calculés à 6 %, l'écart ne se règle pas. -->
+    @if (!limited()) {
+      <label>
+        Écart de BPM
+        <select (change)="setTolerance(valueOf($event))" data-testid="tolerance">
+          @for (tolerance of tolerances; track tolerance) {
+            <option [value]="tolerance" [selected]="options().bpmTolerance === tolerance">
+              ± {{ percent(tolerance) }} %
+            </option>
+          }
+        </select>
+      </label>
+    }
   </form>
 
   @switch (state().kind) {
@@ -72,20 +75,22 @@
         }}</span>
         BPM
         <app-key-label [key]="seed.camelot" data-testid="seed-camelot" />
-        @if (seed.key_source === 'manual') {
+        @if (seed.key_source === 'manual' && !limited()) {
           <span class="hint">(corrigée)</span>
         }
-        <button
-          type="button"
-          class="flip"
-          title="Inverser majeur/mineur (même tonique)"
-          aria-label="Inverser majeur/mineur"
-          [disabled]="seed.camelot === null || flipping()"
-          (click)="flipSeedMode()"
-          data-testid="flip-mode"
-        >
-          ⇄
-        </button>
+        @if (!limited()) {
+          <button
+            type="button"
+            class="flip"
+            title="Inverser majeur/mineur (même tonique)"
+            aria-label="Inverser majeur/mineur"
+            [disabled]="seed.camelot === null || flipping()"
+            (click)="flipSeedMode()"
+            data-testid="flip-mode"
+          >
+            ⇄
+          </button>
+        }
         <app-add-to-playlist [trackId]="seed.id" />
         @if (!limited()) {
           <app-track-correction [track]="seed" (corrected)="load()" />
