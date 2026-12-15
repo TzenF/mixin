@@ -12,6 +12,10 @@
   `class="secondary small"` pour les boutons texte d'une ligne de liste ou de tableau). Les pages ne les redéfinissent pas (sinon le même CSS
   est recopié dans chaque page et dépasse le budget de 4 ko). Un composant qui veut autre chose (carte cliquable,
   petit bouton ▶ ★…) le redéfinit dans son style, en fixant aussi son fond au survol.
+- **Fonction absente de la démo** : jamais cachée sans rien dire quand elle compte ; bouton grisé `app-unavailable`
+  (`aria-disabled`, même opacité qu'un bouton désactivé, curseur d'aide), qui donne au clic la **vraie** raison
+  (légale ou « version locale »). Une page entière : `LocalPreviewPage`, avec une capture réelle de la version locale.
+  Les petits outils répétés sur chaque ligne (Corriger, ⇄, Où le placer, notes) restent cachés : sinon la liste est grise.
 - Transitions des contrôles (survol, focus, case cochée, `$duration-hover`) et règle « moins d'animations » écrites
   **une seule fois** dans `styles.scss` : un composant n'ajoute pas sa propre règle `prefers-reduced-motion`.
 - Boutons et champs ont la même hauteur (`$control-height`, `$control-height-sm`, mixin `control`) ; les groupes

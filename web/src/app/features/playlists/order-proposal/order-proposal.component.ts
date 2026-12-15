@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -33,7 +34,7 @@ function tally(views: (TransitionView | null)[]): { warn: number; far: number } 
 /** « Proposer un ordre » : l'ordre qui enchaîne le mieux (ouverture comprise), en aperçu avant d'appliquer. */
 @Component({
   selector: 'app-order-proposal',
-  imports: [DecimalPipe],
+  imports: [UnavailableComponent, DecimalPipe],
   templateUrl: './order-proposal.component.html',
   styleUrl: './order-proposal.component.scss',
 })

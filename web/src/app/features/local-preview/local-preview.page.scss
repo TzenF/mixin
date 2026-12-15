@@ -1,0 +1,29 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+main {
+  @include m.page;
+}
+
+.notice {
+  margin-top: t.$space-4;
+  padding: t.$space-3 t.$space-4;
+  border-left: t.$chart-stroke-width solid var(--color-border-strong);
+  max-width: t.$width-narrow;
+}
+
+figure {
+  margin: t.$space-6 0 0;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: t.$border-width solid var(--color-border);
+  border-radius: t.$radius-card;
+}
+
+figcaption {
+  margin-top: t.$space-2;
+}

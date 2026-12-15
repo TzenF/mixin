@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
@@ -13,6 +14,7 @@ type CutState =
 
 /** Durée du set, créneau et part jouée ; si ça dépasse, « Proposer quoi retirer » puis « Appliquer ». */
 @Component({
+  imports: [UnavailableComponent],
   selector: 'app-set-duration',
   templateUrl: './set-duration.component.html',
   styleUrl: './set-duration.component.scss',

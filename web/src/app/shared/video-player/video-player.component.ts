@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -23,6 +24,7 @@ import { AudioPlayerService } from '../../core/audio-player.service';
  * Posé une seule fois, dans `App`, pour que le son continue d'une page à l'autre.
  */
 @Component({
+  imports: [UnavailableComponent],
   selector: 'app-video-player',
   templateUrl: './video-player.component.html',
   styleUrl: './video-player.component.scss',

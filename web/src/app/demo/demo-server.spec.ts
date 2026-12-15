@@ -129,6 +129,18 @@ describe('DemoServer', () => {
     );
   });
 
+  it("suit l'écart de BPM demandé, et refuse un écart non précalculé", () => {
+    const at = (tolerance: string) =>
+      body<Suggestion[]>('GET', '/tracks/demo-01/suggestions', null, {
+        bpm_tolerance: tolerance,
+      }).map((s) => s.track_id);
+    expect(at('0.01')).toEqual(['demo-03']);
+    expect(at('0.06')).toEqual(['demo-03', 'demo-02']);
+    expect(call('GET', '/tracks/demo-01/suggestions', null, { bpm_tolerance: '0.5' }).status).toBe(
+      422,
+    );
+  });
+
   it('filtre et trie le catalogue comme le serveur', () => {
     const titles = (params: Record<string, string>) =>
       body<CatalogPage>('GET', '/tracks', null, params).items.map((t) => t.title);

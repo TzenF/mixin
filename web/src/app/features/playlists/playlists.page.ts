@@ -1,4 +1,3 @@
-import { AccessService } from '../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -30,8 +29,6 @@ export class PlaylistsPage {
   protected readonly currentPlaylist = inject(CurrentPlaylistService);
 
   protected readonly loginUrl = LOGIN_PAGE;
-  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
-  protected readonly limited = inject(AccessService).limited;
   /** Nombre d'enchaînements que j'ai notés, ou null tant qu'il n'est pas connu. */
   protected readonly ratedCount = signal<number | null>(null);
   /** Tonalités de chacun de mes sets (couleurs de leurs disques). */

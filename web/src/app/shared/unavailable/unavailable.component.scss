@@ -1,0 +1,15 @@
+@use 'tokens' as t;
+
+:host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$space-2;
+}
+
+.note {
+  flex-basis: 100%;
+  max-width: t.$width-narrow;
+  font-size: t.$font-size-sm;
+  color: var(--color-text-muted);
+}

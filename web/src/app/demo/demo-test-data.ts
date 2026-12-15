@@ -5,7 +5,7 @@ import { DemoData } from './demo-data';
  * Les paires reprennent ce que renvoient les fonctions SQL pour ces valeurs (voir test_showcase_static.py).
  */
 export const DEMO_TEST_DATA: DemoData = {
-  version: 1,
+  version: 2,
   bpm_tolerance: 0.06,
   set_name: 'Mon set',
   tracks: [
@@ -47,4 +47,19 @@ export const DEMO_TEST_DATA: DemoData = {
     ['demo-03', 'demo-01', 'same', 0, false, 0.0083, -0.8, true, 0.978],
     ['demo-03', 'demo-02', null, 5, false, 0.0083, 0.8, false, null],
   ],
+  // Les compatibles de `pairs` à 6 % ; à 1 %, seuls les écarts sous 1 % restent.
+  suggestions: {
+    '0.01': [
+      ['demo-01', 'demo-03', 'same', false, 0.0083, 0.98],
+      ['demo-02', 'demo-03', 'adjacent', false, 0.0082, 0.96],
+      ['demo-03', 'demo-01', 'same', false, 0.0083, 0.98],
+    ],
+    '0.06': [
+      ['demo-01', 'demo-02', 'adjacent', false, 0.0167, 0.912],
+      ['demo-01', 'demo-03', 'same', false, 0.0083, 0.977],
+      ['demo-02', 'demo-01', 'adjacent', false, 0.0164, 0.913],
+      ['demo-02', 'demo-03', 'adjacent', false, 0.0082, 0.957],
+      ['demo-03', 'demo-01', 'same', false, 0.0083, 0.978],
+    ],
+  },
 };

@@ -6,7 +6,7 @@ import type {
   UndoAction,
 } from '../core/api/playlist.service';
 import type { Me } from '../core/api/auth.service';
-import { DemoData, DemoPairRow, DemoTrack } from './demo-data';
+import { DemoData, DemoPairRow, DemoSuggestionRow, DemoTrack } from './demo-data';
 
 /** Une requête adressée au faux serveur : méthode, chemin sans `/api`, paramètres et corps. */
 export interface DemoRequest {
@@ -565,16 +565,20 @@ export class DemoServer {
     if (!seed) {
       return fail(404, 'Morceau inconnu');
     }
+    const tolerance = request.params.get('bpm_tolerance') ?? String(this.data.bpm_tolerance);
+    const rows: DemoSuggestionRow[] | undefined = this.data.suggestions[String(Number(tolerance))];
+    if (!rows) {
+      return fail(422, 'Écart de BPM non disponible dans la démo');
+    }
     const onlyMine = (request.params.get('scope') ?? 'mine') === 'mine';
     const favoritesOnly = request.params.get('favorites') === 'true';
     const limit = Number(request.params.get('limit') ?? 20);
     const found: Suggestion[] = [];
-    for (const t of this.tracks.values()) {
-      const pair = t.id === seed.id ? undefined : this.pairs.get(`${seed.id}>${t.id}`);
+    for (const [source, target, key_move, half_double, bpm_diff, score] of rows) {
+      const t = this.tracks.get(target);
       if (
-        !pair?.compatible ||
-        pair.key_move === null ||
-        pair.score === null ||
+        source !== seed.id ||
+        !t ||
         (onlyMine && !this.isMine(t.id)) ||
         (favoritesOnly && !this.favorites.has(t.id))
       ) {
@@ -586,10 +590,10 @@ export class DemoServer {
         artists: t.artists,
         bpm: t.bpm,
         camelot: t.camelot,
-        key_move: pair.key_move,
-        half_double: pair.half_double,
-        bpm_diff_pct: Math.round(pair.bpm_diff * 1000) / 10,
-        score: pair.score,
+        key_move,
+        half_double,
+        bpm_diff_pct: Math.round(bpm_diff * 1000) / 10,
+        score,
         favorite: this.favorites.has(t.id),
         my_rating: null,
       });

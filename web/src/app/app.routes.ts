@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
+import { limitedOnly } from './core/limited.guard';
 import { loggedIn } from './core/logged-in.guard';
+
+/** Page d'aperçu de la démo, à la place d'une page de la version locale qui ne tourne pas en ligne. */
+const localPreview = () =>
+  import('./features/local-preview/local-preview.page').then((m) => m.LocalPreviewPage);
 
 export const routes: Routes = [
   {
@@ -28,6 +33,21 @@ export const routes: Routes = [
     path: 'status',
     loadComponent: () => import('./features/status/status.page').then((m) => m.StatusPage),
     title: 'État des services · Mixin',
+  },
+  // Démo : aperçu de l'import Spotify et de l'Explorer, qui ne peuvent pas tourner en ligne.
+  {
+    path: 'spotify',
+    canMatch: [limitedOnly],
+    loadComponent: localPreview,
+    data: { preview: 'spotify' },
+    title: 'Importer de Spotify · Mixin',
+  },
+  {
+    path: 'explore',
+    canMatch: [limitedOnly],
+    loadComponent: localPreview,
+    data: { preview: 'explore' },
+    title: 'Explorer · Mixin',
   },
   {
     path: 'spotify',

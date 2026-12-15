@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../core/access.service';
 import {
   CdkDrag,
@@ -72,6 +73,7 @@ type State =
 @Component({
   selector: 'app-playlist-detail-page',
   imports: [
+    UnavailableComponent,
     DatePipe,
     DecimalPipe,
     NgTemplateOutlet,

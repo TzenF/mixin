@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -39,6 +40,7 @@ type State =
 @Component({
   selector: 'app-suggestions-page',
   imports: [
+    UnavailableComponent,
     DecimalPipe,
     AddToPlaylistComponent,
     CurrentPlaylistBarComponent,

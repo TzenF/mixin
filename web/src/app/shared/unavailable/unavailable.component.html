@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="secondary"
+  [class.small]="small()"
+  aria-disabled="true"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="noteId"
+  (click)="open.set(!open())"
+  data-testid="unavailable"
+>
+  {{ label() }}
+</button>
+@if (open()) {
+  <span class="note" role="status" [id]="noteId" data-testid="unavailable-note">{{
+    message()
+  }}</span>
+}

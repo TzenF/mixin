@@ -125,7 +125,9 @@
   faux serveur de la démo avant d'atteindre le réseau.
 - **Démo** : seul « démo ouverte » survit à un rechargement (stockage de l'onglet) ; les modifications sont
   perdues, c'est voulu. Une route d'API ajoutée au front doit l'être aussi à `DemoServer` (sinon 404 en démo),
-  ou son écran caché par `limited`.
+  ou son écran remplacé par `app-unavailable` (bouton) ou une route `limitedOnly` (page). Un nouvel écart de BPM
+  dans `TOLERANCES` (front) doit l'être aussi dans `showcase_static.py`, puis `make showcase-static` (sinon 422).
+  Une capture d'aperçu se reprend dans la vraie appli locale : la regarder avant de la commiter (elle est publique).
 
 ## Tests
 

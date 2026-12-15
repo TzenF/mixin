@@ -1,3 +1,4 @@
+import { UnavailableComponent } from '../../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -56,7 +57,7 @@ type State =
 /** Panneau « Ajouter un morceau ici » : choisir un morceau pour une place du set, sans quitter le set. */
 @Component({
   selector: 'app-add-panel',
-  imports: [BridgeFinderComponent, PickRowComponent],
+  imports: [UnavailableComponent, BridgeFinderComponent, PickRowComponent],
   templateUrl: './add-panel.component.html',
   styleUrl: './add-panel.component.scss',
   host: { '(keydown.escape)': 'closed.emit()' },

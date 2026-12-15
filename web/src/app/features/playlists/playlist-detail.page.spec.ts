@@ -200,11 +200,14 @@ describe('PlaylistDetailPage', () => {
     }
   });
 
-  it('en démo, garde l’édition mais cache l’export vers Spotify et « Corriger »', async () => {
+  it('en démo, garde l’édition, grise l’export vers Spotify et cache « Corriger »', async () => {
     access.demo.set(true);
     const fixture = await render((req) => req.flush(PLAYLIST));
 
     expect(all(fixture, 'export-spotify').length).toBe(0);
+    const unavailable = all(fixture, 'unavailable').map((b) => b.textContent?.trim());
+    expect(unavailable).toContain('Exporter vers Spotify');
+    expect(unavailable).toContain('Proposer un ordre');
     expect((fixture.nativeElement as HTMLElement).querySelector('app-track-correction')).toBeNull();
     for (const id of ['set-name', 'move-handle', 'remove-item', 'add-here']) {
       expect([id, all(fixture, id).length > 0]).toEqual([id, true]);

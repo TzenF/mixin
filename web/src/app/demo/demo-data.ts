@@ -4,7 +4,7 @@ import type { KeyMove } from '../core/api/catalog.service';
 export const DEMO_DATA_URL = 'demo/demo-data.json';
 
 /** Version du format attendu (backend/app/services/showcase_static.py, STATIC_FORMAT_VERSION). */
-export const DEMO_FORMAT_VERSION = 1;
+export const DEMO_FORMAT_VERSION = 2;
 
 /** Un morceau de la démo : valeurs relues dans Rekordbox, et sa vidéo YouTube. */
 export interface DemoTrack {
@@ -33,6 +33,9 @@ export type DemoPairRow = [
   number | null,
 ];
 
+/** Suggestion précalculée pour un écart de BPM : source, target, key_move, half_double, bpm_diff, score. */
+export type DemoSuggestionRow = [string, string, KeyMove, boolean, number, number];
+
 /** Contenu du fichier de la démo. */
 export interface DemoData {
   version: number;
@@ -42,4 +45,6 @@ export interface DemoData {
   set: string[];
   reserve: string[];
   pairs: DemoPairRow[];
+  /** Suggestions par écart de BPM (clé : l'écart écrit comme en JavaScript, « 0.06 »), compatibles seules. */
+  suggestions: Record<string, DemoSuggestionRow[]>;
 }

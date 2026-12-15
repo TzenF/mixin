@@ -93,6 +93,8 @@
                   : 'Exporter vers Spotify'
             }}
           </button>
+        } @else {
+          <app-unavailable label="Exporter vers Spotify" reason="spotify" />
         }
         <button
           type="button"

@@ -44,10 +44,14 @@
     <button type="submit" class="secondary" [disabled]="saving()" data-testid="save-settings">
       Enregistrer
     </button>
-    @if (slotStatus()?.over && !limited()) {
-      <button type="button" [disabled]="saving()" (click)="toggleCut()" data-testid="propose-cut">
-        {{ cut().kind === 'closed' ? 'Proposer quoi retirer' : 'Fermer' }}
-      </button>
+    @if (slotStatus()?.over) {
+      @if (!limited()) {
+        <button type="button" [disabled]="saving()" (click)="toggleCut()" data-testid="propose-cut">
+          {{ cut().kind === 'closed' ? 'Proposer quoi retirer' : 'Fermer' }}
+        </button>
+      } @else {
+        <app-unavailable label="Proposer quoi retirer" reason="server" />
+      }
     }
   </form>
   @if (saveError(); as message) {

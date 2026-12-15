@@ -13,12 +13,10 @@
               >Se connecter</a
             >
           } @else {
-            @if (!limited()) {
-              <a class="button accent" routerLink="/spotify" data-testid="import-playlist"
-                >Importer une playlist</a
-              >
-              <a class="button secondary" routerLink="/explore">Explorer</a>
-            }
+            <a class="button accent" routerLink="/spotify" data-testid="import-playlist"
+              >Importer une playlist</a
+            >
+            <a class="button secondary" routerLink="/explore">Explorer</a>
           }
         </p>
       </div>
@@ -121,9 +119,7 @@
           <a class="button accent" [routerLink]="['/playlists', s.id]" data-testid="resume-link"
             >Reprendre mon set</a
           >
-          @if (!limited()) {
-            <a class="button secondary" routerLink="/explore" data-testid="home-explore">Explorer</a>
-          }
+          <a class="button secondary" routerLink="/explore" data-testid="home-explore">Explorer</a>
         </p>
       </div>
     </section>

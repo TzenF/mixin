@@ -1,4 +1,3 @@
-import { AccessService } from '../../core/access.service';
 import { DecimalPipe } from '@angular/common';
 import {
   Component,
@@ -80,8 +79,6 @@ export class HomePage {
   private readonly playlists = inject(PlaylistService);
   private readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly player = inject(AudioPlayerService);
-  /** Vrai sur la vitrine et pour un visiteur de la démo : Spotify, Explorer et corrections cachés. */
-  protected readonly limited = inject(AccessService).limited;
 
   protected readonly maxJumps = MAX_JUMPS;
   protected readonly loginUrl = LOGIN_PAGE;

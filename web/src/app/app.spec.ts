@@ -53,10 +53,10 @@ describe('App (menu)', () => {
     expect(root.querySelector('[data-testid="account"]')).not.toBeNull();
   });
 
-  it('cache Explorer sur la vitrine et en démo', async () => {
+  it('garde Explorer en démo : il y mène à un aperçu de la version locale', async () => {
     const root = await render('/', true);
     const hrefs = Array.from(root.querySelectorAll('.links a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/playlists', '/catalog']);
+    expect(hrefs).toEqual(['/playlists', '/catalog', '/explore']);
   });
 
   it("glisse la pastille d'une page à l'autre, sans glisser à son apparition", async () => {

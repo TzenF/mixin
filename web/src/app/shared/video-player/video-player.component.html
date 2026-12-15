@@ -6,7 +6,9 @@
         {{ t.title }} <span class="hint">{{ t.artists.join(', ') }}</span>
       }
     </p>
-    @if (player.error()?.needsLink !== true && !limited()) {
+    @if (player.error()?.needsLink !== true && limited()) {
+      <app-unavailable label="Changer" reason="server" [small]="true" />
+    } @else if (player.error()?.needsLink !== true) {
       <button
         type="button"
         class="secondary small"

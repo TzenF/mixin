@@ -50,3 +50,15 @@ async def test_a_pair_is_what_the_sql_rule_says(db: Database) -> None:
     assert one_two["key_move"] == "adjacent"
     far = pairs[("demo-01", "demo-03")]
     assert (far["compatible"], far["score"]) == (False, None)
+
+
+async def test_suggestions_are_listed_for_each_tolerance(db: Database) -> None:
+    demo = await build_static_demo(CONTENT, TransitionTable(db), 0.06, (0.01, 0.06))
+
+    assert set(demo["suggestions"]) == {"0.01", "0.06"}
+    at_6 = {(s[0], s[1]): s for s in demo["suggestions"]["0.06"]}
+    compatible = {(p[0], p[1]): p for p in demo["pairs"] if p[7]}
+    assert set(at_6) == set(compatible)  # mêmes paires que la table complète au même écart
+    assert at_6[("demo-01", "demo-02")][5] == compatible[("demo-01", "demo-02")][8]
+    # 120 → 122 : 1,7 % d'écart, trop pour 1 %
+    assert ("demo-01", "demo-02") not in {(s[0], s[1]) for s in demo["suggestions"]["0.01"]}

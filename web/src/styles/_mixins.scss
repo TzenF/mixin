@@ -120,6 +120,12 @@
     opacity: t.$opacity-disabled;
     cursor: not-allowed;
   }
+
+  // Fonction absente de la démo (app-unavailable) : grisée, mais cliquable pour lire pourquoi.
+  &[aria-disabled='true'] {
+    opacity: t.$opacity-disabled;
+    cursor: help;
+  }
 }
 
 /// Bouton principal : pilule à contour cyan, texte en capitales (fonctionne aussi sur un lien <a>).

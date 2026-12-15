@@ -28,19 +28,16 @@
       />
       Favoris seulement
     </label>
-    <!-- Démo : enchaînements calculés à 6 %, l'écart ne se règle pas. -->
-    @if (!limited()) {
-      <label>
-        Écart de BPM
-        <select (change)="setTolerance(valueOf($event))" data-testid="tolerance">
-          @for (tolerance of tolerances; track tolerance) {
-            <option [value]="tolerance" [selected]="options().bpmTolerance === tolerance">
-              ± {{ percent(tolerance) }} %
-            </option>
-          }
-        </select>
-      </label>
-    }
+    <label>
+      Écart de BPM
+      <select (change)="setTolerance(valueOf($event))" data-testid="tolerance">
+        @for (tolerance of tolerances; track tolerance) {
+          <option [value]="tolerance" [selected]="options().bpmTolerance === tolerance">
+            ± {{ percent(tolerance) }} %
+          </option>
+        }
+      </select>
+    </label>
   </form>
 
   @switch (state().kind) {
@@ -94,6 +91,8 @@
         <app-add-to-playlist [trackId]="seed.id" />
         @if (!limited()) {
           <app-track-correction [track]="seed" (corrected)="load()" />
+        } @else {
+          <app-unavailable label="Corriger" reason="server" [small]="true" />
         }
       </p>
     </section>

@@ -51,6 +51,13 @@
   </button>
 </div>
 
+@if (source() === 'fits' && bridging() && limited()) {
+  <p class="bridges-off" data-testid="bridges-unavailable">
+    Ponts entre ces deux morceaux :
+    <app-unavailable label="Chercher un pont" reason="server" [small]="true" />
+    En attendant, voici ce qui suit le morceau d'avant.
+  </p>
+}
 @if (source() === 'fits' && bridges()) {
   <app-bridge-finder
     [playlistId]="playlistId()"

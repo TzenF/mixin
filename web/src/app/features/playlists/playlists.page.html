@@ -22,11 +22,9 @@
         />
       </label>
       <button type="submit" data-testid="create-playlist">Créer</button>
-      @if (!limited()) {
-        <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
-          >Importer de Spotify</a
-        >
-      }
+      <a class="button secondary" routerLink="/spotify" data-testid="import-spotify"
+        >Importer de Spotify</a
+      >
     </form>
   </app-hero>
 
