@@ -8,7 +8,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats
+.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats showcase-export showcase-load
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -46,3 +46,12 @@ analyze-pending: ## Met en file d'analyse les morceaux en attente (pending)
 
 analyze-beats: ## Réanalyse les morceaux analysés sans leurs temps (migration 011)
 	$(COMPOSE) exec api python -m app.worker.enqueue_missing_beats
+
+SHOWCASE_LIST ?= spikes/vitrine/data/reserve.csv
+SHOWCASE_SET ?= pop-dance/house gp
+showcase-export: ## Écrit db/showcase/set.json depuis la liste de la vitrine (vidéos vérifiées sur YouTube)
+	$(COMPOSE) exec -T api python -m app.commands.showcase_export "$(SHOWCASE_SET)" < $(SHOWCASE_LIST) > db/showcase/set.json.tmp \
+		&& mv db/showcase/set.json.tmp db/showcase/set.json || (rm -f db/showcase/set.json.tmp; exit 1)
+
+showcase-load:  ## Charge db/showcase/set.json dans une base vide (refuse s'il y a déjà des morceaux)
+	$(COMPOSE) exec -T api python -m app.commands.showcase_load < db/showcase/set.json

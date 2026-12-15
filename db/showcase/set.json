@@ -1,0 +1,810 @@
+{
+  "version": 1,
+  "set_name": "pop-dance/house gp",
+  "set": [
+    {
+      "title": "Safe and Sound",
+      "artists": [
+        "Capital Cities"
+      ],
+      "bpm": 118,
+      "key": "8B",
+      "duration_ms": 192789,
+      "video_id": "mQmOZX-8EZI"
+    },
+    {
+      "title": "One Kiss (with Dua Lipa)",
+      "artists": [
+        "Calvin Harris",
+        "Dua Lipa"
+      ],
+      "bpm": 124,
+      "key": "7B",
+      "duration_ms": 214846,
+      "video_id": "V1gsO0wJX54"
+    },
+    {
+      "title": "I Love It (feat. Charli XCX)",
+      "artists": [
+        "Icona Pop",
+        "Charli xcx"
+      ],
+      "bpm": 126,
+      "key": "4B",
+      "duration_ms": 157152,
+      "video_id": "UxxajLWwzqY"
+    },
+    {
+      "title": "Outside (feat. Ellie Goulding)",
+      "artists": [
+        "Calvin Harris",
+        "Ellie Goulding"
+      ],
+      "bpm": 128,
+      "key": "7A",
+      "duration_ms": 227266,
+      "video_id": "incSa-8gLHo"
+    },
+    {
+      "title": "Titanium (feat. Sia)",
+      "artists": [
+        "David Guetta",
+        "Sia"
+      ],
+      "bpm": 124,
+      "key": "5A",
+      "duration_ms": 245040,
+      "video_id": "JRfuAukYTKg"
+    },
+    {
+      "title": "Satisfaction",
+      "artists": [
+        "David Guetta",
+        "Benny Benassi"
+      ],
+      "bpm": 126,
+      "key": "3A",
+      "duration_ms": 155676,
+      "video_id": "xBnvLdqUwcg"
+    },
+    {
+      "title": "Sexy And I Know It",
+      "artists": [
+        "LMFAO"
+      ],
+      "bpm": 130,
+      "key": "6A",
+      "duration_ms": 199480,
+      "video_id": "wyx6JDQCslE"
+    },
+    {
+      "title": "Summer",
+      "artists": [
+        "Calvin Harris"
+      ],
+      "bpm": 128,
+      "key": "9A",
+      "duration_ms": 222533,
+      "video_id": "ZaAyTrhjK28"
+    },
+    {
+      "title": "New Religion",
+      "artists": [
+        "Bebe Rexha",
+        "Faithless"
+      ],
+      "bpm": 128,
+      "key": "10A",
+      "duration_ms": 174400,
+      "video_id": "366CV87TguE"
+    },
+    {
+      "title": "Sexy Chick (feat. Akon)",
+      "artists": [
+        "David Guetta",
+        "Akon"
+      ],
+      "bpm": 130,
+      "key": "10B",
+      "duration_ms": 194346,
+      "video_id": "BCE2zhWloaU"
+    },
+    {
+      "title": "The Less I Know The Better",
+      "artists": [
+        "Mau P"
+      ],
+      "bpm": 128,
+      "key": "12B",
+      "duration_ms": 176114,
+      "video_id": "IIsm0ADh09U"
+    },
+    {
+      "title": "No Broke Boys",
+      "artists": [
+        "Disco Lines",
+        "Tinashe"
+      ],
+      "bpm": 131,
+      "key": "1B",
+      "duration_ms": 163994,
+      "video_id": "nS-fOh1CfhQ"
+    },
+    {
+      "title": "Heads Will Roll - A-Trak Remix Radio Edit",
+      "artists": [
+        "Yeah Yeah Yeahs",
+        "A-Trak"
+      ],
+      "bpm": 132,
+      "key": "4B",
+      "duration_ms": 203920,
+      "video_id": "TDyG4YNUXcI"
+    },
+    {
+      "title": "Von dutch",
+      "artists": [
+        "Charli xcx"
+      ],
+      "bpm": 130,
+      "key": "4A",
+      "duration_ms": 164284,
+      "video_id": "cwZ1L_0QLjw"
+    },
+    {
+      "title": "Murder On The Dancefloor - PNAU Remix",
+      "artists": [
+        "Sophie Ellis-Bextor",
+        "PNAU"
+      ],
+      "bpm": 117,
+      "key": "11A",
+      "duration_ms": 260006,
+      "video_id": "rqT04Poa9DA"
+    }
+  ],
+  "reserve": [
+    {
+      "title": "Alors la zone",
+      "artists": [
+        "Jul"
+      ],
+      "bpm": 125,
+      "key": "5A",
+      "duration_ms": 206026,
+      "video_id": "0jYCePaBl2A"
+    },
+    {
+      "title": "Don't Wake Me Up",
+      "artists": [
+        "James Hype"
+      ],
+      "bpm": 130,
+      "key": "5A",
+      "duration_ms": 154139,
+      "video_id": "Us-4C6Bz5nQ"
+    },
+    {
+      "title": "Rush",
+      "artists": [
+        "Troye Sivan"
+      ],
+      "bpm": 126,
+      "key": "5A",
+      "duration_ms": 156391,
+      "video_id": "uCMUZfbxKec"
+    },
+    {
+      "title": "Temperature",
+      "artists": [
+        "Sean Paul"
+      ],
+      "bpm": 125,
+      "key": "6B",
+      "duration_ms": 216320,
+      "video_id": "dW2MmuA1nI4"
+    },
+    {
+      "title": "Wati House",
+      "artists": [
+        "Sexion d'Assaut"
+      ],
+      "bpm": 125,
+      "key": "5A",
+      "duration_ms": 256240,
+      "video_id": "n74rEK5K_2w"
+    },
+    {
+      "title": "Where Have You Been",
+      "artists": [
+        "Rihanna"
+      ],
+      "bpm": 128,
+      "key": "5A",
+      "duration_ms": 242680,
+      "video_id": "Qm7cCkFS5KI"
+    },
+    {
+      "title": "Memories (feat. Kid Cudi) - 2021 Remix",
+      "artists": [
+        "David Guetta",
+        "Kid Cudi"
+      ],
+      "bpm": 127,
+      "key": "6B",
+      "duration_ms": 162992,
+      "video_id": "mg94Y43yiNU"
+    },
+    {
+      "title": "Que Calor",
+      "artists": [
+        "Major Lazer",
+        "J Balvin",
+        "El Alfa",
+        "Diplo"
+      ],
+      "bpm": 126,
+      "key": "5B",
+      "duration_ms": 169997,
+      "video_id": "ZBBS4imv1qo"
+    },
+    {
+      "title": "365",
+      "artists": [
+        "Charli xcx"
+      ],
+      "bpm": 127,
+      "key": "3A",
+      "duration_ms": 203618,
+      "video_id": "Ol9CCM240Ag"
+    },
+    {
+      "title": "Bum Bum Tam Tam",
+      "artists": [
+        "MC Fioti",
+        "Future",
+        "J Balvin",
+        "Stefflon Don",
+        "Juan Magán"
+      ],
+      "bpm": 132,
+      "key": "4A",
+      "duration_ms": 213988,
+      "video_id": "_P7S2lKif-A"
+    },
+    {
+      "title": "Calabria 2007 - Radio Edit",
+      "artists": [
+        "Enur",
+        "Natasja"
+      ],
+      "bpm": 126,
+      "key": "6A",
+      "duration_ms": 233480,
+      "video_id": "Hzvfy7QVWZo"
+    },
+    {
+      "title": "Hey Baby (Drop It to the Floor) (feat. T-Pain)",
+      "artists": [
+        "Pitbull",
+        "T-Pain"
+      ],
+      "bpm": 128,
+      "key": "3A",
+      "duration_ms": 234453,
+      "video_id": "RAD3SQfKwVs"
+    },
+    {
+      "title": "Losing It",
+      "artists": [
+        "FISHER"
+      ],
+      "bpm": 124,
+      "key": "6A",
+      "duration_ms": 248035,
+      "video_id": "u31thuMehjM"
+    },
+    {
+      "title": "Losing It - Radio Edit",
+      "artists": [
+        "FISHER"
+      ],
+      "bpm": 124,
+      "key": "6A",
+      "duration_ms": 163247,
+      "video_id": "t7x3S4U0RTA"
+    },
+    {
+      "title": "Love Me Again",
+      "artists": [
+        "John Newman"
+      ],
+      "bpm": 126,
+      "key": "6A",
+      "duration_ms": 239894,
+      "video_id": "MmmRjwgVVOw"
+    },
+    {
+      "title": "Rock That Body",
+      "artists": [
+        "Black Eyed Peas"
+      ],
+      "bpm": 125,
+      "key": "7A",
+      "duration_ms": 268840,
+      "video_id": "TAIsoDq5v6c"
+    },
+    {
+      "title": "Rock That Body - Radio Edit",
+      "artists": [
+        "Black Eyed Peas"
+      ],
+      "bpm": 125,
+      "key": "7A",
+      "duration_ms": 239053,
+      "video_id": "RHN8jS4mz-0"
+    },
+    {
+      "title": "Rock This Party (Everybody Dance Now)",
+      "artists": [
+        "Bob Sinclar",
+        "Cutee B.",
+        "DollarMan",
+        "Big Ali",
+        "Makedah"
+      ],
+      "bpm": 128,
+      "key": "3A",
+      "duration_ms": 245466,
+      "video_id": "axlcCr5-pHY"
+    },
+    {
+      "title": "TESLA",
+      "artists": [
+        "Mau P"
+      ],
+      "bpm": 132,
+      "key": "4A",
+      "duration_ms": 186818,
+      "video_id": "rVp454wjqls"
+    },
+    {
+      "title": "Djomb - Bien ou quoi",
+      "artists": [
+        "Bosh"
+      ],
+      "bpm": 123,
+      "key": "4B",
+      "duration_ms": 141893,
+      "video_id": "BBKBbiP1e6A"
+    },
+    {
+      "title": "Don't Stop The Music",
+      "artists": [
+        "Rihanna"
+      ],
+      "bpm": 123,
+      "key": "11A",
+      "duration_ms": 267080,
+      "video_id": "C75J03JXz24"
+    },
+    {
+      "title": "Made My Night - Dawn Afterparty ver.",
+      "artists": [
+        "LE SSERAFIM"
+      ],
+      "bpm": 130,
+      "key": "7A",
+      "duration_ms": 120923,
+      "video_id": "5Yn--2oulIc"
+    },
+    {
+      "title": "Maneater",
+      "artists": [
+        "Nelly Furtado"
+      ],
+      "bpm": 133,
+      "key": "3A",
+      "duration_ms": 258893,
+      "video_id": "nVq_Gua4wsQ"
+    },
+    {
+      "title": "WE ON GO",
+      "artists": [
+        "BIA"
+      ],
+      "bpm": 131,
+      "key": "8A",
+      "duration_ms": 168533,
+      "video_id": "QCumKFu0PYY"
+    },
+    {
+      "title": "Bel Mercy",
+      "artists": [
+        "Jengi"
+      ],
+      "bpm": 127,
+      "key": "12B",
+      "duration_ms": 169606,
+      "video_id": "Q8hkQcfAJzU"
+    },
+    {
+      "title": "Call It What You Like",
+      "artists": [
+        "Robbie Doherty"
+      ],
+      "bpm": 134,
+      "key": "9A",
+      "duration_ms": 325970,
+      "video_id": "3HLYC_JXixo"
+    },
+    {
+      "title": "Gnarly",
+      "artists": [
+        "KATSEYE"
+      ],
+      "bpm": 135,
+      "key": "6A",
+      "duration_ms": 137316,
+      "video_id": "R2-yomhYAj4"
+    },
+    {
+      "title": "Good Feeling",
+      "artists": [
+        "Flo Rida"
+      ],
+      "bpm": 129,
+      "key": "12B",
+      "duration_ms": 248133,
+      "video_id": "3OnnDqH6Wj8"
+    },
+    {
+      "title": "I Follow Rivers - The Magician Remix",
+      "artists": [
+        "Lykke Li",
+        "The Magician"
+      ],
+      "bpm": 122,
+      "key": "7B",
+      "duration_ms": 279635,
+      "video_id": "nskaoVf8PPM"
+    },
+    {
+      "title": "KGB",
+      "artists": [
+        "ADÉLA"
+      ],
+      "bpm": 120,
+      "key": "5B",
+      "duration_ms": 157316,
+      "video_id": "vIgVc5S7jfc"
+    },
+    {
+      "title": "La La La",
+      "artists": [
+        "Naughty Boy",
+        "Sam Smith"
+      ],
+      "bpm": 125,
+      "key": "11A",
+      "duration_ms": 222200,
+      "video_id": "qBnvXXpdFF8"
+    },
+    {
+      "title": "La Mamá de la Mamá",
+      "artists": [
+        "El Alfa",
+        "El Cherry Scom",
+        "CJ"
+      ],
+      "bpm": 130,
+      "key": "12A",
+      "duration_ms": 219000,
+      "video_id": "s5yRZOQ3EWI"
+    },
+    {
+      "title": "On The Floor",
+      "artists": [
+        "Jennifer Lopez",
+        "Pitbull"
+      ],
+      "bpm": 130,
+      "key": "2A",
+      "duration_ms": 284866,
+      "video_id": "9ujy-YtDgWQ"
+    },
+    {
+      "title": "RENÉ CAOVILLA",
+      "artists": [
+        "Gambi"
+      ],
+      "bpm": 129,
+      "key": "1A",
+      "duration_ms": 137973,
+      "video_id": "mEF_-GHibNg"
+    },
+    {
+      "title": "S&M",
+      "artists": [
+        "Rihanna"
+      ],
+      "bpm": 128,
+      "key": "2A",
+      "duration_ms": 243600,
+      "video_id": "q_MtePol92o"
+    },
+    {
+      "title": "S&M Remix",
+      "artists": [
+        "Rihanna",
+        "Britney Spears"
+      ],
+      "bpm": 128,
+      "key": "2A",
+      "duration_ms": 257293,
+      "video_id": "4eXIKG4hpt8"
+    },
+    {
+      "title": "Shots",
+      "artists": [
+        "LMFAO",
+        "Lil Jon"
+      ],
+      "bpm": 128,
+      "key": "8B",
+      "duration_ms": 222133,
+      "video_id": "GXCcDEUImeA"
+    },
+    {
+      "title": "Switchblade (feat. Ty Dolla $ign)",
+      "artists": [
+        "aespa",
+        "Ty Dolla $ign"
+      ],
+      "bpm": 126,
+      "key": "7B",
+      "duration_ms": 182000,
+      "video_id": "xcFbyuzd9S8"
+    },
+    {
+      "title": "The Weekend - Radio Edit",
+      "artists": [
+        "Michael Gray"
+      ],
+      "bpm": 127,
+      "key": "9B",
+      "duration_ms": 192173,
+      "video_id": "uDGJ9DyF25I"
+    },
+    {
+      "title": "Y Que Fue?",
+      "artists": [
+        "Don Miguelo"
+      ],
+      "bpm": 133,
+      "key": "1A",
+      "duration_ms": 163759,
+      "video_id": "16nZ6K7sim4"
+    },
+    {
+      "title": "like JENNIE - Extended Remix",
+      "artists": [
+        "JENNIE",
+        "Diplo",
+        "d00mscrvll"
+      ],
+      "bpm": 130,
+      "key": "9A",
+      "duration_ms": 180300,
+      "video_id": "Kh0IYZS9nXU"
+    },
+    {
+      "title": "Free Your Mind",
+      "artists": [
+        "Prospa",
+        "Cloonee",
+        "Sybil"
+      ],
+      "bpm": 128,
+      "key": "10A",
+      "duration_ms": 201700,
+      "video_id": "gJYjbDnyx-o"
+    },
+    {
+      "title": "Moves Like Jagger - Studio Recording From \"The Voice\" Performance",
+      "artists": [
+        "Maroon 5",
+        "Christina Aguilera"
+      ],
+      "bpm": 128,
+      "key": "10A",
+      "duration_ms": 201493,
+      "video_id": "suRsxpoAc5w"
+    },
+    {
+      "title": "Only Girl (In The World)",
+      "artists": [
+        "Rihanna"
+      ],
+      "bpm": 126,
+      "key": "10A",
+      "duration_ms": 235493,
+      "video_id": "JhCA0y_ya6w"
+    },
+    {
+      "title": "Rasputin",
+      "artists": [
+        "Majestic",
+        "Boney M."
+      ],
+      "bpm": 129,
+      "key": "10A",
+      "duration_ms": 186209,
+      "video_id": "aJOIa8-Wcic"
+    },
+    {
+      "title": "Right Now",
+      "artists": [
+        "Megan Thee Stallion"
+      ],
+      "bpm": 135,
+      "key": "7B",
+      "duration_ms": 172221,
+      "video_id": "oB9M6vWDrGw"
+    },
+    {
+      "title": "RoTATe wiTh aMeRiCa FOsTeR, sKiLLiBeNg aNd bEAM",
+      "artists": [
+        "Major Lazer",
+        "Diplo",
+        "America Foster",
+        "Skillibeng",
+        "BEAM"
+      ],
+      "bpm": 132,
+      "key": "10A",
+      "duration_ms": 172727,
+      "video_id": "eGWCwMAuOkE"
+    },
+    {
+      "title": "SexyBack (feat. Timbaland)",
+      "artists": [
+        "Justin Timberlake",
+        "Timbaland"
+      ],
+      "bpm": 117,
+      "key": "8A",
+      "duration_ms": 242733,
+      "video_id": "Cg6IDiTqIUs"
+    },
+    {
+      "title": "Sweet Dreams",
+      "artists": [
+        "Perfect Pitch",
+        "Rocco"
+      ],
+      "bpm": 135,
+      "key": "7A",
+      "duration_ms": 160861,
+      "video_id": "r0Krg6ZaYIo"
+    },
+    {
+      "title": "The Days - NOTION Remix",
+      "artists": [
+        "Chrystal",
+        "NOTION"
+      ],
+      "bpm": 137,
+      "key": "12B",
+      "duration_ms": 233229,
+      "video_id": "t-knFuqQdGc"
+    },
+    {
+      "title": "4K",
+      "artists": [
+        "El Alfa",
+        "Darell",
+        "Noriel"
+      ],
+      "bpm": 120,
+      "key": "2A",
+      "duration_ms": 201500,
+      "video_id": "Y_Xm72p6ruY"
+    },
+    {
+      "title": "Alors on danse - Radio Edit",
+      "artists": [
+        "Stromae"
+      ],
+      "bpm": 120,
+      "key": "12A",
+      "duration_ms": 206066,
+      "video_id": "8nW4jypamrA"
+    },
+    {
+      "title": "Billie Jean",
+      "artists": [
+        "Michael Jackson"
+      ],
+      "bpm": 117,
+      "key": "11A",
+      "duration_ms": 293000,
+      "video_id": "QRidtXn0u7k"
+    },
+    {
+      "title": "DANCE...",
+      "artists": [
+        "Slayyyter"
+      ],
+      "bpm": 113,
+      "key": "11B",
+      "duration_ms": 287055,
+      "video_id": "SV3jJSSnIMk"
+    },
+    {
+      "title": "Deep Dive",
+      "artists": [
+        "JOYCA"
+      ],
+      "bpm": 136,
+      "key": "7B",
+      "duration_ms": 165882,
+      "video_id": "TkMuTtU_PVs"
+    },
+    {
+      "title": "Dolce Camara",
+      "artists": [
+        "Booba",
+        "SDM"
+      ],
+      "bpm": 112,
+      "key": "12A",
+      "duration_ms": 178401,
+      "video_id": "2YaajsfQcAk"
+    },
+    {
+      "title": "Gimme More",
+      "artists": [
+        "Britney Spears"
+      ],
+      "bpm": 113,
+      "key": "11A",
+      "duration_ms": 251244,
+      "video_id": "y49KGD4otcs"
+    },
+    {
+      "title": "Runaway (U & I)",
+      "artists": [
+        "Ian Asher",
+        "Galantis"
+      ],
+      "bpm": 137,
+      "key": "10A",
+      "duration_ms": 147307,
+      "video_id": "j-6PIWr_saA"
+    },
+    {
+      "title": "Sapés comme jamais (feat. Niska) - Pilule bleue",
+      "artists": [
+        "GIMS",
+        "Niska"
+      ],
+      "bpm": 120,
+      "key": "11A",
+      "duration_ms": 206786,
+      "video_id": "xW19StIODfA"
+    },
+    {
+      "title": "Turn The Lights Off",
+      "artists": [
+        "Justė",
+        "Jaxstyle",
+        "Jon"
+      ],
+      "bpm": 138,
+      "key": "12A",
+      "duration_ms": 162717,
+      "video_id": "XUv7wLLvO_0"
+    }
+  ]
+}

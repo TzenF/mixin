@@ -1,7 +1,7 @@
 # Plan : écoute par YouTube, puis vitrine en ligne
 
-> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026).
-> **On en est au point d'arrêt** : quelques jours d'utilisation, puis le lot 5 (le lot 4 est abandonné).
+> Écrit le 12/12/2026, à lancer plus tard, **un lot à la fois**. Fait : lots 1 à 3 (13/12/2026), lot 5 (15/12/2026) ; lot 4 abandonné.
+> **Prochaine étape : le lot 6**, quand l'autrice le demande.
 > À chaque fin de lot : tests, lint, build, essai dans le navigateur, message de commit proposé, puis **on s'arrête**.
 
 ## Décisions de l'autrice
@@ -101,7 +101,7 @@ s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisé
 
 Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mesurer ne sert plus.
 
-### Lot 5. Contenu (autrice, puis environ 3 h)
+### Lot 5. Contenu (autrice, puis environ 3 h) : fait le 15/12/2026
 
 - Set : « pop-dance/house gp », déjà choisi. D'après l'autrice, Rekordbox donne les mêmes valeurs que Mixin pour ses
   titres ; reste à saisir le n° 8, que Mixin n'a pas su mesurer.
@@ -110,6 +110,10 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 - Autrice : remplir `spikes/vitrine/data/reserve.csv` (hors du dépôt) : morceaux gardés, BPM et tonalité lus dans
   Rekordbox, lien YouTube choisi à la main (la vitrine, sans clé ni worker, ne peut pas revérifier une vidéo trouvée par la recherche).
   Après le tri, vérifier que chaque titre du set garde des suggestions.
+- Fait : liste remplie (75 morceaux, tous gardés), `make showcase-export` et `make showcase-load`, essayées dans une
+  base vide jetable (15 titres, 60 en réserve, au moins 6 suggestions par titre du set). Le compte modèle a deux
+  playlists, le set et « Réserve » : le lot 6 les copiera. `db/showcase/set.json` écrit le 15/12/2026 (vidéo du
+  7e titre remplacée : l'ancienne était bloquée en France).
 - Commande qui écrit `db/showcase/set.json` (titre, artistes, BPM, tonalité, durée, vidéo) et **refuse** un morceau
   sans vidéo ou sans valeurs de Rekordbox. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
 - Commande qui charge ce fichier dans une base vide. Vérifier chaque vidéo (lisible hors de YouTube).

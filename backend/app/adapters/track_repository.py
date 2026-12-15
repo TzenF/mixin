@@ -492,6 +492,19 @@ class TrackRepository:
         assert row is not None
         return row["id"]
 
+    async def count(self) -> int:
+        """Nombre de morceaux en base."""
+        row = await self._db.fetch_one("SELECT count(*) AS n FROM track")
+        assert row is not None
+        return int(row["n"])
+
+    async def durations(self, track_ids: list[UUID]) -> dict[UUID, int | None]:
+        """Durée de chacun de ces morceaux (millisecondes, None si inconnue) ; les absents sont omis."""
+        rows = await self._db.fetch_all(
+            "SELECT id, duration_ms FROM track WHERE id = ANY(%(ids)s::uuid[])", {"ids": track_ids}
+        )
+        return {r["id"]: r["duration_ms"] for r in rows}
+
     async def add_external_id(self, track_id: UUID, provider: str, external_id: str) -> None:
         """Associe un identifiant externe au morceau ; sans effet s'il en a déjà un pour ce service."""
         await self._db.fetch_one(

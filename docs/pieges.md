@@ -65,6 +65,9 @@
   effacée. Sans vérification pendant 30 jours (pas de clé, ordinateur éteint), elle est effacée. Ne pas retirer ce délai.
 - La clé part dans l'en-tête `X-Goog-Api-Key` : dans l'URL, httpx l'écrirait dans les logs. Après un changement de
   `.env`, `docker compose up -d api worker` (un simple redémarrage ne relit pas le fichier).
+- **La recherche peut renvoyer une vidéo bloquée en France** malgré `regionCode=FR` (vu le 15/12/2026 : un clip
+  bloqué dans presque tous les pays). `YouTubeSearch.playable` le voit (`contentDetails.regionRestriction`) ; le
+  lecteur, lui, ne le découvre qu'en essayant de la lire.
 - Pour un titre inconnu, YouTube renvoie des vidéos sans rapport : `rank_videos` exige les mots du titre. Elle ne
   regarde ni l'artiste ni la durée : « Extended Mix » peut donner la version courte.
 - **Non testé** : publicité avant un morceau, Safari, vrai téléphone (lecture automatique peut-être refusée : après
