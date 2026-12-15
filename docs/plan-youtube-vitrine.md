@@ -16,6 +16,12 @@
   de Rekordbox avant la mise en ligne.
 - **Réserve de la vitrine** (13/12/2026) : uniquement des morceaux de ses playlists « dancehall/urbain »,
   « multi-genre/rotate » et « vib ». L'appli locale, elle, continue de proposer tous ses morceaux.
+- **Entrée de l'appli** (15/12/2026) : une landing page (but du projet), puis une page de connexion à deux choix,
+  « moi » ou « démo ». Après connexion, le même accueil qu'aujourd'hui, avec les données du compte.
+  **« Moi » ne marche qu'en local** : sa base (titres Spotify, mesures faites sur les extraits Deezer) ne va jamais
+  en ligne. Le bouton « Moi » s'affiche aussi en ligne, mais y est verrouillé : un clic dit que ce compte est
+  réservé à l'auteur et tourne sur son ordinateur, puis propose la démo. Le vrai verrou est côté serveur : en
+  ligne, les routes Spotify ne sont pas montées, donc personne ne peut s'y connecter, même en contournant le bouton.
 
 ## Règles de YouTube à tenir partout (lues le 12/12/2026)
 
@@ -112,16 +118,21 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 
 - `SHOWCASE=true` dans `config.py`. Routes Spotify, Explorer, analyse, correction et changement de vidéo **non montées**
   (404), pas seulement cachées. Démarre sans worker, ni clé Spotify, ni clé YouTube.
-- Première visite : utilisateur jetable (e-mail en `.invalid`), copie du set et session, avec les services existants.
+- « Essayer la démo » (page de connexion, en ligne et en local) : utilisateur jetable (e-mail en `.invalid`), copie
+  du set et session, avec les services existants.
   Un visiteur ne voit et ne modifie que sa copie ; les morceaux et mesures sont en lecture seule.
 - « Réinitialiser » ; copies sans visite depuis 7 jours supprimées ; copies et appels limités par adresse IP.
 - Tests : deux visiteurs ne se voient pas ; routes absentes ; nettoyage ; limite atteinte.
 
-### Lot 7. Mode vitrine, front (environ 6 h)
+### Lot 7. Mode vitrine, front (environ 8 h)
 
 - Le front demande à l'API s'il est en vitrine. Cachés : Explorer, import, export, « Corriger », connexion Spotify,
   « Changer la vidéo ». Restent : Sets et Morceaux.
-- Accueil : une phrase sur ce que fait Mixin, le set, le lien vers le code. Page « À propos et confidentialité ».
+- **Landing page** pour qui n'est pas connecté : le but du projet, comment ça marche, une capture, le lien vers le
+  code, puis « Se connecter ». Page « À propos et confidentialité ».
+- **Page de connexion** : « Moi » et « Essayer la démo ». En local, « Moi » lance la connexion Spotify actuelle ;
+  en ligne, il est affiché mais verrouillé (message, puis la démo). Après connexion : l'accueil actuel, sans
+  changement, rempli avec les données du compte.
 - Passer les skills `break-ui`, `mobile-native` et `no-ai-design-slop`.
 
 ### Lot 8. Mise en ligne (environ 8 h)
@@ -137,7 +148,7 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 
 ## Durée et risques
 
-Environ 45 h au total, estimation grossière : trois semaines au rythme actuel. La partie 1 en fait 16.
+Environ 47 h au total, estimation grossière : trois semaines au rythme actuel. La partie 1 en fait 16.
 
 | Risque | Parade |
 |---|---|
