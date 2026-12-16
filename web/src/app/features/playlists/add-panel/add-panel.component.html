@@ -40,15 +40,18 @@
   >
     Mes morceaux
   </button>
-  <button
-    type="button"
-    class="secondary small"
-    [attr.aria-pressed]="source() === 'new'"
-    (click)="choose('new')"
-    data-testid="source-new"
-  >
-    Découvertes
-  </button>
+  <!-- Démo : tous les morceaux sont dans le set ou la réserve, « Découvertes » serait toujours vide. -->
+  @if (!limited()) {
+    <button
+      type="button"
+      class="secondary small"
+      [attr.aria-pressed]="source() === 'new'"
+      (click)="choose('new')"
+      data-testid="source-new"
+    >
+      Découvertes
+    </button>
+  }
 </div>
 
 @if (source() === 'fits' && bridging() && limited()) {

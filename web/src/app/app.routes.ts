@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { limitedOnly } from './core/limited.guard';
 import { loggedIn } from './core/logged-in.guard';
+import { RECREATE_ON_PARAMS } from './core/route-reuse';
 
 /** Page d'aperçu de la démo, à la place d'une page de la version locale qui ne tourne pas en ligne. */
 const localPreview = () =>
@@ -87,6 +88,8 @@ export const routes: Routes = [
     path: 'playlists/:playlistId',
     loadComponent: () =>
       import('./features/playlists/playlist-detail.page').then((m) => m.PlaylistDetailPage),
+    // La page lit l'identifiant une fois : passer à un autre set (« Dupliquer ») doit la recréer.
+    data: { [RECREATE_ON_PARAMS]: true },
     title: 'Set · Mixin',
   },
   { path: '**', redirectTo: '' },

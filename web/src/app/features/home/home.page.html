@@ -9,7 +9,7 @@
         </div>
         <p class="toolbar">
           @if (loggedOut()) {
-            <a class="button accent" [href]="loginUrl" data-testid="connect-spotify"
+            <a class="button accent" [routerLink]="loginUrl" data-testid="connect-spotify"
               >Se connecter</a
             >
           } @else {

@@ -13,7 +13,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { LOGIN_PAGE } from '../../core/api/auth.service';
@@ -73,6 +73,7 @@ type State =
 @Component({
   selector: 'app-track-browser',
   imports: [
+    RouterLink,
     DecimalPipe,
     AddToPlaylistComponent,
     FavoriteButtonComponent,

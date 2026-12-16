@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { apiErrorMessage } from '../../core/api/api-error';
@@ -18,7 +19,13 @@ type State =
 /** Page « Morceaux », vue carte : mes morceaux par tonalité et par BPM, et où il m'en manque. */
 @Component({
   selector: 'app-library-page',
-  imports: [HeroComponent, KeyHeatmapComponent, BpmHistogramComponent, TrackViewsComponent],
+  imports: [
+    RouterLink,
+    HeroComponent,
+    KeyHeatmapComponent,
+    BpmHistogramComponent,
+    TrackViewsComponent,
+  ],
   templateUrl: './library.page.html',
   styleUrl: './library.page.scss',
 })

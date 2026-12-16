@@ -44,6 +44,8 @@ export class AccountMenuComponent {
   protected readonly resetFailed = signal(false);
   /** Vrai sur la vitrine en ligne (pas de Spotify). */
   protected readonly showcase = inject(AccessService).showcase;
+  /** Vrai sur le site en ligne et dans la démo : ni serveur, ni état des services. */
+  protected readonly limited = inject(AccessService).limited;
 
   /** Première lettre de mon nom, ou null si personne n'est connecté. */
   protected readonly initial = computed(() => this.user()?.display_name.trim().at(0) ?? null);

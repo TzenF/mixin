@@ -1,3 +1,4 @@
+import { APP_BASE_HREF } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -100,6 +101,14 @@ describe('AccountMenuComponent', () => {
     expect(byTestId(fixture, 'account-soon')).toBeNull();
   });
 
+  it('cache l’état des services dans la démo : il n’y a pas de serveur', async () => {
+    access.demo.set(true);
+    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur', demo: true });
+
+    expect(byTestId(fixture, 'account-status')).toBeNull();
+    expect(byTestId(fixture, 'account-about')).not.toBeNull();
+  });
+
   it('réinitialise la démo, puis recharge l’accueil ; signale un échec', async () => {
     const fixture = await renderOpen({ ...ME, demo: true });
     byTestId(fixture, 'demo-reset')!.click();
@@ -160,5 +169,33 @@ describe('AccountMenuComponent', () => {
 
     expect(byTestId(fixture, 'logout-error')).not.toBeNull();
     expect(reloadHome).not.toHaveBeenCalled();
+  });
+});
+
+describe('AccountMenuComponent sous un sous-dossier', () => {
+  it('mène à la connexion sous l’adresse de base du site (démo en ligne : /mixin/)', async () => {
+    TestBed.configureTestingModule({
+      imports: [AccountMenuComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: APP_BASE_HREF, useValue: '/mixin/' },
+        { provide: AccessService, useValue: new FakeAccessService() },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(AccountMenuComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    http.match('/api/auth/me').forEach((r) => r.flush({}, { status: 401, statusText: '' }));
+    root.querySelector<HTMLButtonElement>('[data-testid="account"]')!.click();
+    http.match('/api/auth/me').forEach((r) => r.flush({}, { status: 401, statusText: '' }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.querySelector('[data-testid="account-login"]')?.getAttribute('href')).toBe(
+      '/mixin/connexion',
+    );
   });
 });

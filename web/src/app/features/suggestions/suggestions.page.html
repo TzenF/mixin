@@ -46,7 +46,9 @@
     }
     @case ('disconnected') {
       <p class="hint">Connexion requise pour voir les suggestions.</p>
-      <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Se connecter</a>
+      <a class="button accent" [routerLink]="loginUrl" data-testid="connect-spotify"
+        >Se connecter</a
+      >
     }
     @case ('not_found') {
       <p class="error" data-testid="not-found">Ce morceau n'existe pas.</p>

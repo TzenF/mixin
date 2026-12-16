@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { LOGIN_PAGE } from '../../core/api/auth.service';
 import { ExploreService, ExploreSource } from '../../core/api/explore.service';
@@ -21,7 +21,13 @@ type State =
 /** Page « Explorer » : découvrir de nouveaux morceaux dans les tops et playlists éditoriales Deezer. */
 @Component({
   selector: 'app-explore-page',
-  imports: [DatePipe, CurrentPlaylistBarComponent, HeroComponent, TrackBrowserComponent],
+  imports: [
+    RouterLink,
+    DatePipe,
+    CurrentPlaylistBarComponent,
+    HeroComponent,
+    TrackBrowserComponent,
+  ],
   templateUrl: './explore.page.html',
   styleUrl: './explore.page.scss',
 })

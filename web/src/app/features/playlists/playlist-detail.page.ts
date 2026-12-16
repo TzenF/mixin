@@ -21,7 +21,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { LOGIN_PAGE } from '../../core/api/auth.service';
 import {
@@ -73,6 +73,7 @@ type State =
 @Component({
   selector: 'app-playlist-detail-page',
   imports: [
+    RouterLink,
     UnavailableComponent,
     DatePipe,
     DecimalPipe,

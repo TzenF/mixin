@@ -4,7 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { LOGIN_PAGE } from '../../core/api/auth.service';
@@ -40,6 +40,7 @@ type State =
 @Component({
   selector: 'app-suggestions-page',
   imports: [
+    RouterLink,
     UnavailableComponent,
     DecimalPipe,
     AddToPlaylistComponent,

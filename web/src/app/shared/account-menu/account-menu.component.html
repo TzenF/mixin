@@ -48,9 +48,14 @@
       </li>
     }
   } @else {
-    <li><a class="entry" [href]="loginUrl" data-testid="account-login">Se connecter</a></li>
+    <li><a class="entry" [routerLink]="loginUrl" data-testid="account-login">Se connecter</a></li>
   }
-  <li><a class="entry" routerLink="/status" data-testid="account-status">État des services</a></li>
+  <!-- Démo et site en ligne : pas de serveur, donc pas d'état à montrer. -->
+  @if (!limited()) {
+    <li>
+      <a class="entry" routerLink="/status" data-testid="account-status">État des services</a>
+    </li>
+  }
   <li><a class="entry" routerLink="/a-propos" data-testid="account-about">À propos</a></li>
   @if (user()) {
     <li>
