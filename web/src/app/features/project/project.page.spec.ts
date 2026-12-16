@@ -28,6 +28,7 @@ describe('ProjectPage', () => {
     expect(page.textContent).toContain('La difficulté réglée');
     expect(page.textContent).toContain('Claude Code');
     expect(externalLinks(page)).toContain(projectDocUrl('cahier-des-charges.md'));
+    expect(externalLinks(page)).toContain(projectDocUrl('details.md'));
     expect(TestBed.inject(Title).getTitle()).toBe('Le projet · Mixin');
   });
 

@@ -18,6 +18,8 @@ and playlists that live in the application (Spotify is only an export destinatio
 - [Specification](docs/projet/en/specification.md): requirements, constraints, architecture, database and
   sequence diagrams.
 - [Working with Claude Code](docs/projet/en/claude-code.md): the framework built around the coding assistant.
+- [The thoughtful details](docs/projet/en/details.md): what is not obvious at first glance, like each set's cover
+  drawn from its Camelot wheel.
 
 The working documentation in `docs/` (decisions, pitfalls, design rules) is in French.
 

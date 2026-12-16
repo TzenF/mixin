@@ -78,7 +78,7 @@ chaque CI verte sur `main`, sans coût ni serveur à surveiller.
   pas à la tonalité.
 
 Documents liés : [cahier des charges et diagrammes](cahier-des-charges.md) ·
-[travailler avec Claude Code](claude-code.md).
+[travailler avec Claude Code](claude-code.md) · [les détails soignés](details.md).
 
 ## Travailler avec Claude Code
 

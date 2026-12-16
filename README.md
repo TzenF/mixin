@@ -17,6 +17,8 @@ audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'u
 - [Cahier des charges](docs/projet/cahier-des-charges.md) : exigences, contraintes, architecture, diagrammes de la
   base et du parcours d'un morceau.
 - [Travailler avec Claude Code](docs/projet/claude-code.md) : le cadre conçu autour de l'assistant de code.
+- [Les détails soignés](docs/projet/details.md) : ce qui ne se voit pas au premier coup d'œil, comme la pochette
+  de chaque set faite de sa roue de Camelot.
 
 ## Ce que fait l'application
 

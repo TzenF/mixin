@@ -32,17 +32,18 @@ ul {
 }
 
 .entry {
+  // Libellé, puis sa précision dessous en plus petit : jamais coupée, même espacement pour toutes les entrées.
   display: flex;
-  flex-wrap: wrap; // un libellé long et sa précision passent à la ligne au lieu de sortir du panneau
-  align-items: center;
-  justify-content: space-between;
-  column-gap: t.$space-3;
-  padding-block: t.$space-1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: t.$space-1;
   text-align: left;
   box-sizing: border-box;
   width: 100%;
+  height: auto; // le style commun des boutons fixe la hauteur : une entrée à deux lignes doit grandir
   min-height: t.$control-height;
-  padding: 0 t.$space-3;
+  padding: t.$space-2 t.$space-3;
   border: 0;
   border-radius: t.$radius-lg;
   background: transparent;
@@ -62,6 +63,10 @@ ul {
 .hint,
 .soon {
   @include m.text-muted;
+}
+
+.hint {
+  font-size: t.$font-size-sm;
 }
 
 .error {

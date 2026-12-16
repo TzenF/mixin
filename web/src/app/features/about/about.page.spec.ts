@@ -32,7 +32,7 @@ describe('AboutPage', () => {
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.querySelector('h1')?.textContent).toBe('About and privacy');
+    expect(page.querySelector('h1')?.textContent).toBe('About');
     expect(page.textContent).toContain('do not come from YouTube');
     expect(page.querySelectorAll('a[target="_blank"]').length).toBe(2);
   });

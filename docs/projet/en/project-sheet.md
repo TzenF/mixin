@@ -78,7 +78,7 @@ green CI run on `main`, with no cost and no server to watch.
   changed the display rule: tempo drives the choice (92 to 97 % of transitions within tolerance), not key.
 
 Related documents: [specification and diagrams](specification.md) ·
-[working with Claude Code](claude-code.md).
+[working with Claude Code](claude-code.md) · [the thoughtful details](details.md).
 
 ## Working with Claude Code
 

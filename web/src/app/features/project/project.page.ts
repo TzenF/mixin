@@ -25,11 +25,13 @@ export class ProjectPage {
       sheet: projectDocUrl('fiche-projet.md'),
       spec: projectDocUrl('cahier-des-charges.md'),
       claude: projectDocUrl('claude-code.md'),
+      details: projectDocUrl('details.md'),
     },
     en: {
       sheet: projectDocUrl('en/project-sheet.md'),
       spec: projectDocUrl('en/specification.md'),
       claude: projectDocUrl('en/claude-code.md'),
+      details: projectDocUrl('en/details.md'),
     },
   };
 
