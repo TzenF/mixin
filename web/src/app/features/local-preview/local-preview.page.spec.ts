@@ -22,6 +22,7 @@ describe('LocalPreviewPage', () => {
     );
     const image = root.querySelector<HTMLImageElement>('[data-testid="preview-image"]')!;
     expect(image.getAttribute('src')).toBe(LOCAL_PREVIEWS.explore.image);
+    expect(image.getAttribute('srcset')).toBe(`${LOCAL_PREVIEWS.explore.image} 2x`);
     expect(image.alt).not.toBe('');
   });
 });

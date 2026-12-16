@@ -3,7 +3,14 @@
   <p class="hint">{{ preview.description }}</p>
   <p class="notice" role="note" data-testid="preview-reason">{{ reason }}</p>
   <figure>
-    <img [src]="preview.image" [alt]="preview.alt" loading="lazy" data-testid="preview-image" />
+    <!-- Capture en double définition (écran Retina) : « 2x » l'affiche à sa taille réelle, sans flou. -->
+    <img
+      [src]="preview.image"
+      [attr.srcset]="preview.image + ' 2x'"
+      [alt]="preview.alt"
+      loading="lazy"
+      data-testid="preview-image"
+    />
     <figcaption class="hint">Aperçu figé de la version locale, avec ses vraies données.</figcaption>
   </figure>
 </main>

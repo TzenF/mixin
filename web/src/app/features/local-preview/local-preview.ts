@@ -18,7 +18,7 @@ export const LOCAL_PREVIEWS = {
       'Des morceaux à découvrir dans les tops et les playlists éditoriales de Deezer, mis à jour ' +
       "chaque jour, analysés puis classés selon leur accord avec la bibliothèque de l'utilisateur.",
     reason: 'deezer',
-    image: 'demo/apercu-explorer.jpg',
+    image: 'demo/apercu-explorer.webp',
     alt: "Page Explorer de la version locale : liste de morceaux venus de Deezer, avec BPM, tonalité et nombre d'enchaînements possibles.",
   },
   spotify: {
@@ -27,7 +27,7 @@ export const LOCAL_PREVIEWS = {
       "Les playlists Spotify de l'utilisateur s'importent en un clic pour devenir des sets ; un set " +
       "terminé repart vers Spotify dans l'ordre choisi.",
     reason: 'spotify',
-    image: 'demo/apercu-spotify.jpg',
+    image: 'demo/apercu-spotify.webp',
     alt: "Page d'import de la version locale : les playlists Spotify du compte, chacune avec son bouton d'import.",
   },
 } as const satisfies Record<string, LocalPreview>;
