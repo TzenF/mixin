@@ -1,0 +1,12 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Au-dessus du titre de la page : un peu d'air pour ne pas coller au très grand titre.
+:host {
+  display: block;
+  margin-bottom: t.$space-4;
+}
+
+.switch {
+  @include m.toggle-group;
+}

@@ -1,0 +1,15 @@
+<div role="group" aria-label="Langue / Language" class="switch">
+  @for (choice of choices; track choice.lang) {
+    <button
+      type="button"
+      class="secondary small"
+      [attr.aria-pressed]="lang() === choice.lang"
+      [attr.aria-label]="choice.name"
+      [attr.lang]="choice.lang"
+      (click)="choose(choice.lang)"
+      [attr.data-testid]="'lang-' + choice.lang"
+    >
+      {{ choice.label }}
+    </button>
+  }
+</div>

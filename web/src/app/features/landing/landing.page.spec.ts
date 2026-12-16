@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LANG_STORAGE_KEY } from '../../core/language.service';
 import { CODE_URL, LandingPage } from './landing.page';
 
 describe('LandingPage', () => {
-  /** Affiche la page et rend son contenu. */
-  async function render(): Promise<HTMLElement> {
+  afterEach(() => localStorage.removeItem(LANG_STORAGE_KEY));
+
+  /** Affiche la page dans cette langue et rend son contenu. */
+  async function render(lang: 'fr' | 'en' = 'fr'): Promise<HTMLElement> {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
     TestBed.configureTestingModule({ imports: [LandingPage], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(LandingPage);
     fixture.detectChanges();
@@ -25,6 +29,19 @@ describe('LandingPage', () => {
     expect(code?.getAttribute('rel')).toBe('noopener');
     expect(page.querySelector('[data-testid="landing-about"]')?.getAttribute('href')).toBe(
       '/a-propos',
+    );
+    expect(page.querySelector('[data-testid="landing-project"]')?.getAttribute('href')).toBe(
+      '/projet',
+    );
+  });
+
+  it('se lit en anglais, avec les mêmes liens', async () => {
+    const page = await render('en');
+
+    expect(page.textContent).toContain('How it works');
+    expect(page.querySelector('[data-testid="landing-login"]')?.textContent).toContain('Sign in');
+    expect(page.querySelector('[data-testid="landing-project"]')?.getAttribute('href')).toBe(
+      '/projet',
     );
   });
 });

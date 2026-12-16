@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { LANG_STORAGE_KEY } from '../../core/language.service';
+import { ProjectPage, projectDocUrl } from './project.page';
+
+describe('ProjectPage', () => {
+  afterEach(() => localStorage.removeItem(LANG_STORAGE_KEY));
+
+  /** Affiche la page dans cette langue et rend son contenu. */
+  async function render(lang: 'fr' | 'en'): Promise<HTMLElement> {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+    TestBed.configureTestingModule({ imports: [ProjectPage], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(ProjectPage);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  /** Adresses des liens qui ouvrent un nouvel onglet. */
+  function externalLinks(page: HTMLElement): (string | null)[] {
+    return [...page.querySelectorAll('a[target="_blank"]')].map((a) => a.getAttribute('href'));
+  }
+
+  it('présente le projet en français, avec ses documents en français', async () => {
+    const page = await render('fr');
+
+    expect(page.querySelector('h1')?.textContent).toBe('Le projet');
+    expect(page.textContent).toContain('La difficulté réglée');
+    expect(page.textContent).toContain('Claude Code');
+    expect(externalLinks(page)).toContain(projectDocUrl('cahier-des-charges.md'));
+    expect(TestBed.inject(Title).getTitle()).toBe('Le projet · Mixin');
+  });
+
+  it('se lit en anglais, avec les documents anglais', async () => {
+    const page = await render('en');
+
+    expect(page.querySelector('h1')?.textContent).toBe('The project');
+    expect(page.querySelector('main')?.getAttribute('lang')).toBe('en');
+    expect(externalLinks(page)).toContain(projectDocUrl('en/specification.md'));
+    expect(externalLinks(page)).not.toContain(projectDocUrl('cahier-des-charges.md'));
+    expect(TestBed.inject(Title).getTitle()).toBe('The project · Mixin');
+  });
+});

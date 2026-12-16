@@ -47,13 +47,8 @@ h2 {
 }
 
 .tabs {
-  @include m.toolbar;
+  @include m.toggle-group;
   margin-bottom: t.$space-3;
-
-  [aria-pressed='true'] {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-  }
 }
 
 .search {

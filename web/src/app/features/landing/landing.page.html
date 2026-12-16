@@ -1,54 +1,111 @@
-<main>
+<main [attr.lang]="lang()">
   <app-hero [keys]="allKeys" tall>
-    <h1>Mixin</h1>
-    <p class="lead">
-      Outil de préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux.
-    </p>
-    <p class="toolbar">
-      <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login">Se connecter</a>
-      <a
-        class="button secondary"
-        [href]="codeUrl"
-        target="_blank"
-        rel="noopener"
-        data-testid="landing-code"
-        >Voir le code</a
-      >
-    </p>
+    <app-language-switch />
+    @if (lang() === 'en') {
+      <h1>Mixin</h1>
+      <p class="lead">A DJ set preparation tool: for each track, the tracks that mix best.</p>
+      <p class="toolbar">
+        <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login">Sign in</a>
+        <a
+          class="button secondary"
+          [href]="codeUrl"
+          target="_blank"
+          rel="noopener"
+          data-testid="landing-code"
+          >See the code</a
+        >
+      </p>
+    } @else {
+      <h1>Mixin</h1>
+      <p class="lead">
+        Outil de préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux.
+      </p>
+      <p class="toolbar">
+        <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login"
+          >Se connecter</a
+        >
+        <a
+          class="button secondary"
+          [href]="codeUrl"
+          target="_blank"
+          rel="noopener"
+          data-testid="landing-code"
+          >Voir le code</a
+        >
+      </p>
+    }
   </app-hero>
 
-  <section>
-    <h2>Le projet</h2>
-    <p>
-      Le projet vise à accélérer la préparation d'un set : trouver un ordre de passage où les
-      morceaux s'enchaînent sans rupture de tempo ni de tonalité. Mixin croise le tempo (BPM) et la
-      tonalité de chaque morceau pour proposer les meilleurs enchaînements.
-    </p>
-    <p>
-      Projet personnel, conçu et développé de bout en bout : back-end Python, base PostgreSQL,
-      interface Angular.
-    </p>
-  </section>
+  @if (lang() === 'en') {
+    <section>
+      <h2>The project</h2>
+      <p>
+        The goal is to speed up set preparation: finding an order where tracks flow into each other
+        without a break in tempo or key. Mixin combines the tempo (BPM) and the key of each track to
+        suggest the best transitions.
+      </p>
+      <p>
+        A personal project, designed and built end to end: Python back end, PostgreSQL database,
+        Angular interface.
+        <a routerLink="/projet" data-testid="landing-project">Read the project sheet</a>.
+      </p>
+    </section>
 
-  <section>
-    <h2>Fonctionnement</h2>
-    <ol>
-      <li>
-        Chaque morceau est décrit par son tempo et sa tonalité, notée sur la roue Camelot (8A, 9B…).
-      </li>
-      <li>
-        Pour un morceau donné, Mixin propose les titres au tempo proche et à la tonalité voisine sur
-        la roue.
-      </li>
-      <li>Le set se construit dans l'ordre, avec l'écoute de chaque morceau sur YouTube.</li>
-    </ol>
+    <section>
+      <h2>How it works</h2>
+      <ol>
+        <li>
+          Each track is described by its tempo and its key, written on the Camelot wheel (8A, 9B…).
+        </li>
+        <li>For a given track, Mixin suggests tracks with a close tempo and a neighbouring key.</li>
+        <li>The set is built in order, and each track can be played from YouTube.</li>
+      </ol>
+      <p class="hint">
+        The demo uses a real set: 15 tracks, plus 60 more to try other transitions. Changes stay in
+        the browser and are lost when the page reloads. The app itself is in French.
+      </p>
+    </section>
+
     <p class="hint">
-      La démo reprend un set réel : 15 morceaux, plus 60 titres pour tester d'autres enchaînements.
-      Les modifications restent dans le navigateur et s'effacent au rechargement de la page.
+      <a routerLink="/a-propos" data-testid="landing-about">About and privacy</a>
     </p>
-  </section>
+  } @else {
+    <section>
+      <h2>Le projet</h2>
+      <p>
+        Le projet vise à accélérer la préparation d'un set : trouver un ordre de passage où les
+        morceaux s'enchaînent sans rupture de tempo ni de tonalité. Mixin croise le tempo (BPM) et
+        la tonalité de chaque morceau pour proposer les meilleurs enchaînements.
+      </p>
+      <p>
+        Projet personnel, conçu et développé de bout en bout : back-end Python, base PostgreSQL,
+        interface Angular.
+        <a routerLink="/projet" data-testid="landing-project">Lire la fiche projet</a>.
+      </p>
+    </section>
 
-  <p class="hint">
-    <a routerLink="/a-propos" data-testid="landing-about">À propos et confidentialité</a>
-  </p>
+    <section>
+      <h2>Fonctionnement</h2>
+      <ol>
+        <li>
+          Chaque morceau est décrit par son tempo et sa tonalité, notée sur la roue Camelot (8A,
+          9B…).
+        </li>
+        <li>
+          Pour un morceau donné, Mixin propose les titres au tempo proche et à la tonalité voisine
+          sur la roue.
+        </li>
+        <li>Le set se construit dans l'ordre, avec l'écoute de chaque morceau sur YouTube.</li>
+      </ol>
+      <p class="hint">
+        La démo reprend un set réel : 15 morceaux, plus 60 titres pour tester d'autres
+        enchaînements. Les modifications restent dans le navigateur et s'effacent au rechargement de
+        la page.
+      </p>
+    </section>
+
+    <p class="hint">
+      <a routerLink="/a-propos" data-testid="landing-about">À propos et confidentialité</a>
+    </p>
+  }
 </main>

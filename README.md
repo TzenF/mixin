@@ -1,5 +1,7 @@
 # Mixin
 
+*English version: [README.en.md](README.en.md)*
+
 Outil d'aide à la préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux selon le
 tempo (BPM) et la tonalité (roue de Camelot), et un set dont on voit d'un coup d'œil chaque transition.
 
@@ -8,6 +10,13 @@ tempo (BPM) et la tonalité (roue de Camelot), et un set dont on voit d'un coup 
 Projet personnel et de portfolio, conçu et développé par une seule personne. Inspiré de
 [Mixgraph](https://www.mixgraph.io), avec ses propres choix : une règle d'enchaînement écrite en SQL, une analyse
 audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'une destination d'export).
+
+## Documents du projet
+
+- [Fiche projet](docs/projet/fiche-projet.md) : contexte, rôle, choix techniques, difficulté réglée, résultat.
+- [Cahier des charges](docs/projet/cahier-des-charges.md) : exigences, contraintes, architecture, diagrammes de la
+  base et du parcours d'un morceau.
+- [Travailler avec Claude Code](docs/projet/claude-code.md) : le cadre conçu autour de l'assistant de code.
 
 ## Ce que fait l'application
 

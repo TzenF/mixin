@@ -213,6 +213,23 @@
   gap: t.$space-2;
 }
 
+/// Groupe de boutons à bascule (onglets, langue) : le bouton choisi (`aria-pressed`) prend le contour cyan.
+@mixin toggle-group {
+  @include toolbar;
+
+  [aria-pressed='true'] {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+/// Partie d'une page de texte (à propos, projet) : séparée par un filet fin, jamais par un cadre.
+@mixin prose-section($gap: t.$space-6) {
+  margin-top: $gap;
+  padding-top: t.$space-4;
+  border-top: t.$border-width solid var(--color-border);
+}
+
 /// Petit bouton allumé (★ favori, ▶ en cours) : pastille cyan, texte foncé (jamais de texte clair sur le cyan).
 @mixin icon-button-on {
   border-color: var(--color-accent);

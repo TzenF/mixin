@@ -6,9 +6,7 @@ main {
 }
 
 section {
-  margin-top: t.$space-6;
-  padding-top: t.$space-4;
-  border-top: t.$border-width solid var(--color-border);
+  @include m.prose-section;
 }
 
 li + li {

@@ -31,6 +31,11 @@ export const routes: Routes = [
     title: 'À propos et confidentialité · Mixin',
   },
   {
+    path: 'projet',
+    loadComponent: () => import('./features/project/project.page').then((m) => m.ProjectPage),
+    title: 'Le projet · Mixin',
+  },
+  {
     path: 'status',
     loadComponent: () => import('./features/status/status.page').then((m) => m.StatusPage),
     title: 'État des services · Mixin',

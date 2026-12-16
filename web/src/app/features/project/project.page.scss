@@ -1,0 +1,18 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+main {
+  @include m.page(t.$width-narrow);
+}
+
+section {
+  @include m.prose-section;
+}
+
+li + li {
+  margin-top: t.$space-2;
+}
+
+.hint {
+  @include m.text-muted;
+}
