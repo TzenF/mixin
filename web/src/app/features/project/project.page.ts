@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
@@ -20,6 +20,14 @@ export function projectDocUrl(path: string): string {
 export class ProjectPage {
   protected readonly lang = inject(LanguageService).lang;
   protected readonly codeUrl = CODE_URL;
+  /** Vidéo de présentation dans la langue choisie (chemin relatif : le site est dans un sous-dossier). */
+  protected readonly videoUrl = computed(() => `demo/mixin-${this.lang()}.mp4`);
+  /** Nom de la vidéo pour les lecteurs d'écran. */
+  protected readonly videoLabel = computed(() =>
+    this.lang() === 'en'
+      ? 'Mixin presentation video, one minute'
+      : 'Vidéo de présentation de Mixin, une minute',
+  );
   protected readonly docs = {
     fr: {
       sheet: projectDocUrl('fiche-projet.md'),

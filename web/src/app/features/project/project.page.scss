@@ -16,3 +16,10 @@ li + li {
 .hint {
   @include m.text-muted;
 }
+
+.presentation {
+  display: block;
+  width: 100%;
+  margin-block: t.$space-6;
+  border-radius: t.$radius-row;
+}

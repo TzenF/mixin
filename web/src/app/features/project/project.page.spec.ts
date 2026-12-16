@@ -41,4 +41,17 @@ describe('ProjectPage', () => {
     expect(externalLinks(page)).not.toContain(projectDocUrl('cahier-des-charges.md'));
     expect(TestBed.inject(Title).getTitle()).toBe('The project · Mixin');
   });
+
+  it('montre la vidéo de présentation dans la langue choisie, muette', async () => {
+    const fr = await render('fr');
+    const video = fr.querySelector<HTMLVideoElement>('[data-testid="presentation-video"]');
+    expect(video?.getAttribute('src')).toBe('demo/mixin-fr.mp4');
+    expect(video?.muted).toBe(true);
+
+    TestBed.resetTestingModule();
+    const en = await render('en');
+    expect(en.querySelector('[data-testid="presentation-video"]')?.getAttribute('src')).toBe(
+      'demo/mixin-en.mp4',
+    );
+  });
 });

@@ -7,6 +7,10 @@ tempo (BPM) et la tonalité (roue de Camelot), et un set dont on voit d'un coup 
 
 **Démo en ligne : https://tzenf.github.io/mixin/** : un vrai set, modifiable librement, sans compte.
 
+[![Vidéo de présentation, une minute](docs/projet/apercu-video.jpg)](https://tzenf.github.io/mixin/projet)
+
+*Vidéo de présentation d'une minute, sur la page « Projet » du site.*
+
 Projet personnel et de portfolio, conçu et développé par une seule personne. Inspiré de
 [Mixgraph](https://www.mixgraph.io), avec ses propres choix : une règle d'enchaînement écrite en SQL, une analyse
 audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'une destination d'export).

@@ -45,3 +45,18 @@ Outillage Claude Code (`.claude/`, versionné) :
   Écartées (29/11/2026) : celles qui commitent (`implement`, `prototype`), font branches / PR / push
   (`implement-spec`, `wayfinder`), écrivent dans un gestionnaire de tickets (`to-spec`, `to-tickets`, `triage`),
   doublonnent `/code-review` ou les tableaux de décisions de `docs/` (`domain-modeling`, `grill-with-docs`).
+
+## Vidéo de présentation (`tools/video/`)
+
+Script à part (son propre `package.json`, hors CI) qui filme la **version locale** avec Playwright et assemble le
+MP4 avec ffmpeg. Prérequis sur la machine : `brew install node ffmpeg`, puis dans `tools/video/` :
+`npm ci && npx playwright install chromium`.
+
+- `node login.mjs` : ouvre une fenêtre, l'auteur s'y connecte ; la session va dans `tools/video/.auth/` (ignoré
+  par git, c'est un jeton). À refaire quand la session expire.
+- `node record.mjs fr` puis `node record.mjs en` : environ 1 min chacun ; vidéos dans `tools/video/out/`, à copier
+  dans `web/public/demo/` (moins de 10 Mo chacune).
+- Le script **duplique** le set « pop-dance/house gp », filme sur la copie, puis la **supprime** (même en cas
+  d'erreur) : les vrais sets ne changent pas. Vérifier après coup qu'il ne reste qu'un set de ce nom.
+- Textes à l'écran : `texts.mjs`. En cas d'échec, capture dans `out/erreur.png`.
+- Relire la vidéo avant de la publier : `ffmpeg -i out/mixin-fr.mp4 -vf "fps=1/2,scale=640:-1,tile=4x2" planche%02d.png`.

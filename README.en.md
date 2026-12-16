@@ -8,6 +8,10 @@ set where every transition can be seen at a glance.
 **Live demo: https://tzenf.github.io/mixin/**: a real set, free to edit, no account needed. The application is
 in French; its presentation pages can be read in English.
 
+[![One-minute presentation video](docs/projet/en/apercu-video.jpg)](https://tzenf.github.io/mixin/projet)
+
+*A one-minute presentation video, on the site's "Project" page (choose EN).*
+
 A personal and portfolio project, designed and built by one person. Inspired by
 [Mixgraph](https://www.mixgraph.io), with its own choices: a mixing rule written in SQL, in-house audio analysis,
 and playlists that live in the application (Spotify is only an export destination).

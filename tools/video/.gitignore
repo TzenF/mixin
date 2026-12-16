@@ -1,0 +1,5 @@
+node_modules/
+# Session de connexion à la version locale : un jeton, jamais dans le dépôt.
+.auth/
+# Vidéos brutes et exports : trop lourds pour le dépôt.
+out/

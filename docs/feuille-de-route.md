@@ -173,3 +173,16 @@ Retiré (16/10/2026) : **export M3U** (aucun chemin de fichier audio : il serait
 
 Hors V2 (ne pas anticiper) : partage/commentaires, embeddings (pgvector) et recherche par texte,
 génération de playlist par LLM.
+
+## Vidéo de présentation (décidée le 16/12/2026 avec `/grill-me`)
+
+Une minute au plus, muette, textes à l'écran, deux exports (`mixin-fr.mp4`, `mixin-en.mp4`), moins de 10 Mo chacun,
+1920 × 1080. Filmée sur la **version locale** par un script versionné dans `tools/video/` (Playwright pour piloter et
+filmer le navigateur, ffmpeg pour assembler), avec son propre `package.json`, séparé de l'appli ; Node et ffmpeg
+installés par Homebrew sur la machine. Connexion faite **par l'auteur** une fois dans la fenêtre du script ; session
+gardée hors du dépôt. Données montrées : le set « pop-dance/house gp » (déjà public dans la démo), rien de personnel ;
+chaque image relue avant livraison. Déroulé : accueil, set (disque, transitions, ⚠), suggestions, réparation,
+courbe du BPM, Explorer, fin (liens). Hébergement : page « Projet » (`web/public/`) et README (image d'aperçu qui mène à la page
+« Projet » : un MP4 du dépôt appelé par chemin relatif ne s'y lit pas ; glisser le fichier dans l'éditeur de GitHub
+reste possible, à faire par l'auteur). Écarté : Remotion
+(plus lourd, licence payante en entreprise).

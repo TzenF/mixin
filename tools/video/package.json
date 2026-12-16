@@ -1,0 +1,13 @@
+{
+  "name": "mixin-video",
+  "private": true,
+  "description": "Vidéo de présentation de Mixin : navigateur piloté et filmé par Playwright, assemblage par ffmpeg.",
+  "type": "module",
+  "scripts": {
+    "login": "node login.mjs",
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

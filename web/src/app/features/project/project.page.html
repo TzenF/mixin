@@ -11,7 +11,31 @@
       October to December 2026, 15 to 20 hours a week. One person: design, code, tests. Angular,
       Python and FastAPI, PostgreSQL, Redis, Essentia, Docker.
     </p>
+  } @else {
+    <h1>Le projet</h1>
+    <p>
+      Mixin aide à préparer un set DJ : pour chaque morceau, il propose les titres qui s'enchaînent
+      le mieux selon le tempo (BPM) et la tonalité (roue de Camelot), et montre la qualité de chaque
+      transition d'un set.
+    </p>
+    <p class="hint">
+      D'octobre à décembre 2026, 15 à 20 heures par semaine. Une personne : conception, code, tests.
+      Angular, Python et FastAPI, PostgreSQL, Redis, Essentia, Docker.
+    </p>
+  }
 
+  <video
+    class="presentation"
+    [src]="videoUrl()"
+    controls
+    [muted]="true"
+    playsinline
+    preload="metadata"
+    [attr.aria-label]="videoLabel()"
+    data-testid="presentation-video"
+  ></video>
+
+  @if (lang() === 'en') {
     <section>
       <h2>Context</h2>
       <p>
@@ -140,17 +164,6 @@
       </ul>
     </section>
   } @else {
-    <h1>Le projet</h1>
-    <p>
-      Mixin aide à préparer un set DJ : pour chaque morceau, il propose les titres qui s'enchaînent
-      le mieux selon le tempo (BPM) et la tonalité (roue de Camelot), et montre la qualité de chaque
-      transition d'un set.
-    </p>
-    <p class="hint">
-      D'octobre à décembre 2026, 15 à 20 heures par semaine. Une personne : conception, code, tests.
-      Angular, Python et FastAPI, PostgreSQL, Redis, Essentia, Docker.
-    </p>
-
     <section>
       <h2>Contexte</h2>
       <p>
