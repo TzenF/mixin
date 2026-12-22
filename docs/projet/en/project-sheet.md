@@ -22,7 +22,7 @@ are also available in English.
 ## Context
 
 Preparing a set means finding an order where each track flows into the next without a break in tempo or key.
-Existing tools (Mixgraph, Rekordbox) give numbers per track, but no view of the whole set, and the keys published
+Existing tools (such as Mixgraph) give numbers per track, but no view of the whole set, and the keys published
 online are not always right (one example in `spikes/README.md`). The author of the project is a DJ and its first user:
 every feature was judged on real sets.
 
@@ -58,7 +58,7 @@ Deezer, Spotify and Tidal **forbid analysing their content**: audio analysis can
 
 **The solution.**
 
-- Tempo and key were read in Rekordbox, on the author's own audio files, not on a streaming service.
+- Tempo and key were taken from the author's own audio files, not from a streaming service.
 - Transitions between the 75 tracks are **precomputed by the same SQL functions** as the application
   (`make showcase-static`), for six BPM tolerances. The browser never recomputes the rule: the
   transition values cannot drift from those of the application.

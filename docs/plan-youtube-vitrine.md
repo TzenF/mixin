@@ -11,9 +11,8 @@
 - **Vitrine en ligne** : son set, sa réserve et YouTube. Ni Deezer, ni Spotify, ni Explorer, ni import.
 - **Set de la vitrine : « pop-dance/house gp »** (15 titres, environ 49 min, 116 à 132 BPM).
 - Le bouton « Écouter l'enchaînement » est retiré : ne pas le remettre.
-- **BPM et tonalités de la vitrine** (13/12/2026) : lus par l'autrice dans Rekordbox, qui a analysé **ses propres
-  fichiers**. Jamais les mesures faites sur les extraits Deezer, contraires à leurs conditions. Relire les conditions
-  de Rekordbox avant la mise en ligne.
+- **BPM et tonalités de la vitrine** (13/12/2026) : relevés par l'autrice sur **ses propres fichiers**. Jamais les
+  mesures faites sur les extraits Deezer, contraires à leurs conditions.
 - **Réserve de la vitrine** (13/12/2026) : uniquement des morceaux de ses playlists « dancehall/urbain »,
   « multi-genre/rotate » et « vib ». L'appli locale, elle, continue de proposer tous ses morceaux.
 - **Entrée de l'appli** (15/12/2026) : une landing page (but du projet), puis une page de connexion à deux choix,
@@ -107,23 +106,24 @@ s'ouvre maintenant sur `localhost`. Durée et chaîne « Topic » : pas utilisé
 
 ### Lot 4. Analyser un fichier : abandonné le 13/12/2026
 
-Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mesurer ne sert plus.
+Les valeurs sont saisies par l'autrice : déposer un fichier dans l'appli pour le mesurer ne sert plus.
 
 ### Lot 5. Contenu (autrice, puis environ 3 h) : fait le 15/12/2026
 
-- Set : « pop-dance/house gp », déjà choisi. D'après l'autrice, Rekordbox donne les mêmes valeurs que Mixin pour ses
-  titres ; reste à saisir le n° 8, que Mixin n'a pas su mesurer.
+- Set : « pop-dance/house gp », déjà choisi. D'après l'autrice, ses valeurs sont les mêmes que celles de Mixin pour
+  ses titres ; reste à saisir le n° 8, que Mixin n'a pas su mesurer.
 - Réserve : au 13/12/2026, les trois playlists font 92 morceaux, dont 60 s'enchaînent avec le set (demi-tempo et
   double tempo non comptés) ; chaque titre mesuré du set y a au moins 5 suggestions. Les 32 autres ne servent pas.
-- Autrice : remplir `spikes/vitrine/data/reserve.csv` (hors du dépôt) : morceaux gardés, BPM et tonalité lus dans
-  Rekordbox, lien YouTube choisi à la main (la vitrine, sans clé ni worker, ne peut pas revérifier une vidéo trouvée par la recherche).
+- Autrice : remplir `spikes/vitrine/data/reserve.csv` (hors du dépôt) : morceaux gardés, BPM et tonalité relevés,
+  lien YouTube choisi à la main (la vitrine, sans clé ni worker, ne peut pas revérifier une vidéo trouvée par la
+  recherche).
   Après le tri, vérifier que chaque titre du set garde des suggestions.
 - Fait : liste remplie (75 morceaux, tous gardés), `make showcase-export` et `make showcase-load`, essayées dans une
   base vide jetable (15 titres, 60 en réserve, au moins 6 suggestions par titre du set). Le compte modèle a deux
   playlists, le set et « Réserve » : le lot 6 les copiera. `db/showcase/set.json` écrit le 15/12/2026 (vidéo du
   7e titre remplacée : l'ancienne était bloquée en France).
 - Commande qui écrit `db/showcase/set.json` (titre, artistes, BPM, tonalité, durée, vidéo) et **refuse** un morceau
-  sans vidéo ou sans valeurs de Rekordbox. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
+  sans vidéo, sans BPM ou sans tonalité. Titres et artistes relus à la main, pas copiés de Spotify ni de Deezer.
 - Commande qui charge ce fichier dans une base vide. Vérifier chaque vidéo (lisible hors de YouTube).
 
 ### Lot 6. Mode vitrine, back (environ 8 h) : fait le 15/12/2026

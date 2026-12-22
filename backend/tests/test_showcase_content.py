@@ -24,8 +24,8 @@ def _row(role: str = "set", place: str = "1", keep: str = "", **changes: str) ->
         "À garder (oui/non)": keep,
         "Titre": "Von dutch",
         "Artistes": "Charli xcx, Addison Rae",
-        "BPM Rekordbox": "130",
-        "Tonalité Rekordbox": "4A",
+        "BPM relevé": "130",
+        "Tonalité relevée": "4A",
         "Lien YouTube": f"https://www.youtube.com/watch?v={VIDEO}",
         "Identifiant (ne pas toucher)": str(uuid.uuid4()),
     }
@@ -37,8 +37,8 @@ def test_reads_the_set_in_order_then_the_kept_reserve() -> None:
     rows = [
         _row(place="2", **{"Titre": "Deuxième"}),
         _row(role="réserve", keep="oui", **{"Titre": "Gardé"}),
-        _row(role="réserve", keep="non", **{"Titre": "Écarté", "BPM Rekordbox": ""}),
-        _row(place="1", **{"Titre": "Premier", "Tonalité Rekordbox": "Fm"}),
+        _row(role="réserve", keep="non", **{"Titre": "Écarté", "BPM relevé": ""}),
+        _row(place="1", **{"Titre": "Premier", "Tonalité relevée": "Fm"}),
     ]
     listed = read_list(rows)
     assert [(t.place, t.title) for t in listed] == [(1, "Premier"), (2, "Deuxième"), (None, "Gardé")]
@@ -48,8 +48,8 @@ def test_reads_the_set_in_order_then_the_kept_reserve() -> None:
 
 def test_every_problem_is_listed() -> None:
     rows = [
-        _row(place="1", **{"BPM Rekordbox": "128,5"}),
-        _row(place="2", **{"Tonalité Rekordbox": ""}),
+        _row(place="1", **{"BPM relevé": "128,5"}),
+        _row(place="2", **{"Tonalité relevée": ""}),
         _row(place="3", **{"Lien YouTube": "https://vimeo.com/123"}),
         _row(place="5"),
         _row(role="réserve", keep="oui", **{"Identifiant (ne pas toucher)": "abîmé"}),

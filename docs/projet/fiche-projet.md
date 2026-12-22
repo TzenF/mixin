@@ -19,7 +19,7 @@ tempo (BPM) et la tonalité (roue de Camelot), et montre la qualité de chaque t
 ## Contexte
 
 Préparer un set, c'est chercher un ordre où chaque morceau s'enchaîne avec le suivant sans rupture de tempo ni de
-tonalité. Les outils existants (Mixgraph, Rekordbox) donnent des chiffres par morceau, mais pas de vue d'ensemble
+tonalité. Les outils existants (comme Mixgraph) donnent des chiffres par morceau, mais pas de vue d'ensemble
 du set, et les tonalités publiées en ligne ne sont pas toujours justes (un exemple dans
 `spikes/README.md`). L'auteur du projet est DJ et s'en sert pour ses propres sets : chaque fonction a été jugée à
 l'usage.
@@ -57,8 +57,7 @@ mise en ligne, quel que soit l'hébergeur.
 
 **La solution.**
 
-- Le tempo et la tonalité ont été relevés dans Rekordbox, sur les fichiers audio de l'auteur, pas sur un service de
-  streaming.
+- Le tempo et la tonalité ont été relevés sur les fichiers audio de l'auteur, pas sur un service de streaming.
 - Les enchaînements entre les 75 morceaux sont **précalculés par les mêmes fonctions SQL** que l'application
   (`make showcase-static`), pour six tolérances de BPM. Le navigateur ne recalcule jamais la règle : les valeurs
   des enchaînements ne peuvent pas diverger de celles de l'application.

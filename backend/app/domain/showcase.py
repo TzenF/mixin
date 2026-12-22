@@ -1,4 +1,4 @@
-"""Contenu de la vitrine en ligne : un set et sa réserve, avec les valeurs relues dans Rekordbox.
+"""Contenu de la vitrine en ligne : un set et sa réserve, avec les valeurs relevées par l'auteur.
 
 Logique pure : lire les lignes de la liste remplie par l'auteur, contrôler chaque morceau, passer en JSON et
 revenir. Un morceau sans vidéo, sans BPM ou sans tonalité est refusé : la vitrine n'a ni Deezer ni analyse.
@@ -24,8 +24,8 @@ ROLE, PLACE, KEEP = "Rôle", "N° dans le set", "À garder (oui/non)"
 TITLE, ARTISTS, BPM, KEY, LINK, TRACK_ID = (
     "Titre",
     "Artistes",
-    "BPM Rekordbox",
-    "Tonalité Rekordbox",
+    "BPM relevé",
+    "Tonalité relevée",
     "Lien YouTube",
     "Identifiant (ne pas toucher)",
 )

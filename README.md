@@ -49,8 +49,8 @@ Un site statique sur GitHub Pages, sans serveur ni base de données :
   d'analyser leur contenu, et l'API Spotify est limitée à cinq comptes déclarés à la main ; d'autres fonctions
   ont simplement besoin du serveur.
 
-Le tempo et la tonalité des morceaux de la démo ont été relevés dans Rekordbox, sur les fichiers audio de l'auteur :
-ils ne viennent ni de l'analyse de Mixin, ni d'un service de streaming.
+Le tempo et la tonalité des morceaux de la démo ont été relevés sur les fichiers audio de l'auteur : ils ne viennent ni
+de l'analyse de Mixin, ni d'un service de streaming.
 
 ## Pile technique
 

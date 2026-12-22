@@ -38,8 +38,8 @@ def _row(track_id: uuid.UUID, role: str, place: str, video: str) -> dict[str, st
         "À garder (oui/non)": "oui",
         "Titre": "Titre relu",
         "Artistes": "Artiste",
-        "BPM Rekordbox": "128",
-        "Tonalité Rekordbox": "5A",
+        "BPM relevé": "128",
+        "Tonalité relevée": "5A",
         "Lien YouTube": f"https://youtu.be/{video}",
         "Identifiant (ne pas toucher)": str(track_id),
     }

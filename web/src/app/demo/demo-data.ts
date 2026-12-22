@@ -6,7 +6,7 @@ export const DEMO_DATA_URL = 'demo/demo-data.json';
 /** Version du format attendu (backend/app/services/showcase_static.py, STATIC_FORMAT_VERSION). */
 export const DEMO_FORMAT_VERSION = 2;
 
-/** Un morceau de la démo : valeurs relues dans Rekordbox, et sa vidéo YouTube. */
+/** Un morceau de la démo : valeurs relevées par l'auteur, et sa vidéo YouTube. */
 export interface DemoTrack {
   id: string;
   title: string;

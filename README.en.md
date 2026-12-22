@@ -50,8 +50,8 @@ A static site on GitHub Pages, with no server and no database:
   content, and the Spotify API is limited to five accounts registered by hand; other features simply need the
   server.
 
-The tempo and key of the demo tracks were read in Rekordbox, on the author's own audio files: they come neither from
-Mixin's analysis nor from a streaming service.
+The tempo and key of the demo tracks were taken from the author's own audio files: they come neither from Mixin's
+analysis nor from a streaming service.
 
 ## Tech stack
 
