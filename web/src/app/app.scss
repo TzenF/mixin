@@ -68,6 +68,10 @@
   max-width: 100%;
   position: relative;
 
+  &.empty {
+    display: none;
+  }
+
   // Une seule pastille cyan, posée sous le lien actif : elle glisse d'une page à l'autre.
   .pill {
     position: absolute;

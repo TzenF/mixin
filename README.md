@@ -120,7 +120,7 @@ make down          # arrêt
 make backup        # sauvegarde de la base (make restore FILE=… pour la remettre)
 ```
 
-Voir la démo en local : bouton « Essayer la démo » sur la page de connexion. Régénérer ses données après un
+Voir la démo en local : bouton « Essayer la démo » sur l'accueil. Régénérer ses données après un
 changement du set ou de la règle : `make showcase-static`.
 
 ## Licence

@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AccessService } from '../../core/access.service';
 import { AuthService, LOGIN_PAGE } from '../../core/api/auth.service';
 import { CatalogQuery, CatalogService } from '../../core/api/catalog.service';
 import { PlaylistDetail, PlaylistItem, PlaylistService } from '../../core/api/playlist.service';
@@ -76,6 +77,8 @@ interface HomeSet {
 })
 export class HomePage {
   private readonly catalog = inject(CatalogService);
+  /** Vrai dans la démo : Explorer n'y montre qu'un aperçu, on propose les morceaux à la place. */
+  protected readonly limited = inject(AccessService).limited;
   private readonly playlists = inject(PlaylistService);
   private readonly currentPlaylist = inject(CurrentPlaylistService);
   private readonly player = inject(AudioPlayerService);

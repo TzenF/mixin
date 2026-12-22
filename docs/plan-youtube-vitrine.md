@@ -148,6 +148,10 @@ Les valeurs viennent de Rekordbox : déposer un fichier dans l'appli pour le mes
 - **Page de connexion** : « Moi » et « Essayer la démo ». En local, « Moi » lance la connexion Spotify actuelle ;
   en ligne, il est affiché mais verrouillé (message, puis la démo). Après connexion : l'accueil actuel, sans
   changement, rempli avec les données du compte.
+- **Changé le 22/12/2026** : la landing ouvre la démo en un clic (« Essayer la démo », `DemoStart`), avec une capture du
+  set de la démo ; « Se connecter » n'y est plus qu'en local. En ligne, le menu reste vide tant que la démo n'est pas
+  ouverte, et la page de connexion propose la démo en premier. Captures à refaire si la page d'un set change :
+  `web/public/demo/apercu-set.webp` (1200 px) et `apercu-set-mobile.webp` (375 px), en « 2x ».
 - Passer les skills `break-ui`, `mobile-native` et `no-ai-design-slop`.
 - Fait : `AccessService` (`limited` = vitrine ou visiteur de la démo) cache aussi tout cela pour un visiteur en
   local ; garde `loggedIn` sur `/` (sinon la landing page) ; `/connexion`, `/a-propos` ; « Réinitialiser ma démo »

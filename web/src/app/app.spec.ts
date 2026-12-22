@@ -17,11 +17,12 @@ class EmptyPage {}
 describe('App (menu)', () => {
   let player: FakeAudioPlayerService;
 
-  /** Affiche l'application sur cette URL (sur la vitrine en ligne si `showcase`). */
-  async function render(url: string, showcase = false) {
+  /** Affiche l'application sur cette URL (sur le site en ligne si `showcase`, dans la démo si `demo`). */
+  async function render(url: string, showcase = false, demo = false) {
     player = new FakeAudioPlayerService();
     const access = new FakeAccessService();
     access.showcase.set(showcase);
+    access.demo.set(demo);
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -54,9 +55,16 @@ describe('App (menu)', () => {
   });
 
   it('garde Explorer en démo : il y mène à un aperçu de la version locale', async () => {
-    const root = await render('/', true);
+    const root = await render('/', true, true);
     const hrefs = Array.from(root.querySelectorAll('.links a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual(['/playlists', '/catalog', '/explore']);
+  });
+
+  it('en ligne, ne propose aucune page avant la démo : elles seraient vides', async () => {
+    const root = await render('/', true);
+    expect(root.querySelectorAll('.links a').length).toBe(0);
+    expect(root.querySelector('.links')?.classList).toContain('empty');
+    expect(root.querySelector('[data-testid="account"]')).not.toBeNull();
   });
 
   it("glisse la pastille d'une page à l'autre, sans glisser à son apparition", async () => {

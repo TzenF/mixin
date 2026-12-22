@@ -5,7 +5,15 @@
       <h1>Mixin</h1>
       <p class="lead">A DJ set preparation tool: for each track, the tracks that mix best.</p>
       <p class="toolbar">
-        <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login">Sign in</a>
+        <button
+          type="button"
+          class="accent"
+          [disabled]="demo.starting()"
+          (click)="demo.start()"
+          data-testid="landing-demo"
+        >
+          {{ demo.starting() ? 'Opening…' : 'Try the demo' }}
+        </button>
         <a
           class="button secondary"
           [href]="codeUrl"
@@ -14,16 +22,30 @@
           data-testid="landing-code"
           >See the code</a
         >
+        @if (!showcase()) {
+          <a [routerLink]="loginUrl" data-testid="landing-login">Sign in</a>
+        }
       </p>
+      @if (demo.failed()) {
+        <p class="error" role="alert" data-testid="landing-error">
+          The demo could not open. Please try again later.
+        </p>
+      }
     } @else {
       <h1>Mixin</h1>
       <p class="lead">
         Outil de préparation de sets DJ : pour chaque morceau, les titres qui s'enchaînent le mieux.
       </p>
       <p class="toolbar">
-        <a class="button accent" [routerLink]="loginUrl" data-testid="landing-login"
-          >Se connecter</a
+        <button
+          type="button"
+          class="accent"
+          [disabled]="demo.starting()"
+          (click)="demo.start()"
+          data-testid="landing-demo"
         >
+          {{ demo.starting() ? 'Ouverture…' : 'Essayer la démo' }}
+        </button>
         <a
           class="button secondary"
           [href]="codeUrl"
@@ -32,9 +54,38 @@
           data-testid="landing-code"
           >Voir le code</a
         >
+        @if (!showcase()) {
+          <a [routerLink]="loginUrl" data-testid="landing-login">Se connecter</a>
+        }
       </p>
+      @if (demo.failed()) {
+        <p class="error" role="alert" data-testid="landing-error">
+          La démo n'a pas pu s'ouvrir. Réessayer plus tard.
+        </p>
+      }
     }
   </app-hero>
+
+  <picture>
+    <!-- Même limite que $breakpoint-phone : l'image large y serait illisible. -->
+    <source
+      media="(max-width: 34rem)"
+      srcset="demo/apercu-set-mobile.webp"
+      width="375"
+      height="765"
+    />
+    <img
+      src="demo/apercu-set.webp"
+      width="1200"
+      height="773"
+      [alt]="
+        lang() === 'en'
+          ? 'A set in Mixin: its tempo curve, track by track, and its path on the Camelot wheel.'
+          : 'Un set dans Mixin : sa courbe de tempo, morceau par morceau, et son parcours sur la roue Camelot.'
+      "
+      data-testid="landing-preview"
+    />
+  </picture>
 
   @if (lang() === 'en') {
     <section>

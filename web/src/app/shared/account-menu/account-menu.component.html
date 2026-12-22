@@ -48,7 +48,11 @@
       </li>
     }
   } @else {
-    <li><a class="entry" [routerLink]="loginUrl" data-testid="account-login">Se connecter</a></li>
+    <li>
+      <a class="entry" [routerLink]="loginUrl" data-testid="account-login">{{
+        showcase() ? 'Essayer la démo' : 'Se connecter'
+      }}</a>
+    </li>
   }
   <!-- Démo et site en ligne : pas de serveur, donc pas d'état à montrer. -->
   @if (!limited()) {

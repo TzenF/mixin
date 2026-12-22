@@ -1,20 +1,10 @@
-import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService, LOGIN_PAGE, Me, SPOTIFY_LOGIN_URL } from '../../core/api/auth.service';
 import { AccessService } from '../../core/access.service';
-
-/** Recharge l'application sur l'accueil : après une déconnexion, aucune page ne garde mes données à l'écran. */
-export const RELOAD_HOME = new InjectionToken<() => void>('RELOAD_HOME', {
-  providedIn: 'root',
-  factory: () => {
-    const { location, baseURI } = inject(DOCUMENT);
-    // La base du site, pas « / » : en ligne, le site est dans un sous-dossier (GitHub Pages).
-    return () => location.assign(baseURI);
-  },
-});
+import { RELOAD_HOME } from '../../core/reload-home';
 
 /** Rond en haut à droite : mon compte (à venir), Spotify, état des services, réinitialiser la démo, déconnexion. */
 @Component({

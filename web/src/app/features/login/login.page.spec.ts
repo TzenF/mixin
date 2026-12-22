@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccessService } from '../../core/access.service';
 import { FakeAccessService } from '../../core/access.service.fake';
-import { RELOAD_HOME } from '../../shared/account-menu/account-menu.component';
+import { RELOAD_HOME } from '../../core/reload-home';
 import { DEMO_ERROR, LoginPage } from './login.page';
 
 describe('LoginPage', () => {
@@ -59,6 +59,12 @@ describe('LoginPage', () => {
 
     expect(byTestId(fixture, 'login-locked')?.textContent).toContain("réservé à l'auteur");
     expect(document.activeElement).toBe(byTestId(fixture, 'login-demo'));
+  });
+
+  it('propose la démo en premier', async () => {
+    const root = (await render(true)).nativeElement as HTMLElement;
+    const choices = Array.from(root.querySelectorAll('.choices button'));
+    expect(choices.map((b) => b.getAttribute('data-testid'))).toEqual(['login-demo', 'login-me']);
   });
 
   it('ouvre la démo, puis recharge l’accueil', async () => {

@@ -1,7 +1,8 @@
-import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { AccessService } from './core/access.service';
 import { CAMELOT_KEYS } from './shared/camelot-geometry';
 import { IrisDiscComponent } from './shared/iris-disc/iris-disc.component';
 import { AccountMenuComponent } from './shared/account-menu/account-menu.component';
@@ -46,8 +47,14 @@ export const NAV_LINKS: readonly NavLink[] = [
   styleUrl: './app.scss',
 })
 export class App {
-  /** Pages du menu ; dans la démo, Explorer montre un aperçu de la version locale. */
-  protected readonly links = NAV_LINKS;
+  private readonly access = inject(AccessService);
+  /**
+   * Pages du menu ; dans la démo, Explorer montre un aperçu de la version locale. En ligne, aucune avant d'ouvrir la
+   * démo : elles n'ont rien à montrer.
+   */
+  protected readonly links = computed(() =>
+    this.access.showcase() && !this.access.demo() ? [] : NAV_LINKS,
+  );
   /** Toutes les tonalités, pour le disque du nom « Mixin ». */
   protected readonly allKeys = [...CAMELOT_KEYS];
   private readonly topbar = viewChild.required<ElementRef<HTMLElement>>('topbar');

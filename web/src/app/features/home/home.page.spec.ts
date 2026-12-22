@@ -5,6 +5,8 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { CatalogTrack } from '../../core/api/catalog.service';
 import { PlaylistDetail, PlaylistItem, Transition } from '../../core/api/playlist.service';
+import { AccessService } from '../../core/access.service';
+import { FakeAccessService } from '../../core/access.service.fake';
 import { AudioPlayerService } from '../../core/audio-player.service';
 import { FakeAudioPlayerService } from '../../core/audio-player.service.fake';
 import { CurrentPlaylistService } from '../../core/current-playlist.service';
@@ -63,7 +65,9 @@ describe('HomePage', () => {
   const VIB = { ...FAKE_PLAYLIST, id: 'vib', name: 'Vib', track_count: 3 };
 
   /** Affiche l'accueil ; la session, les couleurs et les analyses en attente sont demandées. */
-  function render(): ComponentFixture<HomePage> {
+  function render(demo = false): ComponentFixture<HomePage> {
+    const access = new FakeAccessService();
+    access.demo.set(demo);
     currentPlaylist = new FakeCurrentPlaylistService();
     player = new FakeAudioPlayerService();
     TestBed.configureTestingModule({
@@ -74,6 +78,7 @@ describe('HomePage', () => {
         provideHttpClientTesting(),
         { provide: CurrentPlaylistService, useValue: currentPlaylist },
         { provide: AudioPlayerService, useValue: player },
+        { provide: AccessService, useValue: access },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -158,6 +163,22 @@ describe('HomePage', () => {
     all(fixture, 'jump')[0].click(); // la rayure amène son morceau sous le bras
     fixture.detectChanges();
     expect(all(fixture, 'now')[0].textContent).toContain('2. Morceau 2');
+  });
+
+  it('dans la démo, propose les morceaux plutôt que l’Explorer, qui n’y tourne pas', () => {
+    for (const [demo, shown, hidden] of [
+      [true, 'home-catalog', 'home-explore'],
+      [false, 'home-explore', 'home-catalog'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const fixture = render(demo);
+      currentPlaylist.sets.set([VIB]);
+      currentPlaylist.select('vib');
+      connect(fixture);
+      flushSet(fixture, 'vib', [item(1, false), item(2, false)]);
+      expect(all(fixture, shown).length).toBe(1);
+      expect(all(fixture, hidden).length).toBe(0);
+    }
   });
 
   it('choisir un autre disque en fait le set en cours', () => {

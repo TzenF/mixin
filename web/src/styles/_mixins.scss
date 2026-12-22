@@ -230,6 +230,15 @@
   border-top: t.$border-width solid var(--color-border);
 }
 
+/// Capture de l'appli dans une page de texte : jamais plus large que l'image, sinon elle serait floue.
+@mixin screenshot {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: t.$border-width solid var(--color-border);
+  border-radius: t.$radius-card;
+}
+
 /// Petit bouton allumé (★ favori, ▶ en cours) : pastille cyan, texte foncé (jamais de texte clair sur le cyan).
 @mixin icon-button-on {
   border-color: var(--color-accent);

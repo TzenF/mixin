@@ -117,7 +117,7 @@ make down          # stop
 make backup        # database backup (make restore FILE=… to put it back)
 ```
 
-See the demo locally: "Essayer la démo" button on the sign-in page. Regenerate its data after changing the set or
+See the demo locally: "Try the demo" button on the home page. Regenerate its data after changing the set or
 the rule: `make showcase-static`.
 
 ## Licence

@@ -3,6 +3,26 @@
 
   <div class="choices">
     <section>
+      <button
+        #demoButton
+        type="button"
+        class="accent"
+        [disabled]="demo.starting()"
+        (click)="demo.start()"
+        data-testid="login-demo"
+      >
+        {{ demo.starting() ? 'Ouverture…' : 'Essayer la démo' }}
+      </button>
+      <p class="hint">
+        Un set réel, modifiable librement, sans compte. Tout repart de zéro au rechargement de la
+        page.
+      </p>
+      @if (demo.failed()) {
+        <p class="error" role="alert" data-testid="login-error">{{ demoError }}</p>
+      }
+    </section>
+
+    <section>
       @if (showcase()) {
         <button type="button" class="secondary" (click)="showLocked()" data-testid="login-me">
           Moi
@@ -18,26 +38,6 @@
           Ce compte est réservé à l'auteur et ne fonctionne que sur son ordinateur. La démo donne
           accès aux mêmes outils de préparation.
         </p>
-      }
-    </section>
-
-    <section>
-      <button
-        #demo
-        type="button"
-        class="accent"
-        [disabled]="starting()"
-        (click)="startDemo()"
-        data-testid="login-demo"
-      >
-        {{ starting() ? 'Ouverture…' : 'Essayer la démo' }}
-      </button>
-      <p class="hint">
-        Un set réel, modifiable librement, sans compte. Tout repart de zéro au rechargement de la
-        page.
-      </p>
-      @if (error(); as message) {
-        <p class="error" role="alert" data-testid="login-error">{{ message }}</p>
       }
     </section>
   </div>

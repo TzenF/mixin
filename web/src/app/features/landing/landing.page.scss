@@ -10,6 +10,14 @@ main {
   font-size: t.$font-size-lg;
 }
 
+img {
+  @include m.screenshot;
+}
+
+.error {
+  @include m.text-danger;
+}
+
 .toolbar {
   @include m.toolbar;
 }

@@ -6,7 +6,8 @@ import { provideRouter } from '@angular/router';
 import { Me } from '../../core/api/auth.service';
 import { AccessService } from '../../core/access.service';
 import { FakeAccessService } from '../../core/access.service.fake';
-import { AccountMenuComponent, RELOAD_HOME } from './account-menu.component';
+import { RELOAD_HOME } from '../../core/reload-home';
+import { AccountMenuComponent } from './account-menu.component';
 
 const ME: Me = { id: 'u', display_name: 'Katia', spotify_connected: true, demo: false };
 
@@ -76,10 +77,18 @@ describe('AccountMenuComponent', () => {
     expect(byTestId(fixture, 'account-status')?.getAttribute('href')).toBe('/status');
   });
 
+  it('en ligne, propose la démo plutôt qu’une connexion', async () => {
+    access.showcase.set(true);
+    const fixture = await renderOpen(null);
+
+    expect(byTestId(fixture, 'account-login')?.textContent).toContain('Essayer la démo');
+  });
+
   it('mène à la page de connexion, sans déconnexion, quand personne n’est connecté', async () => {
     const fixture = await renderOpen(null);
 
     expect(byTestId(fixture, 'account-login')?.getAttribute('href')).toBe('/connexion');
+    expect(byTestId(fixture, 'account-login')?.textContent).toContain('Se connecter');
     expect(byTestId(fixture, 'account-about')?.getAttribute('href')).toBe('/a-propos');
     expect(byTestId(fixture, 'account-soon')).toBeNull();
     expect(byTestId(fixture, 'logout')).toBeNull();

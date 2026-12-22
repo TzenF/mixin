@@ -119,14 +119,22 @@
           <a class="button accent" [routerLink]="['/playlists', s.id]" data-testid="resume-link"
             >Reprendre mon set</a
           >
-          <a class="button secondary" routerLink="/explore" data-testid="home-explore">Explorer</a>
+          @if (limited()) {
+            <a class="button secondary" routerLink="/catalog" data-testid="home-catalog"
+              >Morceaux</a
+            >
+          } @else {
+            <a class="button secondary" routerLink="/explore" data-testid="home-explore"
+              >Explorer</a
+            >
+          }
         </p>
       </div>
     </section>
   }
 
   @if (failed()) {
-    <p class="error below" data-testid="set-error">
+    <p class="error below" role="alert" data-testid="set-error">
       Ce set n'a pas pu être chargé. Choisis-en un autre, ou recharge la page.
     </p>
   }
