@@ -63,7 +63,7 @@
         </form>
       }
       @if (error(); as message) {
-        <span class="error" data-testid="rating-error">{{ message }}</span>
+        <span class="error" role="alert" data-testid="rating-error">{{ message }}</span>
       }
     </span>
   } @else if (current(); as mine) {

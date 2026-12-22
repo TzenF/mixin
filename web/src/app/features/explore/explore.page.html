@@ -26,7 +26,7 @@
       >
     }
     @case ('error') {
-      <p class="error" data-testid="error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="error">{{ errorMessage() }}</p>
       <button type="button" (click)="load()">Réessayer</button>
     }
   }
@@ -48,7 +48,7 @@
       </button>
     </form>
     @if (addError(); as message) {
-      <p class="error" data-testid="add-error">{{ message }}</p>
+      <p class="error" role="alert" data-testid="add-error">{{ message }}</p>
     }
 
     <nav class="sources" aria-label="Sources" data-testid="sources">

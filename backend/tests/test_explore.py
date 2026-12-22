@@ -364,6 +364,11 @@ def test_unanalysed_tracks_stay_in_their_source_until_analysis_is_requested(
         == 404
     )
 
+    # Ouvert par son identifiant, il existe : sinon sa correction et la recherche de sa vidéo échouent.
+    assert logged_in_client.get(f"/tracks/{track_id}").json()["analysis_status"] == "not_requested"
+    corrected = logged_in_client.patch(f"/tracks/{track_id}/correction", json={"bpm": 124})
+    assert (corrected.status_code, corrected.json()["bpm"]) == (200, 124.0)
+
     assert logged_in_client.post(f"/tracks/{track_id}/analysis").status_code == 202  # bouton « Analyser »
     assert _statuses(test_prefix) == {"top": "pending"}
     assert titles() == [f"{test_prefix} top"]  # entré au catalogue

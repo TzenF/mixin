@@ -20,7 +20,7 @@
       >
     }
     @case ('error') {
-      <p class="error" data-testid="error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="error">{{ errorMessage() }}</p>
       <button type="button" (click)="load()">Réessayer</button>
     }
   }

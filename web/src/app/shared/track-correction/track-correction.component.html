@@ -44,7 +44,7 @@
       </button>
     }
     @if (error(); as message) {
-      <span class="error" data-testid="correction-error">{{ message }}</span>
+      <span class="error" role="alert" data-testid="correction-error">{{ message }}</span>
     }
   </form>
 } @else {

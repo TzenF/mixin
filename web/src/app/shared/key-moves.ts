@@ -7,7 +7,7 @@ export const KEY_MOVE_LABELS: Record<KeyMove, string> = {
   adjacent: 'Tonalité voisine',
   relative: 'Relative (mineur ↔ majeur)',
   diagonal: 'Diagonale (±1 et mineur ↔ majeur)',
-  energy_shift: "Saut de 2 (montée d'énergie)",
+  energy_shift: 'Saut de 2 crans',
 };
 
 /** Écart de BPM signé, pour l'affichage : « +1,2 % », « −3,0 % », « 0,0 % ». */

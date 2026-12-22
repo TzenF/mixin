@@ -3,7 +3,7 @@
     <p class="hint">Recherche des places…</p>
   }
   @case ('error') {
-    <p class="error" data-testid="placement-error">{{ errorMessage() }}</p>
+    <p class="error" role="alert" data-testid="placement-error">{{ errorMessage() }}</p>
   }
   @case ('ready') {
     @if (rows().length === 0) {

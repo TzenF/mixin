@@ -137,7 +137,7 @@ async def test_first_export_creates_a_playlist_in_order_and_skips_tracks_not_on_
     assert (result.created, result.exported, result.skipped) == (True, 2, 1)
     assert spotify.playlists[result.external_playlist_id] == [f"{test_prefix}-spB", f"{test_prefix}-spA"]
     name, description = spotify.descriptions[result.external_playlist_id]
-    assert name == f"{test_prefix} Set" and description.startswith("Exportée depuis DJ Platform le ")
+    assert name == f"{test_prefix} Set" and description.startswith("Exportée depuis Mixin le ")
     assert result.url == f"https://open.spotify.com/playlist/{result.external_playlist_id}"
 
 

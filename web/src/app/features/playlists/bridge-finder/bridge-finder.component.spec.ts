@@ -151,7 +151,7 @@ describe('BridgeFinderComponent', () => {
 
     const text = all(fixture, 'path')[0].textContent ?? '';
     expect(text).toContain('Premier');
-    expect(text).toContain("Saut de 2 (montée d'énergie)");
+    expect(text).toContain('Saut de 2 crans');
     expect(text).toContain('déjà dans le set'); // « Second »
     all(fixture, 'insert-path')[0].click();
     const insert = http.expectOne('/api/playlists/set/items/batch');

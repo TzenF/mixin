@@ -24,7 +24,6 @@ SCOPES = [
     "playlist-read-private",
     "playlist-read-collaborative",
     "playlist-modify-private",
-    "user-library-read",
 ]
 # Marge de sécurité : un jeton qui expire dans moins d'une minute est considéré comme expiré.
 EXPIRY_MARGIN = timedelta(seconds=60)

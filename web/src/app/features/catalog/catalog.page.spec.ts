@@ -375,6 +375,38 @@ describe('CatalogPage', () => {
     expect(Array.from(buttons).map((b) => b.disabled)).toEqual([false, false]);
   });
 
+  it('relance une analyse sans résultat, et remet son statut si la demande échoue', async () => {
+    setup();
+    const fixture = await render({
+      total: 3,
+      items: [
+        ALPHA,
+        { ...PENDING, id: 'f', analysis_status: 'failed' },
+        { ...PENDING, id: 'n', analysis_status: 'no_preview' },
+      ],
+    });
+    const root = fixture.nativeElement as HTMLElement;
+    const retry = () => root.querySelectorAll<HTMLButtonElement>('[data-testid="retry-analysis"]');
+    const badges = () =>
+      Array.from(root.querySelectorAll('[data-testid="status-badge"]')).map((b) =>
+        b.textContent?.trim(),
+      );
+    expect(retry().length).toBe(2);
+
+    retry()[0].click();
+    http.expectOne('/api/tracks/f/analysis').flush({ job_id: 'analyze:f' });
+    await fixture.whenStable();
+    expect(badges()).toEqual(['Analysé', 'En attente', "Pas d'extrait"]);
+
+    retry()[0].click();
+    http
+      .expectOne('/api/tracks/n/analysis')
+      .flush({ detail: 'File indisponible' }, { status: 503, statusText: '' });
+    await fixture.whenStable();
+    expect(badges()).toEqual(['Analysé', 'En attente', "Pas d'extrait"]);
+    expect(byTestId(fixture, 'correction-error')?.textContent).toContain('File indisponible');
+  });
+
   it('signale quand aucun morceau ne correspond', async () => {
     setup();
     const fixture = await render({ total: 0, items: [] });

@@ -29,7 +29,7 @@
   </app-hero>
 
   @if (actionError(); as message) {
-    <p class="error" data-testid="action-error">{{ message }}</p>
+    <p class="error" role="alert" data-testid="action-error">{{ message }}</p>
   }
 
   @switch (state().kind) {
@@ -43,7 +43,7 @@
       >
     }
     @case ('error') {
-      <p class="error" data-testid="error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="error">{{ errorMessage() }}</p>
       <button type="button" (click)="load()">Réessayer</button>
     }
   }

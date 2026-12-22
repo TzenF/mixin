@@ -55,7 +55,7 @@
     }
   </form>
   @if (saveError(); as message) {
-    <p class="error" data-testid="settings-error">{{ message }}</p>
+    <p class="error" role="alert" data-testid="settings-error">{{ message }}</p>
   }
 
   @switch (cut().kind) {
@@ -63,7 +63,7 @@
       <p class="hint">Calcul…</p>
     }
     @case ('error') {
-      <p class="error" data-testid="cut-error">{{ cutError() }}</p>
+      <p class="error" role="alert" data-testid="cut-error">{{ cutError() }}</p>
     }
   }
   @if (proposal(); as p) {

@@ -11,7 +11,7 @@
       </li>
     </ul>
   } @else if (errorMessage(); as message) {
-    <p class="error" data-testid="error">{{ message }}</p>
+    <p class="error" role="alert" data-testid="error">{{ message }}</p>
   } @else {
     <p data-testid="loading">Vérification…</p>
   }

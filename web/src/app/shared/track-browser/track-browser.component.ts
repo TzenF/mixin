@@ -307,13 +307,13 @@ export class TrackBrowserComponent implements OnInit {
     });
   }
 
-  /** Demande l'analyse d'un morceau non analysé (Explorer) : sa ligne passe « En attente ». */
+  /** Demande l'analyse d'un morceau, ou la relance si elle n'a rien donné : sa ligne passe « En attente ». */
   protected requestAnalysis(track: CatalogTrack): void {
     this.correctionError.set(null);
     this.updateTrack(track.id, { analysis_status: 'pending' });
     this.catalog.requestAnalysis(track.id).subscribe({
       error: (err: HttpErrorResponse) => {
-        this.updateTrack(track.id, { analysis_status: 'not_requested' });
+        this.updateTrack(track.id, { analysis_status: track.analysis_status });
         this.correctionError.set(apiErrorMessage(err, "Impossible de demander l'analyse."));
       },
     });

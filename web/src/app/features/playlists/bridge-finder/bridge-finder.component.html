@@ -14,7 +14,7 @@
     <p class="hint">Recherche…</p>
   }
   @case ('error') {
-    <p class="error" data-testid="bridges-error">{{ errorMessage() }}</p>
+    <p class="error" role="alert" data-testid="bridges-error">{{ errorMessage() }}</p>
   }
   @case ('ready') {
     @if (rows().length === 0) {
@@ -31,7 +31,7 @@
           <p class="hint">Recherche d'un chemin…</p>
         }
         @case ('error') {
-          <p class="error" data-testid="path-error">{{ pathError() }}</p>
+          <p class="error" role="alert" data-testid="path-error">{{ pathError() }}</p>
         }
         @case ('ready') {
           @if (pathRows().length === 0) {

@@ -379,9 +379,9 @@ async def request_analysis(
     queue: Annotated[TaskQueue, Depends(get_queue)],
     _user_id: CurrentUser,
 ) -> AnalysisRequested:
-    """Demande l'analyse audio d'un morceau (« non analysé » passe en attente) ; faite par le worker."""
+    """Demande l'analyse audio d'un morceau, ou la relance si elle n'a rien donné ; faite par le worker."""
     await _ensure_exists(tracks, track_id)
-    await tracks.request_analysis([track_id])
+    await tracks.request_analysis([track_id], retry=True)
     return AnalysisRequested(job_id=await queue.enqueue_analysis(str(track_id)))
 
 

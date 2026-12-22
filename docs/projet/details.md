@@ -37,7 +37,8 @@ Ce qui ne se voit pas au premier coup d'œil, mais a été pensé exprès. Chaqu
 ## Des mesures plutôt que des suppositions
 
 - **Le bouton « inverser majeur/mineur »** existe parce que les tests de faisabilité ont montré l'erreur typique
-  d'Essentia : tonique juste 9 fois sur 9, mais mode parfois inversé. Un clic corrige le cas le plus fréquent.
+  d'Essentia : sur 9 morceaux vérifiés, tonique juste 9 fois, mais mode (majeur ou mineur) confirmé 6 fois seulement.
+  Un clic corrige le cas le plus fréquent.
 - **Une correction n'écrase jamais la mesure** : chaque source garde sa ligne, et la valeur affichée est choisie à
   la lecture. Annuler sa correction rend la mesure d'origine.
 - **L'audio n'est jamais gardé** : l'extrait de 30 s est analysé puis supprimé, seuls les chiffres restent.

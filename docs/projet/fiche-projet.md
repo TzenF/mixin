@@ -41,7 +41,7 @@ Tout le projet, de l'idée à la mise en ligne :
 |---|---|
 | Règle d'enchaînement **en SQL** (`transition`, `transition_score`) | Un seul endroit où elle est écrite ; l'API, les suggestions et la démo l'appellent toutes |
 | BPM et tonalité : **une ligne par source**, jamais écrasée | La valeur affichée est choisie à la lecture : correction perso, puis correction commune, puis mesure |
-| **Essentia** sur l'extrait Deezer de 30 s, retrouvé par ISRC | Meilleur résultat mesuré : tonique juste 9 fois sur 9 ; le service concurrent couvrait 59 % des morceaux |
+| **Essentia** sur l'extrait Deezer de 30 s, retrouvé par ISRC | Meilleur résultat mesuré : sur 9 morceaux vérifiés, tonique juste 9 fois et tonalité complète (majeur ou mineur compris) confirmée 6 fois ; le service concurrent couvrait 59 % des morceaux |
 | **Audio jamais stocké** | L'extrait est analysé puis supprimé : seuls les chiffres restent |
 | Couches `api → services → domain ← adapters` | La logique métier se teste sans base ni réseau ; le SQL ne vit que dans `adapters` |
 | Angular en signals, composants standalone | Choix d'apprentissage ; structure stricte |

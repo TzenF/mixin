@@ -56,6 +56,7 @@ class TrackAnalyzer:
     async def analyze(self, track_id: UUID) -> str:
         """Analyse le morceau et renvoie son statut : done, no_preview, failed (ou not_found).
 
+        Une nouvelle analyse sans résultat garde la mesure précédente, et le morceau reste « done ».
         Lève DeezerUnavailableError si Deezer ne répond pas : le morceau reste « pending » et la tâche
         peut être relancée.
         """
@@ -69,7 +70,7 @@ class TrackAnalyzer:
         if found is not None:
             await tracks.add_external_id(track_id, "deezer", found.deezer_id)
         if found is None or found.preview_url is None:
-            await tracks.set_analysis_status(track_id, "no_preview")
+            await tracks.set_analysis_failure(track_id, "no_preview")
             return "no_preview"
 
         try:
@@ -83,13 +84,13 @@ class TrackAnalyzer:
             raise
         except Exception:
             log.exception("Analyse impossible pour %s", track_id)
-            await tracks.set_analysis_status(track_id, "failed")
+            await tracks.set_analysis_failure(track_id, "failed")
             return "failed"
         return "done"
 
     async def mark_failed(self, track_id: UUID) -> None:
         """Note l'échec définitif de l'analyse (par exemple, Deezer toujours indisponible)."""
-        await TrackRepository(self._db).set_analysis_status(track_id, "failed")
+        await TrackRepository(self._db).set_analysis_failure(track_id, "failed")
 
     async def _measure(self, preview_url: str) -> AudioFeatures:
         """Télécharge l'extrait dans un dossier temporaire, l'analyse, puis le supprime."""

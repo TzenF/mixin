@@ -197,8 +197,9 @@ WHERE {_MINE_SQL}
   AND (%(key_num)s::smallint IS NULL
        OR (f.camelot_num = %(key_num)s::smallint AND f.camelot_letter::text = %(key_letter)s::text))
   AND (%(status)s::analysis_status IS NULL OR t.analysis_status = %(status)s::analysis_status)
-  -- Analyse pas demandée (tops de l'Explorer) : visible seulement dans la vue de sa source.
-  AND (%(source_id)s::uuid IS NOT NULL OR t.analysis_status <> 'not_requested')
+  -- Analyse pas demandée (tops de l'Explorer) : visible dans la vue de sa source, ou par son identifiant.
+  AND (%(source_id)s::uuid IS NOT NULL OR %(track_id)s::uuid IS NOT NULL
+       OR t.analysis_status <> 'not_requested')
 """
 
 # Colonnes d'un CatalogRow, pour un morceau `t` joint à effective_features `f` (catalogue, playlists).
@@ -252,14 +253,31 @@ class TrackRepository:
             {"id": track_id, "status": status},
         )
 
-    async def request_analysis(self, track_ids: list[UUID]) -> list[UUID]:
-        """Passe en attente ceux dont l'analyse n'était pas demandée ; renvoie ceux-là, dans l'ordre."""
+    async def set_analysis_failure(self, track_id: UUID, status: str) -> None:
+        """Note une analyse sans résultat (no_preview, failed) ; un morceau déjà mesuré reste done."""
+        await self._db.fetch_one(
+            """UPDATE track SET analysis_status = CASE
+                   WHEN EXISTS (SELECT 1 FROM track_analysis a
+                                WHERE a.track_id = track.id AND a.source = 'essentia') THEN 'done'
+                   ELSE %(status)s END::analysis_status
+               WHERE id = %(id)s""",
+            {"id": track_id, "status": status},
+        )
+
+    async def request_analysis(self, track_ids: list[UUID], *, retry: bool = False) -> list[UUID]:
+        """Passe en attente ceux dont l'analyse n'était pas demandée ; renvoie ceux-là, dans l'ordre.
+
+        `retry` : aussi ceux dont l'analyse n'a rien donné (demande explicite de l'utilisateur).
+        """
         if not track_ids:
             return []
         rows = await self._db.fetch_all(
             """UPDATE track SET analysis_status = 'pending'
-               WHERE id = ANY(%(ids)s::uuid[]) AND analysis_status = 'not_requested' RETURNING id""",
-            {"ids": track_ids},
+               WHERE id = ANY(%(ids)s::uuid[])
+                 AND (analysis_status = 'not_requested'
+                      OR (%(retry)s AND analysis_status IN ('failed', 'no_preview')))
+               RETURNING id""",
+            {"ids": track_ids, "retry": retry},
         )
         changed = {r["id"] for r in rows}  # PostgreSQL les renvoie dans n'importe quel ordre
         return [track_id for track_id in dict.fromkeys(track_ids) if track_id in changed]

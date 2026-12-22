@@ -43,7 +43,7 @@ The whole project, from idea to release:
 |---|---|
 | Mixing rule **in SQL** (`transition`, `transition_score`) | Written in one place only; the API, the suggestions and the demo all call it |
 | BPM and key: **one row per source**, never overwritten | The value shown is picked when read: own correction, then shared correction, then measurement |
-| **Essentia** on the 30-second Deezer preview, found by ISRC | Best measured result: root note right 9 times out of 9; the competing service covered 59 % of tracks |
+| **Essentia** on the 30-second Deezer preview, found by ISRC | Best measured result: on 9 checked tracks, root note right 9 times and full key (major or minor included) confirmed 6 times; the competing service covered 59 % of tracks |
 | **Audio never stored** | The preview is analysed then deleted: only the numbers remain |
 | Layers `api → services → domain ← adapters` | Business logic is tested without a database or network; SQL only lives in `adapters` |
 | Angular with signals and standalone components | A learning choice; strict structure |

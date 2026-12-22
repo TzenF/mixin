@@ -35,8 +35,9 @@ What is not obvious at first glance, but was designed on purpose. Each point nam
 
 ## Measurements rather than assumptions
 
-- **The "swap major/minor" button** exists because the feasibility tests showed Essentia's typical error: root
-  note right 9 times out of 9, but mode sometimes swapped. One click fixes the most common case.
+- **The "swap major/minor" button** exists because the feasibility tests showed Essentia's typical error: on 9
+  checked tracks, the root note was right 9 times but the mode (major or minor) confirmed only 6 times. One click
+  fixes the most common case.
 - **A correction never overwrites the measurement**: each source keeps its row, and the value shown is picked when
   read. Removing a correction brings back the original measurement.
 - **Audio is never kept**: the 30-second preview is analysed then deleted, only the numbers remain.

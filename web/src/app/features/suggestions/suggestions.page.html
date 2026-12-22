@@ -51,10 +51,10 @@
       >
     }
     @case ('not_found') {
-      <p class="error" data-testid="not-found">Ce morceau n'existe pas.</p>
+      <p class="error" role="alert" data-testid="not-found">Ce morceau n'existe pas.</p>
     }
     @case ('error') {
-      <p class="error" data-testid="error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="error">{{ errorMessage() }}</p>
       <button type="button" (click)="load()">Réessayer</button>
     }
   }

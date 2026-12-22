@@ -57,7 +57,7 @@ class PlaylistExporter:
             await self._provider.replace_playlist_items(access_token, external_id, track_ids)
             created = False
         else:
-            description = f"Exportée depuis DJ Platform le {datetime.now(UTC):%d/%m/%Y}"
+            description = f"Exportée depuis Mixin le {datetime.now(UTC):%d/%m/%Y}"
             external_id = await self._provider.create_playlist(
                 access_token, playlist.name, description, track_ids
             )

@@ -98,14 +98,14 @@
   }
 
   @if (insertError(); as message) {
-    <p class="error" data-testid="insert-error">{{ message }}</p>
+    <p class="error" role="alert" data-testid="insert-error">{{ message }}</p>
   }
   @switch (state().kind) {
     @case ('loading') {
       <p class="hint">Recherche…</p>
     }
     @case ('error') {
-      <p class="error" data-testid="panel-error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="panel-error">{{ errorMessage() }}</p>
     }
   }
   @if (results(); as r) {

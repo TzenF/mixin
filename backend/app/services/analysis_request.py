@@ -1,6 +1,6 @@
-"""Demander l'analyse de morceaux : seul chemin de « non analysé » (not_requested) vers « en attente ».
+"""Demander l'analyse de morceaux « non analysés » (not_requested), qui passent « en attente ».
 
-Utilisé par le bouton « Analyser », l'import de playlists, les sources automatiques de l'Explorer et l'ajout
+Utilisé par l'import de playlists, les sources automatiques de l'Explorer et l'ajout
 d'un morceau à une playlist ou aux favoris. À appeler après la validation (commit) : sinon le worker pourrait
 chercher un morceau pas encore visible.
 """

@@ -160,6 +160,33 @@ async def test_deezer_down_leaves_the_track_pending(db: Database, test_prefix: s
     assert await _status(db, track_id) == "pending"
 
 
+async def test_a_failed_reanalysis_keeps_the_previous_measure(db: Database, test_prefix: str) -> None:
+    track_id = await _track(db, test_prefix)
+    known = FakeDeezer({test_prefix: DeezerTrack("1", "https://cdn/x.mp3")})
+    await TrackAnalyzer(db, known, FakeEssentia(FEATURES)).analyze(track_id)
+
+    without_preview = TrackAnalyzer(db, FakeDeezer(), FakeEssentia(FEATURES))
+    assert await without_preview.analyze(track_id) == "no_preview"
+    assert await _status(db, track_id) == "done"
+    assert await TrackAnalyzer(db, known, FakeEssentia(None)).analyze(track_id) == "failed"
+    assert await _status(db, track_id) == "done"
+    await without_preview.mark_failed(track_id)
+    assert await _status(db, track_id) == "done"
+    assert len(await _essentia_rows(db, track_id)) == 1
+
+
+async def test_only_an_explicit_request_retries_a_failed_analysis(db: Database, test_prefix: str) -> None:
+    failed, no_preview, done = [await _track(db, f"{test_prefix}{i}") for i in range(3)]
+    repo = TrackRepository(db)
+    await repo.set_analysis_status(failed, "failed")
+    await repo.set_analysis_status(no_preview, "no_preview")
+    await repo.set_analysis_status(done, "done")
+
+    assert await repo.request_analysis([failed, no_preview, done]) == []  # import, favori, ajout au set
+    assert await repo.request_analysis([failed, no_preview, done], retry=True) == [failed, no_preview]
+    assert [await _status(db, t) for t in (failed, no_preview, done)] == ["pending", "pending", "done"]
+
+
 async def test_unknown_track(db: Database) -> None:
     analyzer = TrackAnalyzer(db, FakeDeezer(), FakeEssentia(FEATURES))
     assert await analyzer.analyze(uuid.uuid4()) == "not_found"

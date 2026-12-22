@@ -6,7 +6,7 @@
   </app-hero>
 
   @if (loginError; as message) {
-    <p class="error" data-testid="login-error">{{ message }}</p>
+    <p class="error" role="alert" data-testid="login-error">{{ message }}</p>
   }
 
   @switch (state().kind) {
@@ -18,7 +18,7 @@
       <a class="button accent" [href]="loginUrl" data-testid="connect-spotify">Connecter Spotify</a>
     }
     @case ('error') {
-      <p class="error" data-testid="error">{{ errorMessage() }}</p>
+      <p class="error" role="alert" data-testid="error">{{ errorMessage() }}</p>
       <button type="button" (click)="load()">Réessayer</button>
     }
   }
@@ -84,7 +84,7 @@
               {{ o.skipped }} ignorés · {{ o.queued }} mis en file d'analyse
             </p>
           } @else if (importErrorOf(playlist.id); as message) {
-            <p class="error" data-testid="import-error">{{ message }}</p>
+            <p class="error" role="alert" data-testid="import-error">{{ message }}</p>
           }
         </li>
       } @empty {

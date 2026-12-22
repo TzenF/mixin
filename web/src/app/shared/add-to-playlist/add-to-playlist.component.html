@@ -9,5 +9,5 @@
   {{ added() ? '✓ Ajouté' : adding() ? 'Ajout…' : '+ Ajouter' }}
 </button>
 @if (error(); as message) {
-  <span class="error" data-testid="add-error">{{ message }}</span>
+  <span class="error" role="alert" data-testid="add-error">{{ message }}</span>
 }
