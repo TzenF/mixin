@@ -94,7 +94,8 @@ vérifiée. Lecture des textes officiels, pas un avis juridique.
 
 **B. YouTube pour l'écoute, puis vitrine (choisie, à faire en premier)** : plan complet, décisions de l'autrice et
 lots dans **`docs/plan-youtube-vitrine.md`**. En local, seule l'écoute change ; en ligne, un set, une réserve et YouTube,
-sans Deezer ni Spotify. Un site statique est écarté : il obligerait à réécrire en TypeScript les règles écrites en SQL.
+sans Deezer ni Spotify. Un site statique était d'abord écarté, car il obligeait à réécrire en TypeScript les règles
+écrites en SQL. **Retenu finalement le 15/12/2026** : les enchaînements sont calculés d'avance par le SQL (`make showcase-static`).
 
 **C. Ouvrir Mixin à tous (plus tard, après B)** : chacun importe et analyse sa musique.
 - Import par fichier CSV (Tidal et autres, par un outil d'export) : sans API, mais n'apporte ni le son ni, sans doute,

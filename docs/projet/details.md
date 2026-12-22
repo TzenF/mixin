@@ -56,7 +56,8 @@ Ce qui ne se voit pas au premier coup d'œil, mais a été pensé exprès. Chaqu
   ne peut pas mentir sur ce que fait l'application.
 - **Ce qui manque reste visible, grisé, avec sa vraie raison** (juridique ou « version locale »), et l'Explorer
   comme l'import Spotify ont une page d'aperçu avec une capture réelle.
-- **Le set de démonstration a été mesuré sur des fichiers audio personnels**, pas sur un service de streaming.
+- **Le tempo et la tonalité de la démo sont relevés dans Rekordbox**, sur des fichiers audio personnels, pas sur un
+  service de streaming.
 
 ## Le code
 

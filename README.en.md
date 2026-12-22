@@ -36,7 +36,8 @@ The working documentation in `docs/` (decisions, pitfalls, design rules) is in F
 - **Catalogue**: filters by BPM, key, favourites, and "mixes with my set". Key map.
 - **Listening** through YouTube, without leaving the page; the video follows from page to page.
 - **Local version only**: Spotify import and export, audio analysis (Essentia), Explorer (Deezer charts and
-  editorial playlists analysed every day), manual corrections, transition ratings.
+  editorial playlists analysed every day), manual corrections, transition ratings, bridges, suggested order and tracks
+  to remove.
 
 ## The online demo
 
@@ -49,7 +50,8 @@ A static site on GitHub Pages, with no server and no database:
   content, and the Spotify API is limited to five accounts registered by hand; other features simply need the
   server.
 
-The tempo and key of the demo set were measured on the author's own audio files, not on a streaming service.
+The tempo and key of the demo tracks were read in Rekordbox, on the author's own audio files: they come neither from
+Mixin's analysis nor from a streaming service.
 
 ## Tech stack
 
@@ -71,9 +73,10 @@ docs/       decisions          architecture, design rules, pitfalls, roadmap (in
 spikes/     feasibility        measurements that guided the choices (BPM, key, energy)
 ```
 
-The back end follows layers that only depend on the ones below: `api` (HTTP routes) → `services` (use cases) →
-`domain` (pure logic, testable without a database or network) ← `adapters` (PostgreSQL, Redis, Spotify, Deezer,
-YouTube). SQL only lives in `adapters`.
+The back end follows layers: `api` (HTTP routes) → `services` (use cases) → `domain` (pure logic). `domain` imports
+neither database nor network and is tested on its own. The mixing rule is in SQL and is tested on a real PostgreSQL
+database. `services` calls the `adapters` (PostgreSQL, Redis, Spotify, Deezer, YouTube) directly, with no interface as
+long as there is only one per need. SQL queries only live in `adapters`.
 
 A few data model choices ([`db/migrations/`](db/migrations/)):
 

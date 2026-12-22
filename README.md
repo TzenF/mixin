@@ -34,7 +34,8 @@ audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'u
 - **Catalogue** : filtres par BPM, tonalité, favoris, et « s'enchaîne avec mon set ». Carte des tonalités.
 - **Écoute** par YouTube, sans quitter la page ; la vidéo suit d'une page à l'autre.
 - **Version locale seulement** : import et export Spotify, analyse audio (Essentia), Explorer (tops et playlists
-  éditoriales Deezer analysés chaque jour), corrections manuelles, notes des transitions.
+  éditoriales Deezer analysés chaque jour), corrections manuelles, notes des transitions, ponts, ordre proposé et
+  morceaux à retirer.
 
 ## La démo en ligne
 
@@ -48,8 +49,8 @@ Un site statique sur GitHub Pages, sans serveur ni base de données :
   d'analyser leur contenu, et l'API Spotify est limitée à cinq comptes déclarés à la main ; d'autres fonctions
   ont simplement besoin du serveur.
 
-Le tempo et la tonalité du set de démonstration ont été mesurés sur les fichiers audio de l'auteur, pas sur un
-service de streaming.
+Le tempo et la tonalité des morceaux de la démo ont été relevés dans Rekordbox, sur les fichiers audio de l'auteur :
+ils ne viennent ni de l'analyse de Mixin, ni d'un service de streaming.
 
 ## Pile technique
 
@@ -71,9 +72,10 @@ docs/       décisions          architecture, charte, pièges, feuille de route
 spikes/     faisabilité        mesures qui ont guidé les choix (BPM, tonalité, énergie)
 ```
 
-Le backend suit des couches qui ne dépendent que de celles en dessous : `api` (routes HTTP) → `services` (cas
-d'usage) → `domain` (logique pure, testable sans base ni réseau) ← `adapters` (PostgreSQL, Redis, Spotify,
-Deezer, YouTube). Le SQL ne vit que dans `adapters`.
+Le backend suit des couches : `api` (routes HTTP) → `services` (cas d'usage) → `domain` (logique pure). `domain`
+n'importe ni base ni réseau et se teste seul. La règle d'enchaînement est en SQL et se teste sur une vraie base
+PostgreSQL. `services` appelle directement les `adapters` (PostgreSQL, Redis, Spotify, Deezer, YouTube), sans interface
+tant qu'il n'y en a qu'un par besoin. Les requêtes SQL ne vivent que dans `adapters`.
 
 Quelques choix du modèle de données ([`db/migrations/`](db/migrations/)) :
 

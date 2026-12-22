@@ -14,14 +14,15 @@ tempo (BPM) et la tonalité (roue de Camelot), et montre la qualité de chaque t
 | Période | octobre à décembre 2026, 15 à 20 h par semaine |
 | Équipe | une personne : conception, développement, tests, design |
 | Pile | Angular 22, Python 3.13 / FastAPI, PostgreSQL, Redis, Essentia, Docker |
-| Volume | 131 commits, 16 migrations SQL, 318 tests back et 280 tests front, CI à chaque push |
+| Contrôles | tests back et front, lint et build à chaque push (CI) |
 
 ## Contexte
 
 Préparer un set, c'est chercher un ordre où chaque morceau s'enchaîne avec le suivant sans rupture de tempo ni de
 tonalité. Les outils existants (Mixgraph, Rekordbox) donnent des chiffres par morceau, mais pas de vue d'ensemble
-du set, et leurs tonalités ne sont pas toujours justes. L'auteur du projet est DJ et s'en sert pour ses
-propres sets : chaque fonction a été jugée à l'usage.
+du set, et les tonalités publiées en ligne ne sont pas toujours justes (un exemple dans
+`spikes/README.md`). L'auteur du projet est DJ et s'en sert pour ses propres sets : chaque fonction a été jugée à
+l'usage.
 
 ## Rôle
 
@@ -43,7 +44,7 @@ Tout le projet, de l'idée à la mise en ligne :
 | BPM et tonalité : **une ligne par source**, jamais écrasée | La valeur affichée est choisie à la lecture : correction perso, puis correction commune, puis mesure |
 | **Essentia** sur l'extrait Deezer de 30 s, retrouvé par ISRC | Meilleur résultat mesuré : sur 9 morceaux vérifiés, tonique juste 9 fois et tonalité complète (majeur ou mineur compris) confirmée 6 fois ; le service concurrent couvrait 59 % des morceaux |
 | **Audio jamais stocké** | L'extrait est analysé puis supprimé : seuls les chiffres restent |
-| Couches `api → services → domain ← adapters` | La logique métier se teste sans base ni réseau ; le SQL ne vit que dans `adapters` |
+| Couches `api → services → domain ← adapters` | `domain` se teste sans base ni réseau, la règle en SQL sur une vraie base PostgreSQL ; `services` appelle directement les `adapters`, sans interface tant qu'il n'y en a qu'un par besoin |
 | Angular en signals, composants standalone | Choix d'apprentissage ; structure stricte |
 | Tâches longues dans **Redis + arq** | Une analyse dure plusieurs secondes : hors de la requête HTTP |
 
@@ -56,10 +57,11 @@ mise en ligne, quel que soit l'hébergeur.
 
 **La solution.**
 
-- Les données de la démo viennent des fichiers audio de l'auteur, pas d'un service de streaming.
+- Le tempo et la tonalité ont été relevés dans Rekordbox, sur les fichiers audio de l'auteur, pas sur un service de
+  streaming.
 - Les enchaînements entre les 75 morceaux sont **précalculés par les mêmes fonctions SQL** que l'application
-  (`make showcase-static`), pour six tolérances de BPM. Le navigateur ne recalcule jamais la règle : la démo ne
-  peut pas diverger de l'application.
+  (`make showcase-static`), pour six tolérances de BPM. Le navigateur ne recalcule jamais la règle : les valeurs
+  des enchaînements ne peuvent pas diverger de celles de l'application.
 - Un faux serveur dans le navigateur répond aux appels de l'API. Le même code Angular tourne en local et en
   ligne ; les modifications restent dans l'onglet.
 - Ce qui ne peut pas être en ligne reste visible, grisé, avec sa vraie raison, et l'Explorer et l'import Spotify

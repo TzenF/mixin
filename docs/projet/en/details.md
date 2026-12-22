@@ -55,7 +55,7 @@ What is not obvious at first glance, but was designed on purpose. Each point nam
   about what the application does.
 - **What is missing stays visible, greyed out, with its real reason** (legal, or "local version"), and the
   Explorer and the Spotify import have a preview page with a real screenshot.
-- **The demo set was measured on personal audio files**, not on a streaming service.
+- **The demo's tempo and key were read in Rekordbox**, on personal audio files, not on a streaming service.
 
 ## The code
 

@@ -40,9 +40,9 @@
       <h2>Context</h2>
       <p>
         Preparing a set means finding an order where each track flows into the next without a break
-        in tempo or key. Existing tools give numbers per track, not a view of the whole set, and
-        their keys are not always right. The author is a DJ and the first user: every feature was
-        judged on real sets.
+        in tempo or key. Existing tools give numbers per track, not a view of the whole set, and the
+        keys published online are not always right. The author is a DJ and the first user: every
+        feature was judged on real sets.
       </p>
     </section>
 
@@ -77,8 +77,8 @@
           <strong>Audio is never stored</strong>: only the numbers are kept.
         </li>
         <li>
-          Layers <code>api → services → domain ← adapters</code>: business logic is tested without a
-          database or network.
+          Layers <code>api → services → domain ← adapters</code>: pure logic is tested without a
+          database or network, the SQL rule on a real PostgreSQL database.
         </li>
       </ul>
     </section>
@@ -90,11 +90,11 @@
         and Tidal forbid analysing their content, so audio analysis cannot go online at all.
       </p>
       <ul>
-        <li>The demo data was measured on the author's own audio files.</li>
+        <li>Tempo and key were read in Rekordbox, on the author's own audio files.</li>
         <li>
           Transitions between the 75 tracks are
           <strong>precomputed by the same SQL functions</strong>
-          as the app, for six BPM tolerances: the demo cannot drift from the app.
+          as the app, for six BPM tolerances: the transition values cannot drift.
         </li>
         <li>
           A fake server in the browser answers the API calls; the same Angular code runs locally and
@@ -114,8 +114,8 @@
         <li><a routerLink="/">Live demo</a>: a real set, free to edit, no account needed.</li>
         <li>
           <a [href]="codeUrl" target="_blank" rel="noopener">Clean repository</a>: MIT licence,
-          documented decisions, no secrets in the history, 318 back-end and 280 front-end tests run
-          on every push.
+          documented decisions, no secrets in the history, back-end and front-end tests run on every
+          push.
         </li>
         <li>
           Real use: a measurement on four of the author's sets changed the display rule. Tempo
@@ -170,8 +170,8 @@
       <p>
         Préparer un set, c'est chercher un ordre où chaque morceau s'enchaîne avec le suivant sans
         rupture de tempo ni de tonalité. Les outils existants donnent des chiffres par morceau, pas
-        une vue du set, et leurs tonalités ne sont pas toujours justes. L'auteur est DJ et s'en sert
-        pour ses propres sets : chaque fonction a été jugée à l'usage.
+        une vue du set, et les tonalités publiées en ligne ne sont pas toujours justes. L'auteur est
+        DJ et s'en sert pour ses propres sets : chaque fonction a été jugée à l'usage.
       </p>
     </section>
 
@@ -211,8 +211,8 @@
           fois. <strong>L'audio n'est jamais stocké</strong> : seuls les chiffres restent.
         </li>
         <li>
-          Couches <code>api → services → domain ← adapters</code> : la logique métier se teste sans
-          base ni réseau.
+          Couches <code>api → services → domain ← adapters</code> : la logique pure se teste sans
+          base ni réseau, la règle en SQL sur une vraie base PostgreSQL.
         </li>
       </ul>
     </section>
@@ -225,11 +225,14 @@
         ne peut pas du tout être mise en ligne.
       </p>
       <ul>
-        <li>Les données de la démo ont été mesurées sur les fichiers audio de l'auteur.</li>
+        <li>
+          Le tempo et la tonalité ont été relevés dans Rekordbox, sur les fichiers audio de
+          l'auteur.
+        </li>
         <li>
           Les enchaînements entre les 75 morceaux sont
           <strong>précalculés par les mêmes fonctions SQL</strong> que l'application, pour six
-          tolérances de BPM : la démo ne peut pas diverger.
+          tolérances de BPM : les valeurs des enchaînements ne peuvent pas diverger.
         </li>
         <li>
           Un faux serveur dans le navigateur répond aux appels de l'API ; le même code Angular
@@ -251,8 +254,8 @@
         </li>
         <li>
           <a [href]="codeUrl" target="_blank" rel="noopener">Dépôt propre</a> : licence MIT,
-          décisions documentées, aucun secret dans l'historique, 318 tests back et 280 tests front à
-          chaque push.
+          décisions documentées, aucun secret dans l'historique, tests back et front lancés à chaque
+          push.
         </li>
         <li>
           Usage réel : une mesure sur quatre sets de l'auteur a changé la règle d'affichage. Le

@@ -14,7 +14,7 @@ Mixin helps prepare a DJ set: for each track, it suggests the tracks that mix be
 | Period | October to December 2026, 15 to 20 hours a week |
 | Team | one person: design, development, testing, visual design |
 | Stack | Angular 22, Python 3.13 / FastAPI, PostgreSQL, Redis, Essentia, Docker |
-| Size | 131 commits, 16 SQL migrations, 318 back-end and 280 front-end tests, CI on every push |
+| Checks | back-end and front-end tests, lint and build on every push (CI) |
 
 The application itself is in French; this sheet, the specification and the presentation pages of the demo
 are also available in English.
@@ -22,8 +22,9 @@ are also available in English.
 ## Context
 
 Preparing a set means finding an order where each track flows into the next without a break in tempo or key.
-Existing tools (Mixgraph, Rekordbox) give numbers per track, but no view of the whole set, and their keys are not
-always right. The author of the project is a DJ and its first user: every feature was judged on real sets.
+Existing tools (Mixgraph, Rekordbox) give numbers per track, but no view of the whole set, and the keys published
+online are not always right (one example in `spikes/README.md`). The author of the project is a DJ and its first user:
+every feature was judged on real sets.
 
 ## Role
 
@@ -45,7 +46,7 @@ The whole project, from idea to release:
 | BPM and key: **one row per source**, never overwritten | The value shown is picked when read: own correction, then shared correction, then measurement |
 | **Essentia** on the 30-second Deezer preview, found by ISRC | Best measured result: on 9 checked tracks, root note right 9 times and full key (major or minor included) confirmed 6 times; the competing service covered 59 % of tracks |
 | **Audio never stored** | The preview is analysed then deleted: only the numbers remain |
-| Layers `api → services → domain ← adapters` | Business logic is tested without a database or network; SQL only lives in `adapters` |
+| Layers `api → services → domain ← adapters` | `domain` is tested without a database or network, the SQL rule on a real PostgreSQL database; `services` calls the `adapters` directly, with no interface as long as there is only one per need |
 | Angular with signals and standalone components | A learning choice; strict structure |
 | Long tasks in **Redis + arq** | An analysis takes several seconds: outside the HTTP request |
 
@@ -57,10 +58,10 @@ Deezer, Spotify and Tidal **forbid analysing their content**: audio analysis can
 
 **The solution.**
 
-- The demo data comes from the author's own audio files, not from a streaming service.
+- Tempo and key were read in Rekordbox, on the author's own audio files, not on a streaming service.
 - Transitions between the 75 tracks are **precomputed by the same SQL functions** as the application
-  (`make showcase-static`), for six BPM tolerances. The browser never recomputes the rule: the demo cannot drift
-  from the application.
+  (`make showcase-static`), for six BPM tolerances. The browser never recomputes the rule: the
+  transition values cannot drift from those of the application.
 - A fake server in the browser answers the API calls. The same Angular code runs locally and online; changes stay
   in the tab.
 - What cannot be online stays visible, greyed out, with its real reason, and the Explorer and the Spotify import

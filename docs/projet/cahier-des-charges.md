@@ -35,7 +35,6 @@ flowchart LR
         direction TB
         UC3("Chercher les morceaux qui s'enchaînent")
         UC4("Construire et réordonner un set")
-        UC5("Réparer une transition : pont, chemin, place")
         UC6("Tenir un créneau horaire")
         UC7("Écouter un morceau")
     end
@@ -43,6 +42,7 @@ flowchart LR
     subgraph LOCAL["Version locale seulement"]
         direction TB
         UC1("Importer ses playlists")
+        UC5("Réparer une transition : pont, chemin, place")
         UC2("Faire analyser BPM et tonalité")
         UC8("Corriger un BPM ou une tonalité")
         UC9("Explorer les tops et playlists éditoriales")
@@ -63,8 +63,8 @@ flowchart LR
     UC9 -.- DZ
 ```
 
-Le visiteur de la démo a accès aux cas 3 à 7 ; les autres ont besoin du serveur ou sont interdits en ligne
-(voir § 6).
+Le visiteur de la démo a accès aux cas 3, 4 et 7, et à une partie du cas 6 : la durée du set est calculée, mais pas
+quoi retirer. Les autres ont besoin du serveur ou sont interdits en ligne (voir § 6).
 
 ## 4. Exigences fonctionnelles
 
@@ -156,8 +156,9 @@ flowchart TB
     GH --> WEB
 ```
 
-Le backend suit des couches : `api` (routes) → `services` (cas d'usage) → `domain` (logique pure) ←
-`adapters` (PostgreSQL, Redis, Spotify, Deezer, YouTube). Le SQL ne vit que dans `adapters`.
+Le backend suit des couches : `api` (routes) → `services` (cas d'usage) → `domain` (logique pure). `services` appelle
+directement les `adapters` (PostgreSQL, Redis, Spotify, Deezer, YouTube), sans interface tant qu'il n'y en a qu'un par
+besoin. La règle d'enchaînement est en SQL, dans les migrations ; les requêtes ne vivent que dans `adapters`.
 
 ## 9. Schéma de la base (tables principales)
 
