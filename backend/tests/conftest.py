@@ -1,29 +1,39 @@
 """Fixtures des tests d'intégration.
 
-Ils ont besoin de PostgreSQL (schéma chargé) et de Redis : `docker compose up -d db redis`.
+Ils ont besoin de PostgreSQL et de Redis : `docker compose up -d db redis`.
 S'ils ne sont pas joignables, les tests d'intégration sont ignorés plutôt qu'en échec.
+Ils tournent sur une base à part, recréée à chaque lancement : jamais sur celle des vrais sets.
 """
 
 from __future__ import annotations
 
 import asyncio
 import os
+import re
 import uuid
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
 import pytest
 import redis
 from fastapi.testclient import TestClient
+from psycopg import sql
 
 from app.adapters.db import Database
 from app.api.deps import SESSION_COOKIE
 from app.config import get_settings
 from app.services.sessions import SessionService
 
-# Base Redis réservée aux tests : le worker de dev (base 0) n'exécute pas leurs tâches.
-# À faire avant tout appel à get_settings() par les tests ou par create_app().
+MIGRATIONS = Path("/db/migrations")
+
+# Bases réservées aux tests. À régler avant tout appel à get_settings() par les tests ou par create_app().
+# PostgreSQL : la base de dev contient les vrais sets, elle ne sert ici qu'à créer l'autre.
+DEV_DATABASE_URL = get_settings().database_url
+TEST_DATABASE = urlsplit(DEV_DATABASE_URL).path.strip("/") + "_test"
+os.environ["DATABASE_URL"] = urlsplit(DEV_DATABASE_URL)._replace(path=f"/{TEST_DATABASE}").geturl()
+# Redis : le worker de dev (base 0) n'exécute pas les tâches des tests.
 TEST_REDIS_DB = 15
 os.environ["REDIS_URL"] = urlsplit(get_settings().redis_url)._replace(path=f"/{TEST_REDIS_DB}").geturl()
 get_settings.cache_clear()
@@ -33,7 +43,7 @@ def _services_up() -> bool:
     """Indique si PostgreSQL et Redis sont joignables."""
     settings = get_settings()
     try:
-        psycopg.connect(settings.database_url, connect_timeout=2).close()
+        psycopg.connect(DEV_DATABASE_URL, connect_timeout=2).close()
         redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2).ping()
         return True
     except Exception:
@@ -47,6 +57,28 @@ if os.environ.get("REQUIRE_SERVICES") == "1" and not _SERVICES_UP:
     raise RuntimeError("REQUIRE_SERVICES=1 mais PostgreSQL/Redis indisponibles (CI)")
 
 requires_services = pytest.mark.skipif(not _SERVICES_UP, reason="PostgreSQL/Redis indisponibles")
+
+
+def _apply(conn: psycopg.Connection, migration: str) -> None:
+    """Exécute une migration, comme psql au premier démarrage de la base."""
+    # Une valeur ajoutée à un type ne sert qu'une fois validée, or psycopg envoie le fichier d'un seul bloc.
+    for statement in re.findall(r"^ALTER TYPE .+ ADD VALUE .+;$", migration, re.MULTILINE):
+        conn.execute(statement)
+    conn.execute(migration)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def test_database() -> None:
+    """Recrée la base des tests, vide, avec toutes les migrations."""
+    if not _SERVICES_UP:
+        return
+    name = sql.Identifier(TEST_DATABASE)
+    with psycopg.connect(DEV_DATABASE_URL, autocommit=True) as conn:
+        conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(name))
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(name))
+    with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
+        for path in sorted(MIGRATIONS.glob("*.sql")):
+            _apply(conn, path.read_text())
 
 
 @pytest.fixture
@@ -107,7 +139,7 @@ def anyio_backend() -> str:
 
 @pytest.fixture
 async def db() -> AsyncIterator[Database]:
-    """Base réelle, ouverte pour un test asynchrone."""
+    """Base des tests, ouverte pour un test asynchrone."""
     database = await Database.connect(get_settings().database_url)
     try:
         yield database

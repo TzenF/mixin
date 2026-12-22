@@ -58,7 +58,7 @@ Ne pas reproposer ces alternatives sans élément nouveau.
   Les **suggestions, ponts et places restent stricts** sur les deux, et « Proposer un ordre » aussi.
 
 Migrations : le dossier est monté dans `/docker-entrypoint-initdb.d`, donc **exécuté seulement sur un volume
-vide**. Nouveau fichier numéroté. Pour ne pas effacer les données de dev (`make reset-db` efface tout) : écrire la
+vide**. Nouveau fichier numéroté. Pour ne pas effacer les données de dev (`make reset-db` efface tout) : `make backup`, écrire la
 migration **idempotente** (`CREATE OR REPLACE`, `IF NOT EXISTS`) et l'appliquer avec
 `docker compose exec -T db psql -U dj -d dj -f /docker-entrypoint-initdb.d/00X_….sql`. Une fonction SQL
 réécrite se vérifie avant/après dans une transaction `REPEATABLE READ` (résultats identiques, sinon `ROLLBACK`).

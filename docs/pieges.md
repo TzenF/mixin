@@ -138,9 +138,12 @@
 
 - **Les tests utilisent la base Redis 15** (forcée dans `tests/conftest.py`) : le worker de dev, sur la
   base 0, n'exécute pas leurs tâches.
-- **Les tests PostgreSQL tournent sur la base de dev** (choix assumé), qui contient de vrais morceaux
-  analysés : un test ne vérifie que **ses propres lignes** (filtre sur ses ID ou son `test_prefix`), jamais
-  « le résultat entier ». En CI, la base est **vide** (migrations seulement) : vérifié le 29/11/2026, tous passent.
+- **Les tests PostgreSQL ont leur propre base**, `dj_test`, recréée à chaque lancement avec toutes les migrations
+  (`test_database` dans `tests/conftest.py`, depuis le 22/12/2026 ; avant, ils tournaient sur celle des vrais sets).
+  Elle est partagée par tous les tests d'un lancement : un test ne vérifie toujours que **ses propres lignes**
+  (ses ID ou son `test_prefix`). Deux lancements en même temps se gênent.
+- **Une valeur ajoutée à un type** (`ALTER TYPE … ADD VALUE`, migration 012) ne sert pas dans la même transaction, et
+  psycopg envoie un fichier d'un seul bloc : `conftest.py` exécute ces lignes à part, qui doivent tenir sur une ligne.
 - **Tests d'intégration ignorés en silence** si PostgreSQL ou Redis ne répondent pas (`requires_services`) :
   avec `REQUIRE_SERVICES=1` (CI), `conftest.py` échoue au lieu d'ignorer.
 - **Fixtures `client` et `logged_in_client` = le même objet** (la seconde ajoute le cookie à la première) : pour

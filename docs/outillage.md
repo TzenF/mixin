@@ -10,11 +10,18 @@ make up          # construit et démarre tout — front http://localhost:4200, A
 make test        # tests back (pytest) + front (vitest)
 make lint        # ruff check + ruff format --check (dont docstrings)
 make logs | make down | make psql
-make reset-db    # efface la base et rejoue les migrations
+make backup      # sauvegarde la base dans sauvegardes/ (hors de git)
+make restore FILE=sauvegardes/….dump  # sauvegarde l'actuelle, puis la remplace par ce fichier
+make reset-db    # sauvegarde, puis efface la base et rejoue les migrations
 make analyze-pending  # met en file d'analyse les morceaux restés « pending » (sans doublon)
 make analyze-beats    # réanalyse les morceaux analysés sans leurs temps (migration 011)
 make build-front      # build de production du front (vérifie les budgets, dont 4 ko de style par composant)
 ```
+
+Sauvegardes : `restore` et `reset-db` demandent de taper « oui » et sauvegardent d'abord. Le fichier contient les vraies
+données (jetons Spotify chiffrés compris) : ne pas le partager. `sauvegardes/` est sur le même disque que la base ; pour
+survivre à une panne du disque, `make backup BACKUP_DIR=/Volumes/…`. Rien n'est automatique ni effacé tout seul.
+Pour relire les jetons après une restauration, il faut la même `TOKEN_ENCRYPTION_KEY` (dans `.env`, pas sauvegardée).
 
 CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarre `db redis api web` (sans le
 worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, avec

@@ -8,7 +8,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint reset-db psql analyze-pending analyze-beats showcase-export showcase-static
+.PHONY: up down logs test test-back test-front build-front lint backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -22,7 +22,7 @@ logs:          ## Affiche les logs en continu
 
 test: test-back test-front
 
-test-back:     ## Tests backend (unitaires + intégration sur la vraie base)
+test-back:     ## Tests backend (unitaires + intégration, sur une base à part : dj_test)
 	$(EXEC) api pytest -q
 
 test-front:    ## Tests Angular
@@ -34,7 +34,37 @@ build-front:   ## Construit le front en production (vérifie les budgets, dont 4
 lint:          ## Vérifie le style du backend
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."
 
-reset-db:      ## Efface la base et rejoue les migrations (perte des données !)
+# Annonce ce qui va se passer ($(1), sans virgule) et n'avance que si on tape « oui ».
+define confirm
+	@printf '%s\nTaper « oui » pour continuer : ' "$(1)"; read -r answer; \
+		[ "$$answer" = oui ] || { echo "Abandon : rien n'a changé."; exit 1; }
+endef
+
+# Dossier des sauvegardes, hors de git. Sur un autre disque : make backup BACKUP_DIR=/Volumes/…
+BACKUP_DIR ?= sauvegardes
+
+backup:        ## Sauvegarde la base dans sauvegardes/ (un fichier .tmp = sauvegarde ratée)
+	@umask 077; mkdir -p "$(BACKUP_DIR)"; file="$(BACKUP_DIR)/mixin-$$(date +%Y-%m-%d-%H%M%S).dump"; \
+		$(COMPOSE) exec -T db pg_dump -U dj -Fc dj > "$$file.tmp" \
+		&& $(COMPOSE) exec -T db pg_restore -l < "$$file.tmp" > /dev/null \
+		&& mv "$$file.tmp" "$$file" && echo "Sauvegarde : $$file" \
+		|| { echo "Sauvegarde ratée : la base tourne-t-elle ?"; exit 1; }
+
+# La sauvegarde est d'abord relue en entier dans une base à part : illisible, elle ne remplace rien.
+restore:       ## Remet une sauvegarde à la place de la base : make restore FILE=sauvegardes/….dump
+	@test -f "$(FILE)" || { echo "Usage : make restore FILE=$(BACKUP_DIR)/….dump"; exit 1; }
+	$(call confirm,La base actuelle sera sauvegardée puis remplacée par $(FILE).)
+	@$(MAKE) --no-print-directory backup
+	$(COMPOSE) exec -T db dropdb -U dj --if-exists --force dj_restore
+	$(COMPOSE) exec -T db createdb -U dj dj_restore
+	$(COMPOSE) exec -T db pg_restore -U dj -d dj_restore --exit-on-error < "$(FILE)"
+	$(COMPOSE) exec -T db psql -q -v ON_ERROR_STOP=1 -U dj -d postgres \
+		-c "DROP DATABASE dj WITH (FORCE)" -c "ALTER DATABASE dj_restore RENAME TO dj"
+	@echo "Base restaurée. Si une migration est plus récente que la sauvegarde, l'appliquer."
+
+reset-db:      ## Sauvegarde la base, puis l'efface et rejoue les migrations (perte des données !)
+	$(call confirm,Tous les sets et toutes les notes seront effacés (une sauvegarde est faite avant).)
+	@$(MAKE) --no-print-directory backup
 	$(COMPOSE) down -v
 	$(COMPOSE) up -d db
 

@@ -47,9 +47,8 @@ chemins critiques et la logique difficile plutôt que sur chaque cas limite.
 
 ## Pièges propres au projet (les autres : `docs/pieges.md`)
 
-- Les tests PostgreSQL tournent sur la base de dev **et** sur une base vide en CI : ne vérifier que **ses
-  propres lignes** (ses ID, son `test_prefix`), jamais le résultat entier, et ne pas dépendre de données
-  existantes.
+- Les tests PostgreSQL partagent une base à part, vide au départ (`dj_test`) : ne vérifier que **ses propres
+  lignes** (ses ID, son `test_prefix`), jamais le résultat entier.
 - `client` et `logged_in_client` sont le même objet : un test de 401 ne demande que `client`.
 - `expect((a, b))` ne vérifie que `b` : comparer un tableau.
 - La règle d'enchaînement n'est écrite qu'en SQL (`transition`) : la tester par la base, pas la recopier en Python

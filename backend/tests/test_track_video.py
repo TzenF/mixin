@@ -247,7 +247,7 @@ class FakeStatus:
 
 
 async def _check(videos: VideoRepository, track_id: uuid.UUID, youtube: FakeStatus) -> int:
-    """Revérifie la vidéo de ce seul morceau : la base de dev contient aussi les vraies vidéos."""
+    """Revérifie la vidéo de ce seul morceau : la base des tests est partagée."""
     due = [video for video in await videos.due_for_check() if video.track_id == track_id]
     return await VideoChecker(videos, youtube).check(due)
 

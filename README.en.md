@@ -114,6 +114,7 @@ make lint          # ruff check and ruff format --check
 make build-front   # production build, budgets included
 make logs          # container logs
 make down          # stop
+make backup        # database backup (make restore FILE=… to put it back)
 ```
 
 See the demo locally: "Essayer la démo" button on the sign-in page. Regenerate its data after changing the set or

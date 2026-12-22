@@ -186,7 +186,7 @@ async def test_enqueue_pending_only_queues_pending_tracks(db: Database, test_pre
 
     queued, already = await enqueue_pending(TrackRepository(db), queue)
 
-    # La base de dev peut contenir d'autres morceaux en attente : on ne regarde que ceux du test.
+    # D'autres tests peuvent laisser des morceaux en attente : on ne regarde que ceux du test.
     mine = [t for t in queue.queued if t in {str(first), str(second), str(analysed)}]
     assert mine == [str(first), str(second)]
     assert (queued, already) == (len(queue.queued), 0)
@@ -205,5 +205,5 @@ async def test_enqueue_missing_beats_only_queues_analysed_tracks_without_beats(
 
     await enqueue_missing_beats(AnalysisRepository(db), queue)
 
-    # Seuls les morceaux du test comptent (la base de dev en contient d'autres sans temps).
+    # Seuls les morceaux du test comptent (la base des tests est partagée).
     assert [t for t in queue.queued if t in {str(old), str(measured), str(pending)}] == [str(old)]

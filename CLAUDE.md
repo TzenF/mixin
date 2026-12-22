@@ -68,18 +68,18 @@ make up          # construit et démarre tout : front http://localhost:4200, API
 make test        # tests back (pytest) + front (vitest) ; séparément : make test-back, make test-front
 make lint        # ruff check + ruff format --check (dont docstrings)
 make build-front # build de production du front (vérifie les budgets)
-make logs | make down | make psql
+make logs | make down | make psql | make backup | make restore FILE=…
 ```
 
 Un seul test back : `docker compose exec api pytest -q tests/test_api.py::test_suggestions`.
-**`make reset-db` efface toutes les données** : jamais sans accord.
+**`make reset-db` et `make restore` remplacent toutes les données** : jamais sans accord.
 
 ## Pièges de tous les jours (les autres : `docs/pieges.md`)
 
 - Front sur `http://localhost:4200`, **jamais `127.0.0.1`** (YouTube y bloque la musique) ; seul le retour de
   Spotify passe par `127.0.0.1`.
-- La base de dev contient les **vrais sets de l'autrice** et les tests tournent dessus : ne vérifier, ne modifier et
-  ne supprimer que ses propres lignes.
+- La base de dev contient les **vrais sets de l'autrice** : ne rien y modifier sans accord, `make backup` avant une
+  migration. Les tests ont la leur (`dj_test`) ; chacun ne touche que ses propres lignes.
 - Toute écriture des morceaux d'une playlist passe par `PlaylistEditor` et `save_undo`, sinon « Annuler » défait trop.
 - Nouvelle migration : idempotente, à appliquer soi-même sur la base de dev (commande dans `docs/architecture.md`).
 - Prettier : seulement sur les fichiers modifiés, jamais sur tout `web/src`.

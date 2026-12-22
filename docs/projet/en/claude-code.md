@@ -81,8 +81,8 @@ Skills that commit, push or open pull requests on their own were rejected.
 - Every interface is looked at in a browser, on desktop and at phone width.
 - External APIs (Spotify, Deezer, YouTube) change often: their behaviour is checked in their documentation or with
   a real call, never assumed.
-- The development database holds the author's real sets: tests only touch their own rows, and wiping the database
-  requires approval.
+- The development database holds the author's real sets: tests run on a separate one, and wiping the database
+  requires approval, after a backup.
 
 ## What came out of it
 

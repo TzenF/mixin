@@ -92,7 +92,7 @@ def test_paths_between_two_tracks(
     resp = logged_in_client.get(f"/tracks/{a}/paths/{b}", params={"scope": "mine"})
     assert resp.status_code == 200
     body = resp.json()
-    # Les morceaux de la base de dev peuvent aussi former des chemins : on ne regarde que ceux du test.
+    # Les morceaux d'autres tests peuvent aussi former des chemins : on ne regarde que ceux du test.
     ours = [p for p in body if all(t["title"].startswith(test_prefix) for t in p["tracks"])]
     assert [[t["title"].removeprefix(f"{test_prefix} ") for t in p["tracks"]] for p in ours][0] == ["P1"]
     first = ours[0]

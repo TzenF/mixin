@@ -117,6 +117,7 @@ make lint          # ruff check et ruff format --check
 make build-front   # build de production, budgets compris
 make logs          # journaux des conteneurs
 make down          # arrêt
+make backup        # sauvegarde de la base (make restore FILE=… pour la remettre)
 ```
 
 Voir la démo en local : bouton « Essayer la démo » sur la page de connexion. Régénérer ses données après un

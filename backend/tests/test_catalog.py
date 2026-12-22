@@ -1,6 +1,6 @@
 """Catalogue (GET /tracks) contre la vraie base.
 
-La base de dev contient de vrais morceaux : chaque requête filtre sur le préfixe du test (`q`).
+La base des tests est partagée : chaque requête filtre sur le préfixe du test (`q`).
 """
 
 import uuid
@@ -194,7 +194,7 @@ def test_flip_mode_errors(logged_in_client: TestClient, catalog: str) -> None:
 
 
 def _suggested(client: TestClient, seed_id: str, prefix: str, **params: Any) -> list[dict[str, Any]]:
-    """Suggestions pour ce morceau, limitées aux morceaux du test (la base de dev en contient d'autres)."""
+    """Suggestions pour ce morceau, limitées aux morceaux du test (la base des tests est partagée)."""
     resp = client.get(f"/tracks/{seed_id}/suggestions", params={"limit": 100, **params})
     assert resp.status_code == 200, resp.text
     return [s for s in resp.json() if s["title"].startswith(prefix)]

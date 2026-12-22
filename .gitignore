@@ -17,6 +17,11 @@ dist/
 # Données des tests de faisabilité (contiennent le jeton Spotify)
 spikes/**/data/
 
+# Sauvegardes de la base (vraies données, jetons chiffrés)
+sauvegardes/
+*.dump
+*.dump.tmp
+
 # Divers
 .DS_Store
 # Réglages Claude Code personnels (les réglages partagés sont dans .claude/settings.json)

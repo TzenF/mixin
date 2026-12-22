@@ -80,8 +80,8 @@ Ont été écartées celles qui commitent, poussent ou ouvrent des pull requests
 - Toute interface est regardée dans un navigateur, sur ordinateur et en largeur de téléphone.
 - Les API externes (Spotify, Deezer, YouTube) changent souvent : leur comportement est vérifié dans leur
   documentation ou par un appel réel, jamais supposé.
-- La base de développement contient les vrais sets de l'auteur : les tests ne touchent que leurs propres lignes,
-  et l'effacement de la base demande un accord.
+- La base de développement contient les vrais sets de l'auteur : les tests ont la leur, à part,
+  et l'effacement de la base demande un accord, après une sauvegarde.
 
 ## Ce que ça a donné
 

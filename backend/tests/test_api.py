@@ -26,7 +26,7 @@ def test_tracks_routes_require_a_session(client: TestClient, tracks: dict[str, u
 @requires_services
 def test_suggestions(logged_in_client: TestClient, tracks: dict[str, uuid.UUID], user_id: uuid.UUID) -> None:
     # Morceaux du test mis en favoris de l'utilisateur (neuf) : avec scope=mine, seuls eux sont candidats,
-    # quelle que soit la taille de la base de dev (l'Explorer y ajoute des centaines de morceaux).
+    # quels que soient les morceaux laissés par d'autres tests (la base des tests est partagée).
     with psycopg.connect(get_settings().database_url, autocommit=True) as conn:
         for track_id in tracks.values():
             conn.execute("INSERT INTO favorite (user_id, track_id) VALUES (%s, %s)", (user_id, track_id))
