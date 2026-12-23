@@ -36,8 +36,8 @@ The working documentation in `docs/` (decisions, pitfalls, design rules) is in F
 - **Catalogue**: filters by BPM, key, favourites, and "mixes with my set". Key map.
 - **Listening** through YouTube, without leaving the page; the video follows from page to page.
 - **Local version only**: Spotify import and export, audio analysis (Essentia), Explorer (Deezer charts and
-  editorial playlists analysed every day), manual corrections, transition ratings, bridges, suggested order and tracks
-  to remove.
+  editorial playlists analysed every day), manual corrections, transition ratings, suggested order and tracks to
+  remove.
 
 ## The online demo
 

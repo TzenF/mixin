@@ -35,6 +35,7 @@ flowchart LR
         direction TB
         UC3("Chercher les morceaux qui s'enchaînent")
         UC4("Construire et réordonner un set")
+        UC5("Réparer une transition : pont, chemin, place")
         UC6("Tenir un créneau horaire")
         UC7("Écouter un morceau")
     end
@@ -42,7 +43,6 @@ flowchart LR
     subgraph LOCAL["Version locale seulement"]
         direction TB
         UC1("Importer ses playlists")
-        UC5("Réparer une transition : pont, chemin, place")
         UC2("Faire analyser BPM et tonalité")
         UC8("Corriger un BPM ou une tonalité")
         UC9("Explorer les tops et playlists éditoriales")
@@ -63,8 +63,8 @@ flowchart LR
     UC9 -.- DZ
 ```
 
-Le visiteur de la démo a accès aux cas 3, 4 et 7, et à une partie du cas 6 : la durée du set est calculée, mais pas
-quoi retirer. Les autres ont besoin du serveur ou sont interdits en ligne (voir § 6).
+Le visiteur de la démo a accès aux cas 3, 4 et 7, et à une partie des cas 5 et 6 : ponts et chemins sont proposés, mais
+pas la meilleure place d'un morceau ; la durée du set est calculée, mais pas quoi retirer. Les autres ont besoin du serveur ou sont interdits en ligne (voir § 6).
 
 ## 4. Exigences fonctionnelles
 

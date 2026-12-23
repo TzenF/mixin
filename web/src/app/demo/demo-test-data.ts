@@ -5,7 +5,7 @@ import { DemoData } from './demo-data';
  * Les paires reprennent ce que renvoient les fonctions SQL pour ces valeurs (voir test_showcase_static.py).
  */
 export const DEMO_TEST_DATA: DemoData = {
-  version: 2,
+  version: 3,
   bpm_tolerance: 0.06,
   set_name: 'Mon set',
   tracks: [
@@ -62,4 +62,12 @@ export const DEMO_TEST_DATA: DemoData = {
       ['demo-03', 'demo-01', 'same', false, 0.0083, 0.978],
     ],
   },
+  // Places dans `tracks` : seul demo-03 → demo-02 ne passe pas, demo-01 fait le pont.
+  bridges: [
+    [0, 2, [1]],
+    [1, 0, [2]],
+    [1, 2, [0]],
+    [2, 1, [0]],
+  ],
+  paths: [],
 };

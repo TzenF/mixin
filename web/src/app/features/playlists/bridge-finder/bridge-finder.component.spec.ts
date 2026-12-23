@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Bridge, CatalogTrack, SetPath } from '../../../core/api/catalog.service';
 import { Transition } from '../../../core/api/playlist.service';
+import { DemoSession } from '../../../demo/demo-session';
 import { AudioPlayerService } from '../../../core/audio-player.service';
 import { FakeAudioPlayerService } from '../../../core/audio-player.service.fake';
 import { BridgeFinderComponent } from './bridge-finder.component';
@@ -169,6 +170,17 @@ describe('BridgeFinderComponent', () => {
     await open(fixture, []);
     expect(all(fixture, 'no-bridge').length).toBe(1);
     expect(all(fixture, 'find-path').length).toBe(0);
+  });
+
+  it('dans la démo, ne propose pas de chercher hors de mes morceaux', async () => {
+    const fixture = await render();
+    await open(fixture, [BRIDGE]);
+    expect(all(fixture, 'bridges-everywhere').length).toBe(1);
+
+    TestBed.inject(DemoSession).active.set(true);
+    fixture.detectChanges();
+    expect(all(fixture, 'bridges-everywhere').length).toBe(0);
+    expect(all(fixture, 'bridge').length).toBe(1);
   });
 
   it('dit quand il n’y a aucun chemin', async () => {

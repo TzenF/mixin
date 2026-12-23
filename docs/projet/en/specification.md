@@ -34,6 +34,7 @@ flowchart LR
         direction TB
         UC3("Find tracks that mix well")
         UC4("Build and reorder a set")
+        UC5("Fix a transition: bridge, path, placement")
         UC6("Fit a time slot")
         UC7("Listen to a track")
     end
@@ -41,7 +42,6 @@ flowchart LR
     subgraph LOCAL["Local version only"]
         direction TB
         UC1("Import playlists")
-        UC5("Fix a transition: bridge, path, placement")
         UC2("Have BPM and key analysed")
         UC8("Correct a BPM or a key")
         UC9("Explore charts and editorial playlists")
@@ -62,8 +62,8 @@ flowchart LR
     UC9 -.- DZ
 ```
 
-The demo visitor has access to use cases 3, 4 and 7, and to part of use case 6: the length of the set is computed, but
-not what to remove. The others need the server or are forbidden online (see § 6).
+The demo visitor has access to use cases 3, 4 and 7, and to part of use cases 5 and 6: bridges and paths are offered, but
+not the best place for a track; the length of the set is computed, but not what to remove. The others need the server or are forbidden online (see § 6).
 
 ## 4. Functional requirements
 

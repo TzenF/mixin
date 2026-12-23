@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { AccessService } from '../../../core/access.service';
 import { apiErrorMessage } from '../../../core/api/api-error';
 import { Bridge, CatalogService, SetPath } from '../../../core/api/catalog.service';
 import { PlaylistService } from '../../../core/api/playlist.service';
@@ -38,6 +39,8 @@ const MAX_BRIDGES = 15;
 export class BridgeFinderComponent {
   private readonly catalog = inject(CatalogService);
   private readonly playlists = inject(PlaylistService);
+  /** Vrai dans la démo : aucun morceau hors des miens, la case « Chercher aussi… » n'aurait pas de sens. */
+  protected readonly limited = inject(AccessService).limited;
 
   readonly playlistId = input.required<string>();
   readonly fromId = input.required<string>();

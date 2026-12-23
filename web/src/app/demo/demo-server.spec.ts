@@ -1,7 +1,7 @@
 import { DEMO_ME, DemoRequest, DemoServer, RESERVE_NAME } from './demo-server';
 import { DEMO_TEST_DATA } from './demo-test-data';
 import type { PlaylistDetail, PlaylistSummary } from '../core/api/playlist.service';
-import type { CatalogPage, Suggestion } from '../core/api/catalog.service';
+import type { Bridge, CatalogPage, SetPath, Suggestion } from '../core/api/catalog.service';
 
 describe('DemoServer', () => {
   let server: DemoServer;
@@ -179,8 +179,38 @@ describe('DemoServer', () => {
     });
   });
 
+  it('propose un pont entre deux morceaux qui ne passent pas, avec ses deux enchaînements', () => {
+    const [bridge, ...others] = body<Bridge[]>('GET', '/tracks/demo-03/bridges/demo-02');
+
+    expect(others).toEqual([]);
+    expect(bridge.track_id).toBe('demo-01');
+    expect([bridge.incoming.key_move, bridge.outgoing.key_move]).toEqual(['same', 'adjacent']);
+    expect([bridge.incoming_score, bridge.outgoing_score]).toEqual([0.978, 0.912]);
+    expect(bridge.score).toBe(0.912); // le plus faible des deux
+    expect(body('GET', '/tracks/demo-01/bridges/demo-02')).toEqual([]);
+    expect(call('GET', '/tracks/inconnu/bridges/demo-02').status).toBe(404);
+  });
+
+  it('ne propose en pont que mes morceaux', () => {
+    const set = body<PlaylistSummary[]>('GET', '/playlists').find((p) => p.name === 'Mon set')!;
+    call('DELETE', `/playlists/${set.id}`);
+
+    expect(body('GET', '/tracks/demo-03/bridges/demo-02')).toEqual([]);
+    expect(body('GET', '/tracks/demo-03/bridges/demo-02', null, { scope: 'all' })).toHaveLength(1);
+  });
+
+  it('propose un chemin quand aucun pont n’existe', () => {
+    server = new DemoServer({ ...DEMO_TEST_DATA, bridges: [], paths: [[2, 1, [[0]]]] });
+
+    expect(body('GET', '/tracks/demo-03/bridges/demo-02')).toEqual([]);
+    const [path] = body<SetPath[]>('GET', '/tracks/demo-03/paths/demo-02');
+    expect(path.tracks.map((t) => t.id)).toEqual(['demo-01']);
+    expect(path.steps.map((s) => s.transition.compatible)).toEqual([true, true]);
+    expect(path.score).toBe(0.912);
+  });
+
   it('répond 404 à ce que la démo ne propose pas', () => {
-    expect(call('GET', '/tracks/demo-01/bridges/demo-02').status).toBe(404);
+    expect(call('GET', '/tracks/demo-01/placements').status).toBe(404);
     expect(call('POST', '/playlists/x/export/spotify').status).toBe(404);
     expect(call('GET', '/explore/sources').status).toBe(404);
   });

@@ -1,4 +1,3 @@
-import { UnavailableComponent } from '../../../shared/unavailable/unavailable.component';
 import { AccessService } from '../../../core/access.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -57,7 +56,7 @@ type State =
 /** Panneau « Ajouter un morceau ici » : choisir un morceau pour une place du set, sans quitter le set. */
 @Component({
   selector: 'app-add-panel',
-  imports: [UnavailableComponent, BridgeFinderComponent, PickRowComponent],
+  imports: [BridgeFinderComponent, PickRowComponent],
   templateUrl: './add-panel.component.html',
   styleUrl: './add-panel.component.scss',
   host: { '(keydown.escape)': 'closed.emit()' },
@@ -65,7 +64,7 @@ type State =
 export class AddPanelComponent {
   private readonly catalog = inject(CatalogService);
   private readonly playlists = inject(PlaylistService);
-  /** Vrai dans la démo : les ponts sont calculés par le serveur ; l'onglet propose ce qui passe après le morceau d'avant. */
+  /** Vrai dans la démo : pas de découvertes hors de mes morceaux. */
   protected readonly limited = inject(AccessService).limited;
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
@@ -85,13 +84,11 @@ export class AddPanelComponent {
   protected readonly before = computed(() => this.items()[this.position() - 1] ?? null);
   /** Morceau juste après, ou null en fin de set. */
   protected readonly next = computed(() => this.items()[this.position()] ?? null);
-  /** Vrai entre deux morceaux analysés : on peut chercher ce qui passe des deux côtés. */
+  /** Vrai entre deux morceaux analysés : les ponts (composant à part) cherchent ce qui passe des deux côtés. */
   protected readonly bridging = computed(() => {
     const [a, b] = [this.before()?.track, this.next()?.track];
     return isAnalysed(a) && isAnalysed(b);
   });
-  /** Vrai quand les ponts (composant à part, hors démo) cherchent ce qui passe des deux côtés. */
-  protected readonly bridges = computed(() => this.bridging() && !this.limited());
   /** Vrai si l'enchaînement actuel passe déjà. */
   protected readonly compatible = computed(
     () => this.before()?.transition_to_next?.compatible ?? false,
@@ -144,7 +141,7 @@ export class AddPanelComponent {
   private readonly request = computed(() => {
     const source = this.source();
     if (source === 'fits') {
-      return this.bridges()
+      return this.bridging()
         ? null
         : ({ kind: 'after', trackId: this.before()?.track.id ?? '' } as const);
     }

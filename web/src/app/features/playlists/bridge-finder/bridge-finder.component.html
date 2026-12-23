@@ -1,13 +1,15 @@
-<label class="toggle">
-  <input
-    #everywhereBox
-    type="checkbox"
-    [checked]="everywhere()"
-    (change)="setEverywhere(everywhereBox.checked)"
-    data-testid="bridges-everywhere"
-  />
-  Chercher aussi hors de mes morceaux
-</label>
+@if (!limited()) {
+  <label class="toggle">
+    <input
+      #everywhereBox
+      type="checkbox"
+      [checked]="everywhere()"
+      (change)="setEverywhere(everywhereBox.checked)"
+      data-testid="bridges-everywhere"
+    />
+    Chercher aussi hors de mes morceaux
+  </label>
+}
 
 @switch (state().kind) {
   @case ('loading') {

@@ -67,7 +67,7 @@ Deezer, Spotify and Tidal **forbid analysing their content**: audio analysis can
 - What cannot be online stays visible, greyed out, with its real reason, and the Explorer and the Spotify import
   have a preview page with a real screenshot.
 
-**The result.** A static site on GitHub Pages (89 kB of compressed data), published automatically after every
+**The result.** A static site on GitHub Pages (127 kB of compressed data), published automatically after every
 green CI run on `main`, with no cost and no server to watch.
 
 ## Concrete outcome

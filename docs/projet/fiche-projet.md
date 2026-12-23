@@ -66,7 +66,7 @@ mise en ligne, quel que soit l'hébergeur.
 - Ce qui ne peut pas être en ligne reste visible, grisé, avec sa vraie raison, et l'Explorer et l'import Spotify
   ont une page d'aperçu avec une capture réelle.
 
-**Le résultat.** Un site statique sur GitHub Pages (89 ko de données compressées), publié automatiquement après
+**Le résultat.** Un site statique sur GitHub Pages (127 ko de données compressées), publié automatiquement après
 chaque CI verte sur `main`, sans coût ni serveur à surveiller.
 
 ## Résultat concret

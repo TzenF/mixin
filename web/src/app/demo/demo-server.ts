@@ -1,4 +1,10 @@
-import type { CatalogTrack, KeyMove, Suggestion } from '../core/api/catalog.service';
+import type {
+  Bridge,
+  CatalogTrack,
+  KeyMove,
+  SetPath,
+  Suggestion,
+} from '../core/api/catalog.service';
 import type {
   PlaylistDetail,
   PlaylistSummary,
@@ -125,6 +131,8 @@ export class DemoServer {
     ['GET', /^\/tracks\/library-map$/, () => ok(this.libraryMap())],
     ['GET', /^\/tracks\/([^/]+)$/, (_, id) => this.track(id)],
     ['GET', /^\/tracks\/([^/]+)\/suggestions$/, (r, id) => this.suggestions(r, id)],
+    ['GET', /^\/tracks\/([^/]+)\/bridges\/([^/]+)$/, (r, a, b) => this.bridges(r, a, b)],
+    ['GET', /^\/tracks\/([^/]+)\/paths\/([^/]+)$/, (r, a, b) => this.paths(r, a, b)],
     ['GET', /^\/tracks\/([^/]+)\/video$/, (_, id) => this.video(id)],
     ['PUT', /^\/tracks\/([^/]+)\/favorite$/, (_, id) => this.favorite(id, true)],
     ['DELETE', /^\/tracks\/([^/]+)\/favorite$/, (_, id) => this.favorite(id, false)],
@@ -605,6 +613,73 @@ export class DemoServer {
         a.track_id.localeCompare(b.track_id),
     );
     return ok(found.slice(0, limit));
+  }
+
+  /** Les morceaux qui passent entre a et b, du meilleur au moins bon (liste calculée avec la règle SQL). */
+  private bridges(request: DemoRequest, fromId: string, toId: string): DemoResponse {
+    const [a, b] = [this.tracks.get(fromId), this.tracks.get(toId)];
+    if (!a || !b) {
+      return fail(404, 'Morceau inconnu');
+    }
+    const onlyMine = (request.params.get('scope') ?? 'mine') === 'mine';
+    const limit = Number(request.params.get('limit') ?? 5);
+    const found: Bridge[] = this.between(this.data.bridges, a, b)
+      .map((place) => this.data.tracks[place])
+      .filter((t) => !onlyMine || this.isMine(t.id))
+      .map((t) => {
+        const [incoming, outgoing] = [this.step(a, t), this.step(t, b)];
+        return {
+          track_id: t.id,
+          title: t.title,
+          artists: t.artists,
+          bpm: t.bpm,
+          camelot: t.camelot,
+          score: Math.min(incoming.score, outgoing.score),
+          favorite: this.favorites.has(t.id),
+          mine: this.isMine(t.id),
+          incoming: incoming.transition,
+          incoming_score: incoming.score,
+          outgoing: outgoing.transition,
+          outgoing_score: outgoing.score,
+        };
+      });
+    return ok(found.slice(0, limit));
+  }
+
+  /** Les chemins de plusieurs morceaux entre a et b, quand aucun pont n'existe. */
+  private paths(request: DemoRequest, fromId: string, toId: string): DemoResponse {
+    const [a, b] = [this.tracks.get(fromId), this.tracks.get(toId)];
+    if (!a || !b) {
+      return fail(404, 'Morceau inconnu');
+    }
+    const onlyMine = (request.params.get('scope') ?? 'mine') === 'mine';
+    const found: SetPath[] = this.between(this.data.paths, a, b)
+      .map((places) => places.map((place) => this.data.tracks[place]))
+      .filter((tracks) => !onlyMine || tracks.every((t) => this.isMine(t.id)))
+      .map((tracks) => {
+        const all = [a, ...tracks, b];
+        const steps = all.slice(1).map((t, i) => this.step(all[i], t));
+        return {
+          tracks: tracks.map((t) => this.catalogTrack(t)),
+          steps,
+          score: Math.min(...steps.map((s) => s.score)),
+        };
+      });
+    return ok(found);
+  }
+
+  /** Ce que cette table donne pour le couple a → b ; liste vide s'il n'y est pas. */
+  private between<T>(rows: [number, number, T[]][], a: DemoTrack, b: DemoTrack): T[] {
+    const [from, to] = [this.data.tracks.indexOf(a), this.data.tracks.indexOf(b)];
+    return rows.find(([source, target]) => source === from && target === to)?.[2] ?? [];
+  }
+
+  /** Un enchaînement compatible et son score, lus dans la table. */
+  private step(a: DemoTrack, b: DemoTrack): { transition: Transition; score: number } {
+    return {
+      transition: this.transition(a, b),
+      score: this.pairs.get(`${a.id}>${b.id}`)?.score ?? 0,
+    };
   }
 
   /** La vidéo du morceau, choisie à la main pour la vitrine. */

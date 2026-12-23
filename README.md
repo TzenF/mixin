@@ -34,8 +34,8 @@ audio maison, et des playlists qui vivent dans l'application (Spotify n'est qu'u
 - **Catalogue** : filtres par BPM, tonalité, favoris, et « s'enchaîne avec mon set ». Carte des tonalités.
 - **Écoute** par YouTube, sans quitter la page ; la vidéo suit d'une page à l'autre.
 - **Version locale seulement** : import et export Spotify, analyse audio (Essentia), Explorer (tops et playlists
-  éditoriales Deezer analysés chaque jour), corrections manuelles, notes des transitions, ponts, ordre proposé et
-  morceaux à retirer.
+  éditoriales Deezer analysés chaque jour), corrections manuelles, notes des transitions, ordre proposé et morceaux
+  à retirer.
 
 ## La démo en ligne
 

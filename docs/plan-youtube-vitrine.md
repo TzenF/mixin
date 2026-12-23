@@ -26,8 +26,9 @@
   Pages, sans serveur, sans base et sans clé YouTube. Données de la démo **en dur** dans le front ; les
   modifications vivent **en mémoire** : recharger la page remet tout à zéro. La règle d'enchaînement reste
   écrite **une seule fois, en SQL** : l'export calcule toutes les paires avec `transition` et
-  `transition_score`, le navigateur ne fait que lire. « Où insérer » et les « ponts », qui dépendent de l'ordre
-  du set en cours, sont cachés dans la démo. Le code serveur des lots 6 et 7 (mode vitrine, copie par visiteur,
+  `transition_score`, le navigateur ne fait que lire. « Où insérer », qui dépend de l'ordre du set en
+  cours, est caché dans la démo. Les **ponts et chemins**, d'abord écartés pour la même raison, y sont depuis le
+  23/12/2026 : ils ne dépendent que des deux morceaux, tout est donc calculé d'avance. Le code serveur des lots 6 et 7 (mode vitrine, copie par visiteur,
   limite par adresse) est supprimé. Le front des lots 7 (landing, connexion, à propos, appli réduite) reste.
 
 ## Règles de YouTube à tenir partout (lues le 12/12/2026)
@@ -168,7 +169,7 @@ Les valeurs sont saisies par l'autrice : déposer un fichier dans l'appli pour l
 - **Faux serveur** dans le front : un intercepteur HTTP, actif seulement dans le build de démo, répond aux appels
   `/api/…` des pages Sets, Morceaux, suggestions et détail d'un set, à partir de ces données ; état en mémoire.
   « Essayer la démo » ouvre la session en mémoire ; « Réinitialiser » recharge la page.
-- Cachés en démo, en plus du lot 7 : « où insérer », les ponts, la notation des enchaînements.
+- Cachés en démo, en plus du lot 7 : « où insérer », la notation des enchaînements (et les ponts, jusqu'au 23/12/2026).
 - Supprimés : `SHOWCASE`, `/mode`, `/demo`, `DemoService`, `DemoRepository`, `RateLimiter`, les `local_router`
   (retour au montage d'avant), leurs tests et leur doc. Le build de démo sait qu'il l'est par sa configuration.
 - **Publication** : workflow GitHub Actions qui construit le front (`--base-href /mixin/`, copie `404.html` pour
@@ -180,7 +181,7 @@ Les valeurs sont saisies par l'autrice : déposer un fichier dans l'appli pour l
   (`showcase-load`, `load_showcase`) et ses méthodes de dépôt. La démo marche aussi en local (« Essayer la démo »).
   Polices déplacées dans `web/src/fonts/` (chemin relatif). Reste : dépôt public, activer Pages (autrice). Licence : MIT, au nom de TzenF.
 - Ajouté le 15/12/2026 (demande de l'autrice) : l'écart de BPM se règle aussi en démo (suggestions précalculées
-  pour les 6 écarts, 89 ko compressé en tout) ; ce qui manque reste visible : boutons grisés qui disent la vraie
+  pour les 6 écarts, 89 ko compressé en tout, 127 depuis les ponts) ; ce qui manque reste visible : boutons grisés qui disent la vraie
   raison (`app-unavailable`), et aperçu avec capture réelle pour Explorer et l'import Spotify. Adresse des commits
   remplacée par l'adresse GitHub anonyme dans tout l'historique (push forcé à faire par l'autrice).
 
