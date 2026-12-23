@@ -40,5 +40,17 @@
         </p>
       }
     </section>
+
+    @if (trial()) {
+      <section>
+        <button type="button" class="secondary" (click)="openTrial()" data-testid="login-trial">
+          Compte d'essai
+        </button>
+        <p class="hint">Le set de la démo, servi par la vraie API et PostgreSQL. Sans Spotify.</p>
+        @if (trialFailed()) {
+          <p class="error" role="alert" data-testid="login-trial-error">{{ trialError }}</p>
+        }
+      </section>
+    }
   </div>
 </main>

@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.adapters.db import Database
 from app.adapters.oauth_state_store import OAuthStateStore
 from app.adapters.queue import TaskQueue
-from app.api import auth, explore, health, playlists, spotify, tracks, transitions
+from app.api import auth, dev_login, explore, health, playlists, spotify, tracks, transitions
 from app.api.errors import register_error_handlers
 from app.config import Settings, get_settings
 
@@ -47,6 +47,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(auth.router)
+    if settings.dev_login_enabled:
+        app.include_router(dev_login.router)
     app.include_router(spotify.router)
     app.include_router(tracks.router)
     app.include_router(playlists.router)

@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     # True dès que l'application est servie en HTTPS ; False en dev (http://localhost).
     session_cookie_secure: bool = False
 
+    # Ouvre la connexion sans mot de passe au compte d'essai local ; refusé en production.
+    dev_login: bool = False
+
+    @property
+    def dev_login_enabled(self) -> bool:
+        """Vrai si le compte d'essai s'ouvre sans mot de passe : en développement, et demandé."""
+        return self.environment == "development" and self.dev_login
+
     @property
     def is_production(self) -> bool:
         """Indique si l'application tourne en production."""
@@ -59,6 +67,8 @@ class Settings(BaseSettings):
             problems.append("SPOTIFY_REDIRECT_URI doit être en https://")
         if DEV_DATABASE_CREDENTIALS in self.database_url:
             problems.append("DATABASE_URL utilise le mot de passe de dev")
+        if self.dev_login:
+            problems.append("DEV_LOGIN doit valoir false (connexion sans mot de passe)")
         if problems:
             raise ValueError("Réglages de dev en production :\n- " + "\n- ".join(problems))
         return self

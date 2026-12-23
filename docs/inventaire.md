@@ -26,6 +26,8 @@
 | Analyser un morceau (exécuté par le worker) | `app/services/track_analysis.py` → `TrackAnalyzer` |
 | Relancer les morceaux en attente | `make analyze-pending` → `track_analysis.enqueue_pending` ; morceaux analysés sans leurs temps : `make analyze-beats` → `enqueue_missing_beats` |
 | Savoir si on est en production | `Settings.is_production` (`ENVIRONMENT`) |
+| Essayer la vraie appli sans Spotify | `make seed-dev` → `app/services/dev_seed.py` (compte d'essai, set et réserve de `set.json`, base neuve seulement) ; connexion : `app/api/dev_login.py`, ajoutée par `create_app` si `Settings.dev_login_enabled` ; `GET /auth/options` l'annonce à `LoginPage` |
+| Poser le cookie de session | `set_session_cookie` (`app/api/deps.py`) |
 | Extrait Deezer par ISRC | `app/adapters/deezer_client.py` → `DeezerClient` (`DeezerUnavailableError` = réessayer plus tard) |
 | Valeurs Essentia en base | `app/adapters/analysis_repository.py` → `AnalysisRepository` ; temps de l'extrait (`track_analysis.beats`, migration 011, valables pour `beats_deezer_id` seulement) : écrits par l'analyse, plus lus par personne depuis le 13/12/2026 ; `.done_without_beats` |
 | Corriger un morceau pour moi (BPM, tonalité, annuler) | `services/track_correction.py` → `correct` (`CorrectionChanges`), `flip_mode` ; `AnalysisRepository.personal_correction`, `.save_personal_correction`, `.effective_key` ; route `PATCH /tracks/{id}/correction` (champ absent = inchangé, `null` = annuler) |

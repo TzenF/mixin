@@ -23,6 +23,7 @@ from app.api.deps import (
     get_session_service,
     get_settings,
     get_spotify_connection,
+    set_session_cookie,
 )
 from app.config import Settings
 from app.domain.music_provider import MusicProviderError
@@ -87,14 +88,7 @@ async def spotify_callback(
 
     resp = RedirectResponse(AFTER_LOGIN, status_code=status.HTTP_302_FOUND)
     resp.delete_cookie(STATE_COOKIE)
-    resp.set_cookie(
-        SESSION_COOKIE,
-        await sessions.open(user_id),
-        max_age=sessions.max_age_seconds,
-        httponly=True,
-        samesite="lax",
-        secure=settings.session_cookie_secure,
-    )
+    set_session_cookie(resp, await sessions.open(user_id), sessions, settings)
     return resp
 
 
@@ -117,6 +111,18 @@ async def logout(
     resp = Response(status_code=status.HTTP_204_NO_CONTENT)
     resp.delete_cookie(SESSION_COOKIE)
     return resp
+
+
+class LoginOptions(BaseModel):
+    """Connexions proposées en plus de Spotify."""
+
+    dev_login: bool
+
+
+@router.get("/options")
+async def login_options(settings: Annotated[Settings, Depends(get_settings)]) -> LoginOptions:
+    """Dit à la page de connexion si le compte d'essai local est ouvert."""
+    return LoginOptions(dev_login=settings.dev_login_enabled)
 
 
 class Me(BaseModel):

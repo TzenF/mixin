@@ -10,7 +10,7 @@ EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
 API_SHAPES := web/src/app/demo/api-shapes.json
 
-.PHONY: up down logs test test-back test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
+.PHONY: up down logs test test-back test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static seed-dev
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -103,6 +103,9 @@ SHOWCASE_SET ?= pop-dance/house gp
 showcase-export: ## Écrit db/showcase/set.json depuis la liste de la vitrine (vidéos vérifiées sur YouTube)
 	$(COMPOSE) exec -T api python -m app.commands.showcase_export "$(SHOWCASE_SET)" < $(SHOWCASE_LIST) > db/showcase/set.json.tmp \
 		&& mv db/showcase/set.json.tmp db/showcase/set.json || (rm -f db/showcase/set.json.tmp; exit 1)
+
+seed-dev:      ## Charge le set de la démo dans une base neuve (compte d'essai, à ouvrir avec DEV_LOGIN=true)
+	$(COMPOSE) exec -T api python -m app.commands.dev_seed < db/showcase/set.json
 
 showcase-static: ## Écrit web/public/demo/demo-data.json (données de la démo statique) depuis db/showcase/set.json
 	mkdir -p web/public/demo

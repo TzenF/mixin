@@ -111,6 +111,19 @@ make up
 Le premier lancement prend quelques minutes (image d'Essentia, dépendances npm). Les ports ne sont ouverts que
 sur la machine locale.
 
+### Essayer sans Spotify
+
+Le set de la démo dans une vraie base, servi par l'API et les fonctions SQL. Il faut une base neuve : la commande
+refuse celle qui contient déjà un compte. Sans `.env` ni worker (aucune analyse audio) :
+
+```bash
+DEV_LOGIN=true docker compose up -d --build --wait db redis api web
+make seed-dev
+```
+
+Puis « Compte d'essai » sur http://localhost:4200/connexion. Ce bouton n'a pas de mot de passe : il n'existe qu'en
+développement, avec `DEV_LOGIN=true`, et l'application refuse de démarrer en production avec ce réglage.
+
 ## Commandes
 
 ```bash

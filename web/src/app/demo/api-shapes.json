@@ -18,6 +18,12 @@
       "status": 204,
       "body": null
     },
+    "GET /auth/options": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/LoginOptions"
+      }
+    },
     "GET /auth/me": {
       "status": 200,
       "body": {
@@ -776,6 +782,17 @@
         "tracks",
         "keys",
         "bpm_bins"
+      ]
+    },
+    "LoginOptions": {
+      "properties": {
+        "dev_login": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "dev_login"
       ]
     },
     "Me": {

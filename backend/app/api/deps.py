@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import UUID
 
 import httpx
-from fastapi import Cookie, Depends, HTTPException, Request, status
+from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 
 from app.adapters.db import Database
 from app.adapters.deezer_client import DeezerClient
@@ -69,6 +69,18 @@ def get_session_service(
 ) -> SessionService:
     """Fournit le service des sessions de connexion."""
     return SessionService(db, settings.session_days)
+
+
+def set_session_cookie(resp: Response, token: str, sessions: SessionService, settings: Settings) -> None:
+    """Pose le cookie de session, illisible par le JavaScript de la page."""
+    resp.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=sessions.max_age_seconds,
+        httponly=True,
+        samesite="lax",
+        secure=settings.session_cookie_secure,
+    )
 
 
 async def get_current_user_id(

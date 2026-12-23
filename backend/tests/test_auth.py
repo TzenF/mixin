@@ -3,6 +3,7 @@
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -10,10 +11,12 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 from app.adapters.db import Database
+from app.adapters.spotify_auth import SpotifyTokens
 from app.adapters.token_cipher import TokenCipher, TokenCipherError
 from app.adapters.user_repository import UserRepository
 from app.config import Settings, get_settings
 from app.services.sessions import SessionService
+from app.services.spotify_connection import SpotifyConnection
 from tests.conftest import requires_services
 
 
@@ -66,6 +69,45 @@ async def test_music_account_upsert_keeps_refresh_token(db: Database, user_id: u
     assert account is not None
     assert (bytes(account.access_token_enc), bytes(account.refresh_token_enc or b"")) == (b"a2", b"r1")
     assert await users.find_by_provider_account("spotify", puid) == user_id
+
+
+class _FakeSpotify:
+    """Faux Spotify : accepte n'importe quel code et renvoie toujours le même profil."""
+
+    def __init__(self, account: str) -> None:
+        self._account = account
+
+    async def exchange_code(self, code: str, verifier: str) -> SpotifyTokens:
+        """Jetons factices, valables une heure."""
+        return SpotifyTokens("acces", "rafraichissement", datetime.now(UTC) + timedelta(hours=1), ["s"])
+
+    async def get_current_user(self, access_token: str) -> SimpleNamespace:
+        """Profil du compte de test."""
+        return SimpleNamespace(id=self._account, display_name="Nouvelle")
+
+
+class _FakeStates:
+    """Fausse mémoire des connexions en cours : tout `state` est connu."""
+
+    async def pop(self, state: str) -> str:
+        """Code PKCE factice."""
+        return "verifier"
+
+
+@requires_services
+@pytest.mark.anyio
+async def test_first_login_creates_the_user_then_finds_it_again(db: Database) -> None:
+    spotify = _FakeSpotify(f"test-{uuid.uuid4()}")
+    cipher = TokenCipher(Fernet.generate_key().decode())
+    connection = SpotifyConnection(db, spotify, spotify, _FakeStates(), cipher)  # type: ignore[arg-type]
+
+    first = await connection.complete_login("code", "state")
+    try:
+        user = await UserRepository(db).get(first)
+        assert user is not None and user.display_name == "Nouvelle"
+        assert await connection.complete_login("code", "state") == first
+    finally:
+        await db.fetch_one("DELETE FROM app_user WHERE id = %(id)s", {"id": first})
 
 
 @pytest.fixture

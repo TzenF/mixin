@@ -31,9 +31,16 @@ def test_production_refuses_every_dev_setting_at_once() -> None:
             token_encryption_key="",
             spotify_redirect_uri="http://127.0.0.1:4200/api/auth/spotify/callback",
             database_url="postgresql://dj:dj@db:5432/dj",
+            dev_login=True,
         )
     message = str(exc.value)
-    for name in ("SESSION_COOKIE_SECURE", "TOKEN_ENCRYPTION_KEY", "SPOTIFY_REDIRECT_URI", "DATABASE_URL"):
+    for name in (
+        "SESSION_COOKIE_SECURE",
+        "TOKEN_ENCRYPTION_KEY",
+        "SPOTIFY_REDIRECT_URI",
+        "DATABASE_URL",
+        "DEV_LOGIN",
+    ):
         assert name in message
 
 

@@ -48,6 +48,7 @@ services:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEV_LOGIN: ${DEV_LOGIN:-false}
     volumes:
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests

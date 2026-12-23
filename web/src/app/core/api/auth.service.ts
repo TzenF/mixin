@@ -15,6 +15,12 @@ export interface Me {
   spotify_connected: boolean;
 }
 
+/** Réponse de GET /auth/options : les connexions proposées en plus de Spotify. */
+export interface LoginOptions {
+  /** Vrai si le compte d'essai local s'ouvre sans mot de passe (`DEV_LOGIN=true`, jamais en production). */
+  dev_login: boolean;
+}
+
 /** Session de l'utilisateur : qui est connecté, déconnexion. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -23,6 +29,16 @@ export class AuthService {
   /** Utilisateur connecté ; erreur HTTP 401 si personne ne l'est. */
   me(): Observable<Me> {
     return this.http.get<Me>('/api/auth/me');
+  }
+
+  /** Connexions proposées par ce serveur en plus de Spotify. */
+  loginOptions(): Observable<LoginOptions> {
+    return this.http.get<LoginOptions>('/api/auth/options');
+  }
+
+  /** Ouvre le compte d'essai local, sans mot de passe ; erreur HTTP 409 s'il n'est pas chargé. */
+  devLogin(): Observable<void> {
+    return this.http.post<void>('/api/auth/dev-login', null);
   }
 
   /** Ouvre la démo (répondu par le faux serveur de la démo, jamais par le vrai). */

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccessService } from '../../core/access.service';
 import { FakeAccessService } from '../../core/access.service.fake';
 import { RELOAD_HOME } from '../../core/reload-home';
-import { DEMO_ERROR, LoginPage } from './login.page';
+import { DEMO_ERROR, LoginPage, TRIAL_ERROR } from './login.page';
 
 describe('LoginPage', () => {
   let http: HttpTestingController;
@@ -28,12 +28,15 @@ describe('LoginPage', () => {
 
   afterEach(() => http.verify());
 
-  /** Affiche la page (en vitrine ou non). */
-  async function render(showcase: boolean): Promise<ComponentFixture<LoginPage>> {
+  /** Affiche la page (en vitrine ou non) ; en local, le serveur propose ou non le compte d'essai. */
+  async function render(showcase: boolean, trial = false): Promise<ComponentFixture<LoginPage>> {
     access.showcase.set(showcase);
     const fixture = TestBed.createComponent(LoginPage);
     document.body.appendChild(fixture.nativeElement as HTMLElement);
     fixture.detectChanges();
+    if (!showcase) {
+      http.expectOne('/api/auth/options').flush({ dev_login: trial });
+    }
     await fixture.whenStable();
     return fixture;
   }
@@ -47,6 +50,22 @@ describe('LoginPage', () => {
     const fixture = await render(false);
 
     expect(byTestId(fixture, 'login-me')?.getAttribute('href')).toBe('/api/auth/spotify/login');
+    expect(byTestId(fixture, 'login-trial')).toBeNull();
+  });
+
+  it('propose le compte d’essai si le serveur l’ouvre, et dit s’il n’est pas chargé', async () => {
+    const fixture = await render(false, true);
+    byTestId(fixture, 'login-trial')!.click();
+    http.expectOne('/api/auth/dev-login').flush(null, { status: 409, statusText: '' });
+    await fixture.whenStable();
+    expect(byTestId(fixture, 'login-trial-error')?.textContent).toContain(TRIAL_ERROR);
+    expect(reloadHome).not.toHaveBeenCalled();
+
+    byTestId(fixture, 'login-trial')!.click();
+    const request = http.expectOne('/api/auth/dev-login');
+    expect(request.request.method).toBe('POST');
+    request.flush(null, { status: 204, statusText: '' });
+    expect(reloadHome).toHaveBeenCalledTimes(1);
   });
 
   it('en ligne, « Moi » est verrouillé : il le dit et met la démo sous le doigt', async () => {
