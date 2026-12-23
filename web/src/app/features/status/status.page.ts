@@ -4,9 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Health, HealthService } from '../../core/api/health.service';
 
 type State =
-  | { kind: 'loading' }
-  | { kind: 'ready'; health: Health }
-  | { kind: 'error'; message: string };
+  { kind: 'loading' } | { kind: 'ready'; health: Health } | { kind: 'error'; message: string };
 
 /** Page « État des services » : affiche l'état de la base et de la file de tâches. */
 @Component({

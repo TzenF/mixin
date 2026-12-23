@@ -8,7 +8,9 @@ Makefile l'exporte. Pas sur macOS : le worker y serait construit en ARM, sans Es
 ```bash
 make up          # construit et démarre tout — front http://localhost:4200, API :8000/docs
 make test        # tests back (pytest) + front (vitest)
-make lint        # ruff check + ruff format --check (dont docstrings)
+make lint        # back : ruff (dont docstrings) ; front : ESLint et Prettier (make lint-back, make lint-front)
+make audit       # failles connues des dépendances publiées avec le front
+make api-shapes  # réponses de l'API pour le test de la démo ; make check-api-shapes vérifie qu'elles sont à jour
 make logs | make down | make psql
 make backup      # sauvegarde la base dans sauvegardes/ (hors de git)
 make restore FILE=sauvegardes/….dump  # sauvegarde l'actuelle, puis la remplace par ce fichier
@@ -24,8 +26,8 @@ survivre à une panne du disque, `make backup BACKUP_DIR=/Volumes/…`. Rien n'e
 Pour relire les jetons après une restauration, il faut la même `TOKEN_ENCRYPTION_KEY` (dans `.env`, pas sauvegardée).
 
 CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarre `db redis api web` (sans le
-worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, `build-demo`, avec
-`EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
+worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `audit`, `check-api-shapes`, `test-front`,
+`build-front`, `build-demo`, avec `EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
 
 Démo en ligne : `.github/workflows/pages.yml`, après une CI verte sur `main` (ou à la main) : `npm run build:demo`
 (aussi `make build-demo`, vérifié par la CI), puis publication sur GitHub Pages. Cette commande construit la démo sous

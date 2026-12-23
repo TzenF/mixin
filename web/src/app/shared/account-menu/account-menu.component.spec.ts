@@ -9,7 +9,7 @@ import { FakeAccessService } from '../../core/access.service.fake';
 import { RELOAD_HOME } from '../../core/reload-home';
 import { AccountMenuComponent } from './account-menu.component';
 
-const ME: Me = { id: 'u', display_name: 'Katia', spotify_connected: true, demo: false };
+const ME: Me = { id: 'u', display_name: 'Katia', spotify_connected: true };
 
 describe('AccountMenuComponent', () => {
   let http: HttpTestingController;
@@ -102,7 +102,8 @@ describe('AccountMenuComponent', () => {
   });
 
   it('propose au visiteur de la démo de la réinitialiser, sans Spotify ni compte', async () => {
-    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur', demo: true });
+    access.demo.set(true);
+    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur' });
 
     expect(byTestId(fixture, 'demo-reset')).not.toBeNull();
     expect(byTestId(fixture, 'account-connect')).toBeNull();
@@ -112,14 +113,15 @@ describe('AccountMenuComponent', () => {
 
   it('cache l’état des services dans la démo : il n’y a pas de serveur', async () => {
     access.demo.set(true);
-    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur', demo: true });
+    const fixture = await renderOpen({ ...ME, display_name: 'Visiteur' });
 
     expect(byTestId(fixture, 'account-status')).toBeNull();
     expect(byTestId(fixture, 'account-about')).not.toBeNull();
   });
 
   it('réinitialise la démo, puis recharge l’accueil ; signale un échec', async () => {
-    const fixture = await renderOpen({ ...ME, demo: true });
+    access.demo.set(true);
+    const fixture = await renderOpen(ME);
     byTestId(fixture, 'demo-reset')!.click();
     http.expectOne('/api/demo/reset').flush(null, { status: 500, statusText: '' });
     await fixture.whenStable();

@@ -54,6 +54,8 @@ Ce qui ne se voit pas au premier coup d'œil, mais a été pensé exprès. Chaqu
 
 - **Les enchaînements de la démo sont calculés par le vrai SQL**, à l'avance, pour six tolérances de BPM : la démo
   ne peut pas mentir sur ce que fait l'application.
+- **Chaque réponse du faux serveur est comparée à la vraie API**, champ par champ : renommer un champ côté serveur
+  fait échouer la CI.
 - **Ce qui manque reste visible, grisé, avec sa vraie raison** (juridique ou « version locale »), et l'Explorer
   comme l'import Spotify ont une page d'aperçu avec une capture réelle.
 - **Le tempo et la tonalité de la démo sont relevés sur des fichiers audio personnels**, pas sur un service de

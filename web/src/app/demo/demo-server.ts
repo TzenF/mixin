@@ -33,7 +33,6 @@ export const DEMO_ME: Me = {
   id: 'demo',
   display_name: 'Visiteur',
   spotify_connected: false,
-  demo: true,
 };
 
 /** Nom de la playlist des morceaux à piocher (comme RESERVE_NAME côté serveur). */

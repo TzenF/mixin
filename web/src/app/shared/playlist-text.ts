@@ -37,6 +37,7 @@ export function playlistText(
 
 /** Nom du fichier : nom de la playlist sans caractères interdits par Windows ou macOS. */
 export function playlistFileName(name: string, format: PlaylistTextFormat): string {
+  // eslint-disable-next-line no-control-regex -- ces caractères sont justement ceux à retirer
   const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim() || 'playlist';
   return format === 'detailed' ? `${safe}.txt` : `${safe} (tracklist).txt`;
 }

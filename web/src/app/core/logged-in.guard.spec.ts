@@ -31,9 +31,9 @@ describe('loggedIn', () => {
   }
 
   it('laisse passer quelqu’un de connecté', () => {
-    expect(
-      ask((r) => r.flush({ id: 'u', display_name: 'K', spotify_connected: false, demo: false })),
-    ).toBe(true);
+    expect(ask((r) => r.flush({ id: 'u', display_name: 'K', spotify_connected: false }))).toBe(
+      true,
+    );
   });
 
   it('passe la main à la landing page si personne ne l’est', () => {

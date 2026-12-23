@@ -53,6 +53,8 @@ What is not obvious at first glance, but was designed on purpose. Each point nam
 
 - **The demo's transitions are computed by the real SQL**, in advance, for six BPM tolerances: the demo cannot lie
   about what the application does.
+- **Each response of the fake server is compared with the real API**, field by field: renaming a field on the server
+  makes the CI fail.
 - **What is missing stays visible, greyed out, with its real reason** (legal, or "local version"), and the
   Explorer and the Spotify import have a preview page with a real screenshot.
 - **The demo's tempo and key were taken from personal audio files**, not from a streaming service.

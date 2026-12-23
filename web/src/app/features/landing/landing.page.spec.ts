@@ -79,7 +79,7 @@ describe('LandingPage', () => {
     expect(demo.disabled).toBe(true);
     http
       .expectOne('/api/demo')
-      .flush({ id: 'v', display_name: 'Visiteur', spotify_connected: false, demo: true });
+      .flush({ id: 'v', display_name: 'Visiteur', spotify_connected: false });
 
     expect(reloadHome).toHaveBeenCalledTimes(1);
   });

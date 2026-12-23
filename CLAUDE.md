@@ -66,7 +66,7 @@ proposer un plan**, et les suivre comme ce fichier.
 ```bash
 make up          # construit et démarre tout : front http://localhost:4200, API :8000/docs
 make test        # tests back (pytest) + front (vitest) ; séparément : make test-back, make test-front
-make lint        # ruff check + ruff format --check (dont docstrings)
+make lint        # back : ruff (dont docstrings) ; front : ESLint et Prettier
 make build-front # build de production du front (vérifie les budgets)
 make build-demo  # build de la démo publiée (pages publiques, aperçus de lien)
 make logs | make down | make psql | make backup | make restore FILE=…
@@ -83,5 +83,5 @@ Un seul test back : `docker compose exec api pytest -q tests/test_api.py::test_s
   migration. Les tests ont la leur (`dj_test`) ; chacun ne touche que ses propres lignes.
 - Toute écriture des morceaux d'une playlist passe par `PlaylistEditor` et `save_undo`, sinon « Annuler » défait trop.
 - Nouvelle migration : idempotente, à appliquer soi-même sur la base de dev (commande dans `docs/architecture.md`).
-- Prettier : seulement sur les fichiers modifiés, jamais sur tout `web/src`.
+- Champ ou route de l'API changés : `make api-shapes`, sinon la CI refuse (la démo est comparée à l'API).
 - Ports publiés sur `127.0.0.1` uniquement : ne jamais les ouvrir au réseau.

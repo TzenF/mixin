@@ -34,6 +34,8 @@ export class AccountMenuComponent {
   protected readonly resetFailed = signal(false);
   /** Vrai sur la vitrine en ligne (pas de Spotify). */
   protected readonly showcase = inject(AccessService).showcase;
+  /** Vrai dans la démo : elle se réinitialise, et n'a ni compte ni Spotify. */
+  protected readonly demo = inject(AccessService).demo;
   /** Vrai sur le site en ligne et dans la démo : ni serveur, ni état des services. */
   protected readonly limited = inject(AccessService).limited;
 

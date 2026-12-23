@@ -8,7 +8,9 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front build-demo lint backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
+API_SHAPES := web/src/app/demo/api-shapes.json
+
+.PHONY: up down logs test test-back test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -20,7 +22,7 @@ down:          ## Arrête tout (les données de la base sont conservées)
 logs:          ## Affiche les logs en continu
 	$(COMPOSE) logs -f --tail=50
 
-test: test-back test-front
+test: test-back check-api-shapes test-front
 
 test-back:     ## Tests backend (unitaires + intégration, sur une base à part : dj_test)
 	$(EXEC) api pytest -q
@@ -28,13 +30,29 @@ test-back:     ## Tests backend (unitaires + intégration, sur une base à part 
 test-front:    ## Tests Angular
 	$(EXEC) web npx ng test --watch=false
 
+api-shapes:    ## Écrit les réponses de l'API pour le test de la démo (après un changement de modèle ou de route)
+	$(COMPOSE) exec -T api python -m app.commands.api_shapes > $(API_SHAPES).tmp \
+		&& mv $(API_SHAPES).tmp $(API_SHAPES) || (rm -f $(API_SHAPES).tmp; exit 1)
+
+check-api-shapes: ## Vérifie que ces réponses sont à jour
+	@$(COMPOSE) exec -T api python -m app.commands.api_shapes | diff - $(API_SHAPES) \
+		|| { echo "Une réponse de l'API a changé : make api-shapes, puis make test-front."; exit 1; }
+
 build-front:   ## Construit le front en production (vérifie les budgets, dont 4 ko de style par composant)
 	$(EXEC) web npx ng build
 
 build-demo:    ## Construit la démo publiée, avec ses vraies pages et ses aperçus de lien
 	$(EXEC) web npm run build:demo
 
-lint:          ## Vérifie le style du backend
+lint: lint-back lint-front ## Vérifie le code du back et du front
+
+lint-front:    ## ESLint (TypeScript, Angular, accessibilité), puis la mise en forme (Prettier)
+	$(EXEC) web npm run lint
+
+audit:         ## Cherche les failles connues dans les dépendances publiées avec le front
+	$(EXEC) web npm audit --omit=dev --audit-level=high
+
+lint-back:     ## Vérifie le code et la mise en forme du back (ruff)
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."
 
 # Annonce ce qui va se passer ($(1), sans virgule) et n'avance que si on tape « oui ».

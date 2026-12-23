@@ -62,7 +62,8 @@ Deezer, Spotify and Tidal **forbid analysing their content**: audio analysis can
 - Transitions between the 75 tracks are **precomputed by the same SQL functions** as the application
   (`make showcase-static`), for six BPM tolerances. The browser never recomputes the rule: the
   transition values cannot drift from those of the application.
-- A fake server in the browser answers the API calls. The same Angular code runs locally and online; changes stay
+- A fake server in the browser answers the API calls; a test compares each of its responses with those of the real
+  API, field by field. The same Angular code runs locally and online; changes stay
   in the tab.
 - What cannot be online stays visible, greyed out, with its real reason, and the Explorer and the Spotify import
   have a preview page with a real screenshot.

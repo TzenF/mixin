@@ -1,0 +1,1380 @@
+{
+  "routes": {
+    "GET /health": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/Health"
+      }
+    },
+    "GET /auth/spotify/login": {
+      "status": 200,
+      "body": {}
+    },
+    "GET /auth/spotify/callback": {
+      "status": 200,
+      "body": {}
+    },
+    "POST /auth/logout": {
+      "status": 204,
+      "body": null
+    },
+    "GET /auth/me": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/Me"
+      }
+    },
+    "GET /spotify/playlists": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SpotifyPlaylist"
+        }
+      }
+    },
+    "POST /spotify/playlists/{playlist_id}/import": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/ImportOutcome"
+      }
+    },
+    "GET /tracks": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/Catalog"
+      }
+    },
+    "GET /tracks/library-map": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/LibraryMapOut"
+      }
+    },
+    "GET /tracks/{track_id}/suggestions": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Suggestion"
+        }
+      }
+    },
+    "GET /tracks/{from_id}/bridges/{to_id}": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Bridge"
+        }
+      }
+    },
+    "GET /tracks/{from_id}/paths/{to_id}": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SetPathOut"
+        }
+      }
+    },
+    "GET /tracks/{track_id}/placements": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PlacementOut"
+        }
+      }
+    },
+    "GET /tracks/{track_id}": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/CatalogTrack"
+      }
+    },
+    "PATCH /tracks/{track_id}/correction": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/CatalogTrack"
+      }
+    },
+    "POST /tracks/{track_id}/analysis": {
+      "status": 202,
+      "body": {
+        "$ref": "#/components/schemas/AnalysisRequested"
+      }
+    },
+    "POST /tracks/{track_id}/key/flip-mode": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/KeyCorrected"
+      }
+    },
+    "PUT /tracks/{track_id}/favorite": {
+      "status": 204,
+      "body": null
+    },
+    "DELETE /tracks/{track_id}/favorite": {
+      "status": 204,
+      "body": null
+    },
+    "GET /tracks/{track_id}/video": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/VideoOut"
+      }
+    },
+    "PUT /tracks/{track_id}/video": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/VideoOut"
+      }
+    },
+    "DELETE /tracks/{track_id}/video": {
+      "status": 204,
+      "body": null
+    },
+    "POST /tracks/{track_id}/video/search": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/VideoOut"
+      }
+    },
+    "POST /tracks/{track_id}/video/next": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/VideoOut"
+      }
+    },
+    "GET /playlists": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PlaylistSummary"
+        }
+      }
+    },
+    "POST /playlists": {
+      "status": 201,
+      "body": {
+        "$ref": "#/components/schemas/PlaylistSummary"
+      }
+    },
+    "GET /playlists/keys": {
+      "status": 200,
+      "body": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GET /playlists/{playlist_id}": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/PlaylistDetail"
+      }
+    },
+    "PATCH /playlists/{playlist_id}": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/PlaylistSummary"
+      }
+    },
+    "DELETE /playlists/{playlist_id}": {
+      "status": 204,
+      "body": null
+    },
+    "GET /playlists/{playlist_id}/cut-proposal": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/CutProposalOut"
+      }
+    },
+    "POST /playlists/{playlist_id}/items/remove": {
+      "status": 204,
+      "body": null
+    },
+    "POST /playlists/{playlist_id}/items": {
+      "status": 201,
+      "body": {
+        "$ref": "#/components/schemas/AddedItem"
+      }
+    },
+    "POST /playlists/{playlist_id}/items/batch": {
+      "status": 201,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AddedItem"
+        }
+      }
+    },
+    "POST /playlists/{playlist_id}/copy": {
+      "status": 201,
+      "body": {
+        "$ref": "#/components/schemas/PlaylistSummary"
+      }
+    },
+    "GET /playlists/{playlist_id}/order/proposal": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/OrderProposal"
+      }
+    },
+    "PUT /playlists/{playlist_id}/order": {
+      "status": 204,
+      "body": null
+    },
+    "POST /playlists/{playlist_id}/undo": {
+      "status": 204,
+      "body": null
+    },
+    "DELETE /playlists/{playlist_id}/items/{item_id}": {
+      "status": 204,
+      "body": null
+    },
+    "POST /playlists/{playlist_id}/export/spotify": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/ExportOutcome"
+      }
+    },
+    "PUT /transitions/{from_id}/{to_id}/rating": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/RatingOut"
+      }
+    },
+    "DELETE /transitions/{from_id}/{to_id}/rating": {
+      "status": 204,
+      "body": null
+    },
+    "GET /transitions/ratings/count": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/RatingCount"
+      }
+    },
+    "GET /explore/sources": {
+      "status": 200,
+      "body": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ExploreSource"
+        }
+      }
+    },
+    "POST /explore/sources": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/ExploreSource"
+      }
+    },
+    "DELETE /explore/sources/{source_id}": {
+      "status": 204,
+      "body": null
+    },
+    "PATCH /explore/sources/{source_id}": {
+      "status": 200,
+      "body": {
+        "$ref": "#/components/schemas/ExploreSource"
+      }
+    },
+    "POST /explore/sources/{source_id}/refresh": {
+      "status": 202,
+      "body": {
+        "$ref": "#/components/schemas/RefreshQueued"
+      }
+    }
+  },
+  "models": {
+    "AddedItem": {
+      "properties": {
+        "item_id": {
+          "type": "integer"
+        },
+        "position": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "item_id",
+        "position"
+      ]
+    },
+    "AnalysisRequested": {
+      "properties": {
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "job_id"
+      ]
+    },
+    "Bridge": {
+      "properties": {
+        "track_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "artists": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bpm": {
+          "type": "number"
+        },
+        "camelot": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "mine": {
+          "type": "boolean"
+        },
+        "incoming": {
+          "$ref": "#/components/schemas/Transition"
+        },
+        "incoming_score": {
+          "type": "number"
+        },
+        "outgoing": {
+          "$ref": "#/components/schemas/Transition"
+        },
+        "outgoing_score": {
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "track_id",
+        "title",
+        "artists",
+        "bpm",
+        "camelot",
+        "score",
+        "favorite",
+        "mine",
+        "incoming",
+        "incoming_score",
+        "outgoing",
+        "outgoing_score"
+      ]
+    },
+    "Catalog": {
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/CatalogTrack"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "total",
+        "items"
+      ]
+    },
+    "CatalogTrack": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "artists": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bpm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "camelot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bpm_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "analysis_status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "done",
+            "no_preview",
+            "failed",
+            "not_requested"
+          ]
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "mine": {
+          "type": "boolean"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fit_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "artists",
+        "bpm",
+        "camelot",
+        "bpm_source",
+        "key_source",
+        "key_confidence",
+        "analysis_status",
+        "favorite",
+        "mine"
+      ]
+    },
+    "CutProposalOut": {
+      "properties": {
+        "remove_item_ids": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "total_ms": {
+          "type": "integer"
+        },
+        "total_after_ms": {
+          "type": "integer"
+        },
+        "slot_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "refused_before": {
+          "type": "integer"
+        },
+        "refused_after": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "remove_item_ids",
+        "total_ms",
+        "total_after_ms",
+        "slot_ms",
+        "refused_before",
+        "refused_after"
+      ]
+    },
+    "ExploreSource": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "curator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "track_count": {
+          "type": "integer"
+        },
+        "analysed_count": {
+          "type": "integer"
+        },
+        "pending_count": {
+          "type": "integer"
+        },
+        "not_requested_count": {
+          "type": "integer"
+        },
+        "auto_analyze": {
+          "type": "boolean"
+        },
+        "last_synced_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "removable": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "curator",
+        "track_count",
+        "analysed_count",
+        "pending_count",
+        "not_requested_count",
+        "auto_analyze",
+        "last_synced_at",
+        "last_error",
+        "removable"
+      ]
+    },
+    "ExportOutcome": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "created": {
+          "type": "boolean"
+        },
+        "exported": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "exported_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "url",
+        "created",
+        "exported",
+        "skipped",
+        "exported_at"
+      ]
+    },
+    "Health": {
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "database": {
+          "type": "boolean"
+        },
+        "queue": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "status",
+        "database",
+        "queue"
+      ]
+    },
+    "ImportOutcome": {
+      "properties": {
+        "import_job_id": {
+          "type": "string"
+        },
+        "playlist_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "created": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "new": {
+          "type": "integer"
+        },
+        "known": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "queued": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "import_job_id",
+        "playlist_id",
+        "name",
+        "created",
+        "total",
+        "new",
+        "known",
+        "skipped",
+        "queued"
+      ]
+    },
+    "KeyCorrected": {
+      "properties": {
+        "camelot": {
+          "type": "string"
+        },
+        "key_source": {
+          "type": "string",
+          "const": "manual"
+        }
+      },
+      "type": "object",
+      "required": [
+        "camelot"
+      ]
+    },
+    "LibraryMapOut": {
+      "properties": {
+        "tracks": {
+          "type": "integer"
+        },
+        "keys": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "bpm_bins": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object",
+      "required": [
+        "tracks",
+        "keys",
+        "bpm_bins"
+      ]
+    },
+    "Me": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "spotify_connected": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "display_name",
+        "spotify_connected"
+      ]
+    },
+    "Neighbour": {
+      "properties": {
+        "place": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "place",
+        "title"
+      ]
+    },
+    "OrderProposal": {
+      "properties": {
+        "item_ids": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "before": {
+          "$ref": "#/components/schemas/OrderQualityOut"
+        },
+        "after": {
+          "$ref": "#/components/schemas/OrderQualityOut"
+        },
+        "unanalysed": {
+          "type": "integer"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/components/schemas/OrderStep"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "item_ids",
+        "before",
+        "after",
+        "unanalysed",
+        "steps"
+      ]
+    },
+    "OrderQualityOut": {
+      "properties": {
+        "refused": {
+          "type": "integer"
+        },
+        "mean_score": {
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "refused",
+        "mean_score"
+      ]
+    },
+    "OrderStep": {
+      "properties": {
+        "transition": {
+          "$ref": "#/components/schemas/Transition"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "transition",
+        "score"
+      ]
+    },
+    "PlacementOut": {
+      "properties": {
+        "position": {
+          "type": "integer"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Neighbour"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Neighbour"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "incoming": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Transition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outgoing": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Transition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repairs": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "position",
+        "before",
+        "after",
+        "incoming",
+        "outgoing",
+        "repairs",
+        "score"
+      ]
+    },
+    "PlaylistDetail": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "track_count": {
+          "type": "integer"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "slot_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "played_percent": {
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/PlaylistItem"
+          },
+          "type": "array"
+        },
+        "spotify_export": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/SpotifyExport"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "undo": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/UndoOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "source_provider",
+        "track_count",
+        "updated_at",
+        "slot_minutes",
+        "played_percent",
+        "items",
+        "spotify_export",
+        "undo"
+      ]
+    },
+    "PlaylistItem": {
+      "properties": {
+        "item_id": {
+          "type": "integer"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "track": {
+          "$ref": "#/components/schemas/CatalogTrack"
+        },
+        "transition_to_next": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Transition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "my_rating": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/RatingOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "item_id",
+        "position",
+        "track",
+        "transition_to_next",
+        "my_rating"
+      ]
+    },
+    "PlaylistSummary": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "track_count": {
+          "type": "integer"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "slot_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "played_percent": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "source_provider",
+        "track_count",
+        "updated_at",
+        "slot_minutes",
+        "played_percent"
+      ]
+    },
+    "RatingCount": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "count"
+      ]
+    },
+    "RatingOut": {
+      "properties": {
+        "rating": {
+          "type": "integer"
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "rating",
+        "comment"
+      ]
+    },
+    "RefreshQueued": {
+      "properties": {
+        "queued": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "queued"
+      ]
+    },
+    "SetPathOut": {
+      "properties": {
+        "tracks": {
+          "items": {
+            "$ref": "#/components/schemas/CatalogTrack"
+          },
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/components/schemas/SetPathStep"
+          },
+          "type": "array"
+        },
+        "score": {
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "tracks",
+        "steps",
+        "score"
+      ]
+    },
+    "SetPathStep": {
+      "properties": {
+        "transition": {
+          "$ref": "#/components/schemas/Transition"
+        },
+        "score": {
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "transition",
+        "score"
+      ]
+    },
+    "SpotifyExport": {
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "exported_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "url",
+        "exported_at"
+      ]
+    },
+    "SpotifyPlaylist": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "track_count": {
+          "type": "integer"
+        },
+        "imported": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "track_count",
+        "imported"
+      ]
+    },
+    "Suggestion": {
+      "properties": {
+        "track_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "artists": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bpm": {
+          "type": "number"
+        },
+        "camelot": {
+          "type": "string"
+        },
+        "key_move": {
+          "type": "string"
+        },
+        "half_double": {
+          "type": "boolean"
+        },
+        "bpm_diff_pct": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "my_rating": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/RatingOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "track_id",
+        "title",
+        "artists",
+        "bpm",
+        "camelot",
+        "key_move",
+        "half_double",
+        "bpm_diff_pct",
+        "score",
+        "favorite",
+        "my_rating"
+      ]
+    },
+    "Transition": {
+      "properties": {
+        "key_move": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key_distance": {
+          "type": "integer"
+        },
+        "half_double": {
+          "type": "boolean"
+        },
+        "bpm_diff": {
+          "type": "number"
+        },
+        "bpm_change": {
+          "type": "number"
+        },
+        "tempo_ok": {
+          "type": "boolean"
+        },
+        "same_mode": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "key_move",
+        "key_distance",
+        "half_double",
+        "bpm_diff",
+        "bpm_change",
+        "tempo_ok",
+        "same_mode",
+        "compatible"
+      ]
+    },
+    "UndoOut": {
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "saved_at": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "action",
+        "saved_at"
+      ]
+    },
+    "VideoOut": {
+      "properties": {
+        "video_id": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "search"
+          ]
+        }
+      },
+      "type": "object",
+      "required": [
+        "video_id",
+        "origin"
+      ]
+    }
+  }
+}

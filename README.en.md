@@ -61,7 +61,7 @@ analysis nor from a streaming service.
 | API | Python 3.13, FastAPI, Pydantic, psycopg 3 |
 | Database | PostgreSQL: schema, mixing rule and suggestions as SQL functions |
 | Long tasks | Redis and arq; audio analysis with Essentia, the preview is deleted after measuring |
-| Tooling | Docker Compose, Makefile, ruff, Prettier, GitHub Actions (CI and demo publishing) |
+| Tooling | Docker Compose, Makefile, ruff, ESLint, Prettier, GitHub Actions (CI and demo publishing) |
 
 ## Architecture
 
@@ -113,7 +113,7 @@ The first start takes a few minutes (Essentia image, npm dependencies). Ports ar
 
 ```bash
 make test          # back-end (pytest) and front-end (Vitest) tests
-make lint          # ruff check and ruff format --check
+make lint          # ruff (back end), ESLint and Prettier (front end)
 make build-front   # production build, budgets included
 make logs          # container logs
 make down          # stop

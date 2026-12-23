@@ -37,7 +37,10 @@ describe('StatusPage', () => {
     const fixture = render();
     http
       .expectOne('/api/health')
-      .flush({ status: 'degraded', database: true, queue: false }, { status: 503, statusText: 'Unavailable' });
+      .flush(
+        { status: 'degraded', database: true, queue: false },
+        { status: 503, statusText: 'Unavailable' },
+      );
     await fixture.whenStable();
 
     const text = fixture.nativeElement.querySelector('[data-testid="services"]').textContent;

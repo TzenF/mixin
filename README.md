@@ -60,7 +60,7 @@ de l'analyse de Mixin, ni d'un service de streaming.
 | API | Python 3.13, FastAPI, Pydantic, psycopg 3 |
 | Base | PostgreSQL : schéma, règle d'enchaînement et suggestions en fonctions SQL |
 | Tâches longues | Redis et arq ; analyse audio avec Essentia, l'extrait est supprimé après mesure |
-| Outillage | Docker Compose, Makefile, ruff, Prettier, GitHub Actions (CI et publication de la démo) |
+| Outillage | Docker Compose, Makefile, ruff, ESLint, Prettier, GitHub Actions (CI et publication de la démo) |
 
 ## Architecture
 
@@ -115,7 +115,7 @@ sur la machine locale.
 
 ```bash
 make test          # tests backend (pytest) et front (Vitest)
-make lint          # ruff check et ruff format --check
+make lint          # ruff (back), ESLint et Prettier (front)
 make build-front   # build de production, budgets compris
 make logs          # journaux des conteneurs
 make down          # arrêt

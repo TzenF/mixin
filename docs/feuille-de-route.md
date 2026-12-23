@@ -154,9 +154,7 @@ sans Deezer ni Spotify. Un site statique était d'abord écarté, car il obligea
 - **CI/CD** : ~~CI~~ écrite le 29/11/2026 (voir `docs/outillage.md`), simulée en local sur une base vide, verte au
   premier passage sur GitHub. Reste le déploiement continu, qui dépend de l'hébergeur (pas encore choisi,
   voir `docs/mise-en-ligne.md`).
-- **Prettier et lint du front en CI** (plus tard) : ni l'un ni l'autre n'est configuré. Prettier reformate des
-  fichiers existants : un commit de reformatage seul d'abord, puis `prettier --check` en CI. Lint TypeScript
-  (ESLint / `angular-eslint`) = nouvelle dépendance, à demander.
+- ~~**Prettier et lint du front en CI**~~ : fait le 23/12/2026 (ESLint avec `angular-eslint`, accord de l'autrice).
 
 Plus tard (autre version, ne pas anticiper) : **reconnaissance en direct**, façon Shazam : écouter la musique
 jouée (micro) et proposer les morceaux qui s'enchaînent. Deux pistes à départager : identifier le morceau

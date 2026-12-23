@@ -13,8 +13,6 @@ export interface Me {
   id: string;
   display_name: string;
   spotify_connected: boolean;
-  /** Visiteur de la démo (réponse du faux serveur seulement) : l'appli est réduite. */
-  demo?: boolean;
 }
 
 /** Session de l'utilisateur : qui est connecté, déconnexion. */

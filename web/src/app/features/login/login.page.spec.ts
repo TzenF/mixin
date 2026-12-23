@@ -75,7 +75,7 @@ describe('LoginPage', () => {
 
     const request = http.expectOne('/api/demo');
     expect(request.request.method).toBe('POST');
-    request.flush({ id: 'v', display_name: 'Visiteur', spotify_connected: false, demo: true });
+    request.flush({ id: 'v', display_name: 'Visiteur', spotify_connected: false });
 
     expect(reloadHome).toHaveBeenCalledTimes(1);
   });

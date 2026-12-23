@@ -116,8 +116,6 @@
 - **Un `svg` arrondi par `border-radius` garde ses coins cliquables dans Safari, pas dans Chrome** (vu le 14/12/2026) :
   tourné, le carré du grand disque couvrait ▶ et « Reprendre mon set » sur l'accueil. Dessin qui tourne :
   `pointer-events: none`. Les tests vitest ne calculent pas la mise en page et ne peuvent pas le voir.
-- **Prettier** : ne pas le lancer sur tout `web/src`, il reformate des fichiers existants. Le cibler sur les
-  fichiers modifiés.
 
 - **Site dans un sous-dossier** (GitHub Pages : `/mixin/`) : aucune adresse en dur qui commence par `/` hors de
   l'API. Polices en chemin relatif depuis `src/fonts/` (le build les copie), fichiers de `public/` lus en relatif

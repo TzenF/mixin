@@ -61,7 +61,8 @@ mise en ligne, quel que soit l'hébergeur.
 - Les enchaînements entre les 75 morceaux sont **précalculés par les mêmes fonctions SQL** que l'application
   (`make showcase-static`), pour six tolérances de BPM. Le navigateur ne recalcule jamais la règle : les valeurs
   des enchaînements ne peuvent pas diverger de celles de l'application.
-- Un faux serveur dans le navigateur répond aux appels de l'API. Le même code Angular tourne en local et en
+- Un faux serveur dans le navigateur répond aux appels de l'API ; un test compare chacune de ses réponses à celles
+  de la vraie API, champ par champ. Le même code Angular tourne en local et en
   ligne ; les modifications restent dans l'onglet.
 - Ce qui ne peut pas être en ligne reste visible, grisé, avec sa vraie raison, et l'Explorer et l'import Spotify
   ont une page d'aperçu avec une capture réelle.

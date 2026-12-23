@@ -42,7 +42,7 @@ function meta(attribute, name, content) {
 
 /** Remplace la balise meta de ce nom. */
 function setMeta(html, attribute, name, content) {
-  return replaceOnce(html, `<meta ${attribute}="${name}"[^>]*>`, meta(attribute, name, content));
+  return replaceOnce(html, `<meta\\s+${attribute}="${name}"[^>]*>`, meta(attribute, name, content));
 }
 
 /** Ajoute l'adresse de la page à son aperçu de lien. */
@@ -60,7 +60,7 @@ function write(file, html) {
 const source = readFileSync(new URL('index.html', DIST), 'utf8');
 
 // Les robots d'aperçu ne suivent pas les adresses relatives : l'image devient une adresse complète.
-const image = source.match(/<meta property="og:image" content="([^"]+)">/)?.[1] ?? '';
+const image = source.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1] ?? '';
 if (!image || !existsSync(new URL(image, DIST))) {
   throw new Error(`Image d'aperçu introuvable dans le site construit : « ${image} ».`);
 }
