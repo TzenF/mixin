@@ -43,12 +43,10 @@ jobs:
       - name: Dépendances
         run: npm ci
 
-      # Le site est servi sous /<nom du dépôt>/ ; 404.html = index.html, pour les adresses profondes
-      # (/mixin/playlists/…), que Pages ne connaît pas.
+      # Le site est servi sous /mixin/. Le script écrit une vraie page par adresse publique (réponse 200), et
+      # 404.html pour les adresses que Pages ne connaît pas (/mixin/playlists/…).
       - name: Build de la démo
-        run: |
-          npx ng build --configuration demo --base-href "/${{ github.event.repository.name }}/"
-          cp dist/web/browser/index.html dist/web/browser/404.html
+        run: npm run build:demo
 
       - uses: actions/configure-pages@v6
 

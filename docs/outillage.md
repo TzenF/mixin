@@ -24,11 +24,14 @@ survivre à une panne du disque, `make backup BACKUP_DIR=/Volumes/…`. Rien n'e
 Pour relire les jetons après une restauration, il faut la même `TOKEN_ENCRYPTION_KEY` (dans `.env`, pas sauvegardée).
 
 CI : `.github/workflows/ci.yml` (push sur `dev` / `main`, pull requests) démarre `db redis api web` (sans le
-worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, avec
+worker : Essentia inutile aux tests) puis `make lint`, `test-back`, `test-front`, `build-front`, `build-demo`, avec
 `EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`. Pour rejouer en local : `make test-back EXEC_FLAGS="-T -e REQUIRE_SERVICES=1"`.
 
-Démo en ligne : `.github/workflows/pages.yml`, après une CI verte sur `main` (ou à la main) : `ng build
---configuration demo --base-href /<dépôt>/`, `404.html` copié d'`index.html`, publication sur GitHub Pages.
+Démo en ligne : `.github/workflows/pages.yml`, après une CI verte sur `main` (ou à la main) : `npm run build:demo`
+(aussi `make build-demo`, vérifié par la CI), puis publication sur GitHub Pages. Cette commande construit la démo sous
+`/mixin/`, puis `web/scripts/share-pages.mjs` écrit une page par adresse publique, avec son titre et son aperçu de lien,
+et `404.html` pour les autres. **Dépôt renommé** : changer `SITE` dans ce script et `--base-href` dans `package.json`.
+Image d'aperçu (`web/public/demo/partage.jpg`, 1200 × 630) : capture de l'accueil de la démo, à refaire s'il change.
 Données : `make showcase-static` (à relancer et commiter quand `set.json` ou la règle SQL change). Voir la démo
 en local : `docker compose exec web npx ng serve --configuration demo` (ou « Essayer la démo » dans l'appli).
 

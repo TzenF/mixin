@@ -22,6 +22,8 @@ export class ProjectPage {
   protected readonly codeUrl = CODE_URL;
   /** Vidéo de présentation dans la langue choisie (chemin relatif : le site est dans un sous-dossier). */
   protected readonly videoUrl = computed(() => `demo/mixin-${this.lang()}.mp4`);
+  /** Image montrée avant la lecture, à la place d'un cadre noir. */
+  protected readonly posterUrl = computed(() => `demo/mixin-${this.lang()}.jpg`);
   /** Nom de la vidéo pour les lecteurs d'écran. */
   protected readonly videoLabel = computed(() =>
     this.lang() === 'en'

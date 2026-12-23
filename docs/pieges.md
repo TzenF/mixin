@@ -122,7 +122,8 @@
 - **Site dans un sous-dossier** (GitHub Pages : `/mixin/`) : aucune adresse en dur qui commence par `/` hors de
   l'API. Polices en chemin relatif depuis `src/fonts/` (le build les copie), fichiers de `public/` lus en relatif
   (`demo/demo-data.json`), retour à l'accueil par `document.baseURI`. Les appels `/api/…` passent, eux, par le
-  faux serveur de la démo avant d'atteindre le réseau.
+  faux serveur de la démo avant d'atteindre le réseau. **Nouvelle page publique** : l'ajouter à `PAGES` dans
+  `web/scripts/share-pages.mjs`, sinon elle s'affiche mais répond 404 (moteurs et aperçus de lien l'ignorent).
 - **Démo** : seul « démo ouverte » survit à un rechargement (stockage de l'onglet) ; les modifications sont
   perdues, c'est voulu. Une route d'API ajoutée au front doit l'être aussi à `DemoServer` (sinon 404 en démo),
   ou son écran remplacé par `app-unavailable` (bouton) ou une route `limitedOnly` (page). Un nouvel écart de BPM

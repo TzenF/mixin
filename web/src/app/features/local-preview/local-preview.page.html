@@ -7,6 +7,8 @@
     <img
       [src]="preview.image"
       [attr.srcset]="preview.image + ' 2x'"
+      [attr.width]="preview.width"
+      [attr.height]="preview.height"
       [alt]="preview.alt"
       loading="lazy"
       data-testid="preview-image"

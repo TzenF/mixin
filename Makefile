@@ -8,7 +8,7 @@ COMPOSE := docker compose
 EXEC_FLAGS ?=
 EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
-.PHONY: up down logs test test-back test-front build-front lint backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
+.PHONY: up down logs test test-back test-front build-front build-demo lint backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -30,6 +30,9 @@ test-front:    ## Tests Angular
 
 build-front:   ## Construit le front en production (vérifie les budgets, dont 4 ko de style par composant)
 	$(EXEC) web npx ng build
+
+build-demo:    ## Construit la démo publiée, avec ses vraies pages et ses aperçus de lien
+	$(EXEC) web npm run build:demo
 
 lint:          ## Vérifie le style du backend
 	$(EXEC) api sh -c "ruff check . && ruff format --check ."

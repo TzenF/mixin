@@ -7,7 +7,7 @@ tempo (BPM) et la tonalité (roue de Camelot), et un set dont on voit d'un coup 
 
 **Démo en ligne : https://tzenf.github.io/mixin/** : un vrai set, modifiable librement, sans compte.
 
-[![Vidéo de présentation, une minute](docs/projet/apercu-video.jpg)](https://tzenf.github.io/mixin/projet)
+[![Vidéo de présentation, une minute](web/public/demo/mixin-fr.jpg)](https://tzenf.github.io/mixin/projet/)
 
 *Vidéo de présentation d'une minute, sur la page « Projet » du site.*
 

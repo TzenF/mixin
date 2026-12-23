@@ -68,6 +68,7 @@ make up          # construit et démarre tout : front http://localhost:4200, API
 make test        # tests back (pytest) + front (vitest) ; séparément : make test-back, make test-front
 make lint        # ruff check + ruff format --check (dont docstrings)
 make build-front # build de production du front (vérifie les budgets)
+make build-demo  # build de la démo publiée (pages publiques, aperçus de lien)
 make logs | make down | make psql | make backup | make restore FILE=…
 ```
 

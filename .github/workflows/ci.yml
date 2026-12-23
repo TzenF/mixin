@@ -40,6 +40,9 @@ jobs:
       - name: Build du front (budgets)
         run: make build-front
 
+      - name: Build de la démo (pages publiques, aperçus de lien)
+        run: make build-demo
+
       - name: Logs en cas d'échec
         if: failure()
         run: docker compose logs --tail=100

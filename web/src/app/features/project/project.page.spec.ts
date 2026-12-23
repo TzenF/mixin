@@ -46,12 +46,13 @@ describe('ProjectPage', () => {
     const fr = await render('fr');
     const video = fr.querySelector<HTMLVideoElement>('[data-testid="presentation-video"]');
     expect(video?.getAttribute('src')).toBe('demo/mixin-fr.mp4');
+    expect(video?.getAttribute('poster')).toBe('demo/mixin-fr.jpg');
     expect(video?.muted).toBe(true);
 
     TestBed.resetTestingModule();
     const en = await render('en');
-    expect(en.querySelector('[data-testid="presentation-video"]')?.getAttribute('src')).toBe(
-      'demo/mixin-en.mp4',
-    );
+    const englishVideo = en.querySelector('[data-testid="presentation-video"]');
+    expect(englishVideo?.getAttribute('src')).toBe('demo/mixin-en.mp4');
+    expect(englishVideo?.getAttribute('poster')).toBe('demo/mixin-en.jpg');
   });
 });
