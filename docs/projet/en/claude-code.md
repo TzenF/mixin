@@ -14,7 +14,7 @@ French, like the rest of the project.
 | chooses what to build, and in which order | proposes a plan, flags bad ideas and unverified assumptions |
 | approves the plan before any code | writes the code, the tests and the documentation |
 | judges the result in real use, on real sets | runs lint, tests and builds, checks the interface in a browser |
-| authorises every commit, runs pushes and destructive operations by hand | proposes a commit message, then waits |
+| authorises commits and pushes, one by one or for an announced series of steps; runs destructive operations by hand | proposes a commit message, then waits for approval |
 
 ## 1. `CLAUDE.md`: the rules, in under 100 lines
 
@@ -83,6 +83,27 @@ Skills that commit, push or open pull requests on their own were rejected.
   a real call, never assumed.
 - The development database holds the author's real sets: tests run on a separate one, and wiping the database
   requires approval, after a backup.
+
+## What was refused or corrected
+
+A framework does not replace judgement. Five real cases, with their commit:
+
+- **Track energy, dropped after a measurement** (`58e5ebb`). The idea seemed obvious: sort tracks by energy. Before any
+  code, 33 tracks were rated blind, then compared with measurements of the preview. None predicts the rating
+  (correlation of 0.07 for the formula fixed in advance). The feature was never written.
+- **"Listen to the transition", removed despite a good test** (`b4fd8cf`). In a blind listening test, the tempo-matched
+  version made the key easier to judge in 6 cases out of 6. In real use it did not convince: 1,035 lines deleted. A
+  good test on 6 pairs does not prove that a feature is useful.
+- **The key warning, contradicted by real sets** (`a233ac7`). The rule flagged 73 transitions out of 112 in four of the
+  author's sets, 69 of them for the key alone, although they sound good. Only a tempo jump raises a warning now. The
+  full rule is used to **search** for a track, no longer to judge a set.
+- **The static site, first ruled out, then kept** (`e578a64`). It was refused because it meant rewriting in TypeScript
+  the rules written in SQL. A showcase mode with a server was built (`2b29fb9`), then replaced: SQL computes every
+  transition in advance, and there is no server left to pay for or watch.
+- **A mistake by the assistant that slipped past the tests** (same commit, `e578a64`). While removing that server, it
+  deleted a method still in use: the first Spotify login of a new user crashed. No test covered that case, and the
+  author already had an account. Found while preparing a trial on a new database, fixed with a test (`9887514`). The
+  lesson: "all tests pass" says nothing about what no test looks at.
 
 ## What came out of it
 

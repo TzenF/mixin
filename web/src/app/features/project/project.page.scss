@@ -23,3 +23,17 @@ li + li {
   margin-block: t.$space-6;
   border-radius: t.$radius-row;
 }
+
+figure {
+  margin: t.$space-6 0 0;
+}
+
+img {
+  @include m.screenshot;
+}
+
+figcaption {
+  @include m.text-muted;
+
+  margin-top: t.$space-2;
+}

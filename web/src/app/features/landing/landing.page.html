@@ -26,6 +26,7 @@
           <a [routerLink]="loginUrl" data-testid="landing-login">Sign in</a>
         }
       </p>
+      <p class="hint">The app itself is in French.</p>
       @if (demo.failed()) {
         <p class="error" role="alert" data-testid="landing-error">
           The demo could not open. Please try again later.
@@ -113,7 +114,7 @@
       </ol>
       <p class="hint">
         The demo uses a real set: 15 tracks, plus 60 more to try other transitions. Changes stay in
-        the browser and are lost when the page reloads. The app itself is in French.
+        the browser and are lost when the page reloads.
       </p>
     </section>
 

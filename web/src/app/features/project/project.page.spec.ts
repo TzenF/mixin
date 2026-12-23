@@ -42,6 +42,24 @@ describe('ProjectPage', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('The project · Mixin');
   });
 
+  it('montre trois écrans, décrits et légendés dans la langue choisie', async () => {
+    const captions: string[] = [];
+    for (const lang of ['fr', 'en'] as const) {
+      TestBed.resetTestingModule();
+      const screens = [...(await render(lang)).querySelectorAll('[data-testid="project-screen"]')];
+      expect(screens.map((s) => s.querySelector('img')?.getAttribute('src'))).toEqual([
+        'demo/projet-set.jpg',
+        'demo/projet-suggestions.jpg',
+        'demo/projet-pont.jpg',
+      ]);
+      for (const screen of screens) {
+        expect(screen.querySelector('img')?.alt).not.toBe('');
+        captions.push(screen.querySelector('figcaption')?.textContent ?? '');
+      }
+    }
+    expect(new Set(captions).size).toBe(6);
+  });
+
   it('montre la vidéo de présentation dans la langue choisie, muette', async () => {
     const fr = await render('fr');
     const video = fr.querySelector<HTMLVideoElement>('[data-testid="presentation-video"]');

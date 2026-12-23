@@ -36,29 +36,34 @@
     data-testid="presentation-video"
   ></video>
 
+  <section>
+    <h2>{{ lang() === 'en' ? 'In three screens' : 'En trois écrans' }}</h2>
+    @for (screen of screens; track screen.image) {
+      <figure data-testid="project-screen">
+        <img
+          [src]="screen.image"
+          [attr.width]="screen.width"
+          [attr.height]="screen.height"
+          [alt]="screen[lang()].alt"
+          loading="lazy"
+        />
+        <figcaption>{{ screen[lang()].caption }}</figcaption>
+      </figure>
+    }
+  </section>
+
   @if (lang() === 'en') {
     <section>
-      <h2>Context</h2>
+      <h2>Context and role</h2>
       <p>
-        Preparing a set means finding an order where each track flows into the next without a break
-        in tempo or key. Existing tools give numbers per track, not a view of the whole set, and the
-        keys published online are not always right. The author is a DJ and the first user: every
-        feature was judged on real sets.
+        Existing tools give numbers per track, not a view of the whole set, and the keys published
+        online are not always right. The author is a DJ and the first user: every feature was judged
+        on real sets.
       </p>
-    </section>
-
-    <section>
-      <h2>Role</h2>
-      <ul>
-        <li><strong>Product</strong>: needs, priorities, ideas dropped with their reason.</li>
-        <li>
-          <strong>Feasibility</strong>: five measured tests before writing code, which chose the
-          audio source and ruled out two leads.
-        </li>
-        <li><strong>Architecture and code</strong>: database, API, analysis worker, interface.</li>
-        <li><strong>Design</strong>: a dark theme where each colour stands for one key.</li>
-        <li><strong>Tooling</strong>: CI, automatic demo publishing, AI-assisted workflow.</li>
-      </ul>
+      <p>
+        One person did everything: needs and priorities, five measured feasibility tests before any
+        code, database, API, analysis worker, interface, design, CI and publishing.
+      </p>
     </section>
 
     <section>
@@ -69,17 +74,12 @@
           the demo all call it.
         </li>
         <li>
-          <strong>One row per source</strong> for BPM and key, never overwritten: the value shown is
-          picked when read (own correction, then shared correction, then measurement).
+          <strong>One row per source</strong> for BPM and key, never overwritten: a correction never
+          erases a measurement.
         </li>
         <li>
-          <strong>Essentia</strong> on a 30-second preview found by ISRC: on 9 checked tracks, the
-          root note was right 9 times and the full key, major or minor included, confirmed 6 times.
-          <strong>Audio is never stored</strong>: only the numbers are kept.
-        </li>
-        <li>
-          Layers <code>api → services → domain ← adapters</code>: pure logic is tested without a
-          database or network, the SQL rule on a real PostgreSQL database.
+          <strong>Essentia</strong> measures a 30-second preview: on 9 checked tracks, the root note
+          was right 9 times, the full key confirmed 6 times. <strong>Audio is never stored</strong>.
         </li>
       </ul>
     </section>
@@ -87,26 +87,21 @@
     <section>
       <h2>The hard part: a faithful demo with no server</h2>
       <p>
-        The full app needs a server, a database and a worker. Worse, the terms of Deezer, Spotify
-        and Tidal forbid analysing their content, so audio analysis cannot go online at all.
+        The terms of Deezer, Spotify and Tidal forbid analysing their content: audio analysis cannot
+        go online at all.
       </p>
       <ul>
         <li>Tempo and key were taken from the author's own audio files.</li>
         <li>
           Transitions between the 75 tracks are
-          <strong>precomputed by the same SQL functions</strong>
-          as the app, for six BPM tolerances: the transition values cannot drift.
+          <strong>precomputed by the same SQL functions</strong> as the app.
         </li>
         <li>
-          A fake server in the browser answers the API calls; the same Angular code runs locally and
-          online.
+          A fake server in the browser answers the API calls. The CI compares each of its responses
+          with the real API, field by field.
         </li>
-        <li>What cannot be online stays visible, greyed out, with its real reason.</li>
       </ul>
-      <p>
-        Result: a static site on GitHub Pages, published after every green CI run, with no cost and
-        no server to watch.
-      </p>
+      <p>Result: a static site, published after every green CI run, at no cost.</p>
     </section>
 
     <section>
@@ -115,12 +110,11 @@
         <li><a routerLink="/">Live demo</a>: a real set, free to edit, no account needed.</li>
         <li>
           <a [href]="codeUrl" target="_blank" rel="noopener">Clean repository</a>: MIT licence,
-          documented decisions, no secrets in the history, back-end and front-end tests run on every
-          push.
+          documented decisions, tests run on every push.
         </li>
         <li>
-          Real use: a measurement on four of the author's sets changed the display rule. Tempo
-          decides (92 to 97 % of transitions within tolerance), key does not.
+          A measurement on four of the author's sets changed the display rule: tempo decides (92 to
+          97 % of transitions within tolerance), key does not.
         </li>
       </ul>
     </section>
@@ -129,25 +123,15 @@
       <h2>Working with Claude Code</h2>
       <p>
         The code was written with Claude Code, Anthropic's coding assistant. The author decides what
-        gets built, approves each plan, checks the result and authorises every commit. What makes it
-        reliable is the framework built around the assistant:
+        gets built, approves each plan, checks the result and authorises the commits. A framework
+        keeps the assistant reliable: a short rules file, <strong>docs/ as memory</strong>, hooks
+        that block editing a migration or rewriting history, and lint, tests and a browser check
+        before saying "done".
       </p>
-      <ul>
-        <li>
-          a <strong>CLAUDE.md</strong> under 100 lines: five hard rules and a "before doing X, read
-          Y" table;
-        </li>
-        <li>
-          <strong>docs/ as memory</strong>: decisions, rejected alternatives, known pitfalls, an
-          inventory of existing code;
-        </li>
-        <li>
-          <strong>three hooks</strong> that block what a rule alone cannot guarantee: editing a
-          migration, rewriting git history, skipping formatting;
-        </li>
-        <li><strong>skills</strong>: test first, bug diagnosis, removing visual clichés;</li>
-        <li>lint and tests before saying "done", and a browser check for every screen.</li>
-      </ul>
+      <p>
+        The document below also tells <strong>what was refused or corrected</strong>, with the
+        commits.
+      </p>
     </section>
 
     <section>
@@ -167,32 +151,17 @@
     </section>
   } @else {
     <section>
-      <h2>Contexte</h2>
+      <h2>Contexte et rôle</h2>
       <p>
-        Préparer un set, c'est chercher un ordre où chaque morceau s'enchaîne avec le suivant sans
-        rupture de tempo ni de tonalité. Les outils existants donnent des chiffres par morceau, pas
-        une vue du set, et les tonalités publiées en ligne ne sont pas toujours justes. L'auteur est
-        DJ et s'en sert pour ses propres sets : chaque fonction a été jugée à l'usage.
+        Les outils existants donnent des chiffres par morceau, pas une vue du set, et les tonalités
+        publiées en ligne ne sont pas toujours justes. L'auteur est DJ et s'en sert pour ses propres
+        sets : chaque fonction a été jugée à l'usage.
       </p>
-    </section>
-
-    <section>
-      <h2>Rôle</h2>
-      <ul>
-        <li><strong>Produit</strong> : besoins, priorités, idées écartées avec leur raison.</li>
-        <li>
-          <strong>Faisabilité</strong> : cinq tests mesurés avant de coder, qui ont choisi la source
-          audio et écarté deux pistes.
-        </li>
-        <li>
-          <strong>Architecture et code</strong> : base de données, API, worker d'analyse, interface.
-        </li>
-        <li><strong>Design</strong> : une charte sombre où chaque couleur désigne une tonalité.</li>
-        <li>
-          <strong>Outillage</strong> : CI, publication automatique de la démo, travail assisté par
-          IA.
-        </li>
-      </ul>
+      <p>
+        Une seule personne a tout fait : besoins et priorités, cinq tests de faisabilité mesurés
+        avant de coder, base de données, API, worker d'analyse, interface, design, CI et
+        publication.
+      </p>
     </section>
 
     <section>
@@ -203,17 +172,13 @@
           suggestions et la démo l'appellent toutes.
         </li>
         <li>
-          <strong>Une ligne par source</strong> pour le BPM et la tonalité, jamais écrasée : la
-          valeur affichée est choisie à la lecture (correction perso, puis commune, puis mesure).
+          <strong>Une ligne par source</strong> pour le BPM et la tonalité : une correction n'efface
+          jamais une mesure.
         </li>
         <li>
-          <strong>Essentia</strong> sur l'extrait de 30 s retrouvé par ISRC : sur 9 morceaux
-          vérifiés, tonique juste 9 fois et tonalité complète, majeur ou mineur compris, confirmée 6
-          fois. <strong>L'audio n'est jamais stocké</strong> : seuls les chiffres restent.
-        </li>
-        <li>
-          Couches <code>api → services → domain ← adapters</code> : la logique pure se teste sans
-          base ni réseau, la règle en SQL sur une vraie base PostgreSQL.
+          <strong>Essentia</strong> mesure un extrait de 30 s : sur 9 morceaux vérifiés, tonique
+          juste 9 fois, tonalité complète confirmée 6 fois.
+          <strong>L'audio n'est jamais stocké</strong>.
         </li>
       </ul>
     </section>
@@ -221,27 +186,21 @@
     <section>
       <h2>La difficulté réglée : une démo fidèle, sans serveur</h2>
       <p>
-        L'application complète a besoin d'un serveur, d'une base et d'un worker. Surtout, les
-        conditions de Deezer, Spotify et Tidal interdisent d'analyser leur contenu : l'analyse audio
-        ne peut pas du tout être mise en ligne.
+        Les conditions de Deezer, Spotify et Tidal interdisent d'analyser leur contenu : l'analyse
+        audio ne peut pas du tout être mise en ligne.
       </p>
       <ul>
         <li>Le tempo et la tonalité ont été relevés sur les fichiers audio de l'auteur.</li>
         <li>
           Les enchaînements entre les 75 morceaux sont
-          <strong>précalculés par les mêmes fonctions SQL</strong> que l'application, pour six
-          tolérances de BPM : les valeurs des enchaînements ne peuvent pas diverger.
+          <strong>précalculés par les mêmes fonctions SQL</strong> que l'application.
         </li>
         <li>
-          Un faux serveur dans le navigateur répond aux appels de l'API ; le même code Angular
-          tourne en local et en ligne.
+          Un faux serveur dans le navigateur répond aux appels de l'API. La CI compare chacune de
+          ses réponses à celles de la vraie API, champ par champ.
         </li>
-        <li>Ce qui ne peut pas être en ligne reste visible, grisé, avec sa vraie raison.</li>
       </ul>
-      <p>
-        Résultat : un site statique sur GitHub Pages, publié après chaque CI verte, sans coût ni
-        serveur à surveiller.
-      </p>
+      <p>Résultat : un site statique, publié après chaque CI verte, sans coût.</p>
     </section>
 
     <section>
@@ -252,12 +211,11 @@
         </li>
         <li>
           <a [href]="codeUrl" target="_blank" rel="noopener">Dépôt propre</a> : licence MIT,
-          décisions documentées, aucun secret dans l'historique, tests back et front lancés à chaque
-          push.
+          décisions documentées, tests lancés à chaque push.
         </li>
         <li>
-          Usage réel : une mesure sur quatre sets de l'auteur a changé la règle d'affichage. Le
-          tempo décide (92 à 97 % des enchaînements dans la tolérance), pas la tonalité.
+          Une mesure sur quatre sets de l'auteur a changé la règle d'affichage : le tempo décide (92
+          à 97 % des enchaînements dans la tolérance), pas la tonalité.
         </li>
       </ul>
     </section>
@@ -266,30 +224,16 @@
       <h2>Travailler avec Claude Code</h2>
       <p>
         Le code a été écrit avec Claude Code, l'assistant de programmation d'Anthropic. L'auteur
-        décide de ce qui est construit, valide chaque plan, vérifie le résultat et autorise chaque
-        commit. Ce qui rend ce travail fiable, c'est le cadre conçu autour de l'assistant :
+        décide de ce qui est construit, valide chaque plan, vérifie le résultat et autorise les
+        commits. Un cadre rend ce travail fiable : un fichier de règles court,
+        <strong>docs/ comme mémoire</strong>, des hooks qui bloquent la modification d'une migration
+        ou la réécriture de l'historique, et lint, tests et contrôle dans le navigateur avant de
+        dire « fini ».
       </p>
-      <ul>
-        <li>
-          un <strong>CLAUDE.md</strong> de moins de 100 lignes : cinq règles absolues et une table «
-          avant de faire X, lire Y » ;
-        </li>
-        <li>
-          <strong>docs/ comme mémoire</strong> : décisions, alternatives écartées, pièges connus,
-          inventaire de l'existant ;
-        </li>
-        <li>
-          <strong>trois hooks</strong> qui bloquent ce qu'une consigne ne suffit pas à garantir :
-          modifier une migration, réécrire l'historique git, oublier de formater ;
-        </li>
-        <li>
-          des <strong>skills</strong> : test d'abord, diagnostic de bug, chasse aux clichés visuels
-          ;
-        </li>
-        <li>
-          lint et tests avant de dire « fini », et un contrôle dans le navigateur pour tout écran.
-        </li>
-      </ul>
+      <p>
+        Le document ci-dessous raconte aussi <strong>ce qui a été refusé ou corrigé</strong>, avec
+        les commits.
+      </p>
     </section>
 
     <section>

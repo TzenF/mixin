@@ -85,7 +85,7 @@ Documents liés : [cahier des charges et diagrammes](cahier-des-charges.md) ·
 ## Travailler avec Claude Code
 
 Le code a été écrit avec **Claude Code**, l'assistant de programmation d'Anthropic. L'auteur décide de ce qui
-est construit, valide chaque plan, vérifie le résultat et autorise chaque commit. Ce qui rend ce travail fiable,
+est construit, valide chaque plan, vérifie le résultat et autorise les commits. Ce qui rend ce travail fiable,
 c'est le cadre conçu autour de l'assistant :
 
 - un **`CLAUDE.md`** de moins de 100 lignes : cinq règles absolues (pas de commit sans accord, pas de dépendance

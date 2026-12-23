@@ -13,7 +13,7 @@ reste sûr, cohérent et vérifiable. Tout est versionné dans le dépôt : `CLA
 | choisit quoi construire, et dans quel ordre | propose un plan, signale les mauvaises idées et les hypothèses non vérifiées |
 | valide le plan avant le code | écrit le code, les tests et la documentation |
 | juge le résultat à l'usage, sur ses vrais sets | lance lint, tests et builds, vérifie l'interface dans un navigateur |
-| autorise chaque commit, lance à la main les pushes et les opérations destructives | propose un message de commit, puis attend |
+| autorise les commits et les pushes, un par un ou pour une série de lots annoncée ; lance à la main les opérations destructives | propose un message de commit, puis attend l'accord |
 
 ## 1. `CLAUDE.md` : les règles, en moins de 100 lignes
 
@@ -82,6 +82,27 @@ Ont été écartées celles qui commitent, poussent ou ouvrent des pull requests
   documentation ou par un appel réel, jamais supposé.
 - La base de développement contient les vrais sets de l'auteur : les tests ont la leur, à part,
   et l'effacement de la base demande un accord, après une sauvegarde.
+
+## Ce qui a été refusé ou corrigé
+
+Un cadre ne remplace pas le jugement. Cinq cas réels, avec leur commit :
+
+- **L'énergie d'un morceau, abandonnée sur une mesure** (`58e5ebb`). L'idée semblait évidente : classer les morceaux
+  par énergie. Avant de la coder, 33 morceaux ont été notés à l'aveugle, puis comparés aux mesures de l'extrait. Aucune
+  ne prédit la note (corrélation de 0,07 pour la formule fixée d'avance). La fonction n'a pas été écrite.
+- **« Écouter l'enchaînement », retiré malgré un bon test** (`b4fd8cf`). À l'écoute à l'aveugle, la version calée sur le
+  tempo rendait la tonalité plus facile à juger dans 6 cas sur 6. À l'usage, elle n'a pas convaincu : 1 035 lignes
+  supprimées. Un bon test sur 6 paires ne prouve pas qu'une fonction sert.
+- **L'alerte sur la tonalité, contredite par de vrais sets** (`a233ac7`). La règle signalait 73 enchaînements sur 112 dans
+  quatre sets de l'auteur, dont 69 pour la seule tonalité, alors qu'ils sonnent bien. Seul un saut de tempo alerte
+  désormais. La règle complète sert à **chercher** un morceau, plus à juger un set.
+- **Le site statique, d'abord écarté, puis retenu** (`e578a64`). Il était refusé car il obligeait à réécrire en
+  TypeScript les règles écrites en SQL. Un mode vitrine avec serveur a été codé (`2b29fb9`), puis remplacé : le SQL
+  calcule tous les enchaînements d'avance, et il n'y a plus de serveur à payer ni à surveiller.
+- **Une erreur de l'assistant, passée entre les tests** (même commit, `e578a64`). En retirant ce serveur, il a supprimé une
+  méthode encore utilisée : la première connexion Spotify d'un nouvel utilisateur plantait. Aucun test ne couvrait ce
+  cas, et l'auteur avait déjà un compte. Trouvé en préparant l'essai sur une base neuve, corrigé avec un test
+  (`9887514`). La leçon : « tous les tests passent » ne dit rien de ce qu'aucun test ne regarde.
 
 ## Ce que ça a donné
 

@@ -10,7 +10,7 @@ EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
 API_SHAPES := web/src/app/demo/api-shapes.json
 
-.PHONY: up down logs test test-back test-worker test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static seed-dev
+.PHONY: up down logs test test-back test-worker test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static seed-dev ratings-check
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -107,6 +107,9 @@ SHOWCASE_SET ?= pop-dance/house gp
 showcase-export: ## Écrit db/showcase/set.json depuis la liste de la vitrine (vidéos vérifiées sur YouTube)
 	$(COMPOSE) exec -T api python -m app.commands.showcase_export "$(SHOWCASE_SET)" < $(SHOWCASE_LIST) > db/showcase/set.json.tmp \
 		&& mv db/showcase/set.json.tmp db/showcase/set.json || (rm -f db/showcase/set.json.tmp; exit 1)
+
+ratings-check: ## Compare mes notes d'enchaînements au score de la règle (lecture seule)
+	$(COMPOSE) exec -T -e PGOPTIONS='-c default_transaction_read_only=on' db psql -U dj -d dj < db/requetes/notes-et-scores.sql
 
 seed-dev:      ## Charge le set de la démo dans une base neuve (compte d'essai, à ouvrir avec DEV_LOGIN=true)
 	$(COMPOSE) exec -T api python -m app.commands.dev_seed < db/showcase/set.json

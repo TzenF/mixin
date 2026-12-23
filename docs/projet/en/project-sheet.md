@@ -85,7 +85,7 @@ Related documents: [specification and diagrams](specification.md) ·
 ## Working with Claude Code
 
 The code was written with **Claude Code**, Anthropic's coding assistant. The author decides what gets built,
-approves each plan, checks the result and authorises every commit. What makes this reliable is the framework
+approves each plan, checks the result and authorises the commits. What makes this reliable is the framework
 built around the assistant:
 
 - a **`CLAUDE.md`** under 100 lines: five hard rules (no commit without approval, no dependency without asking,
