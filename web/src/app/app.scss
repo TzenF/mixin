@@ -9,6 +9,20 @@
   overflow-x: clip; // les grands disques débordent à droite sans élargir la page
 }
 
+// Premier arrêt au clavier : invisible, sauf quand il reçoit le focus.
+.skip:not(:focus) {
+  @include m.visually-hidden;
+}
+
+.skip:focus {
+  @include m.button-primary;
+  position: fixed;
+  top: t.$space-3;
+  left: t.$space-4;
+  z-index: t.$z-skip-link;
+  background: var(--color-bg);
+}
+
 // Barre du haut, collée en haut : le petit disque et le nom, puis les pages dans une pilule ; la page active
 // est remplie de cyan, avec un halo.
 .topbar {

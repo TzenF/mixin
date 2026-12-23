@@ -63,8 +63,12 @@
     <section class="seed" data-testid="seed">
       <p class="hint">Après</p>
       <p class="title">
-        <app-play-button [trackId]="seed.id" />
-        <app-favorite-button [trackId]="seed.id" [favorite]="seed.favorite" />
+        <app-play-button [trackId]="seed.id" [trackTitle]="seed.title" />
+        <app-favorite-button
+          [trackId]="seed.id"
+          [trackTitle]="seed.title"
+          [favorite]="seed.favorite"
+        />
         {{ seed.title }}
       </p>
       <p class="hint">{{ seed.artists.join(', ') }}</p>
@@ -90,7 +94,7 @@
             ⇄
           </button>
         }
-        <app-add-to-playlist [trackId]="seed.id" />
+        <app-add-to-playlist [trackId]="seed.id" [trackTitle]="seed.title" />
         @if (!limited()) {
           <app-track-correction [track]="seed" (corrected)="load()" />
         } @else {
@@ -135,14 +139,18 @@
                   }
                 </span>
               </button>
-              <app-play-button [trackId]="s.track_id" />
+              <app-play-button [trackId]="s.track_id" [trackTitle]="s.title" />
               <app-transition-rating
                 [fromId]="seed.id"
                 [toId]="s.track_id"
                 [rating]="s.my_rating"
               />
-              <app-favorite-button [trackId]="s.track_id" [favorite]="s.favorite" />
-              <app-add-to-playlist [trackId]="s.track_id" />
+              <app-favorite-button
+                [trackId]="s.track_id"
+                [trackTitle]="s.title"
+                [favorite]="s.favorite"
+              />
+              <app-add-to-playlist [trackId]="s.track_id" [trackTitle]="s.title" />
             </li>
           }
         </ol>

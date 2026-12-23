@@ -34,7 +34,9 @@
   @if (player.error(); as error) {
     <p class="error" role="alert" data-testid="video-error">{{ error.message }}</p>
   } @else if (player.slow()) {
-    <p role="status" data-testid="video-slow">Rien ne démarre ? Clique sur la vidéo.</p>
+    <p role="status" data-testid="video-slow">
+      Une publicité peut passer avant le morceau. Si rien ne bouge, clique sur la vidéo.
+    </p>
   }
 
   @if (asking() && !limited()) {

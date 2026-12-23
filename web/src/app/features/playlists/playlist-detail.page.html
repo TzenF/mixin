@@ -172,6 +172,7 @@
 
     <div class="workspace" [class.adding]="adding() !== null">
       <div class="list">
+        <h2 class="visually-hidden">Morceaux du set</h2>
         @if (playlist.items.length === 0) {
           <p class="hint" data-testid="empty">Ce set est vide.</p>
           <ng-container [ngTemplateOutlet]="addHere" [ngTemplateOutletContext]="{ after: null }" />
@@ -218,9 +219,13 @@
                   <span class="hint" title="Heure de passage" data-testid="start-time">{{
                     row.start
                   }}</span>
-                  <app-play-button [trackId]="row.item.track.id" />
+                  <app-play-button
+                    [trackId]="row.item.track.id"
+                    [trackTitle]="row.item.track.title"
+                  />
                   <app-favorite-button
                     [trackId]="row.item.track.id"
+                    [trackTitle]="row.item.track.title"
                     [favorite]="row.item.track.favorite"
                   />
                   @if (playingTrackId() === row.item.track.id) {
@@ -246,6 +251,7 @@
                     type="button"
                     class="secondary small"
                     (click)="removeItem(row.item)"
+                    [attr.aria-label]="'Retirer ' + row.item.track.title"
                     data-testid="remove-item"
                   >
                     Retirer
@@ -299,6 +305,7 @@
     class="add"
     [class.on]="isAddingAfter(after)"
     [attr.aria-expanded]="isAddingAfter(after)"
+    [attr.aria-label]="addLabel(after)"
     (click)="toggleAdd(after, $event)"
     data-testid="add-here"
   >

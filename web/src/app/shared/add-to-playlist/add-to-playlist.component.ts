@@ -14,6 +14,8 @@ export class AddToPlaylistComponent {
 
   /** Morceau à ajouter. */
   readonly trackId = input.required<string>();
+  /** Son titre : distingue ce bouton de ses voisins au lecteur d'écran. */
+  readonly trackTitle = input.required<string>();
 
   protected readonly adding = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -29,6 +31,9 @@ export class AddToPlaylistComponent {
     }
     return this.added() ? `Déjà dans « ${current.name} »` : `Ajouter à « ${current.name} »`;
   });
+
+  /** Nom du bouton : l'action et le morceau. */
+  protected readonly label = computed(() => `${this.hint()} : ${this.trackTitle()}`);
 
   /** Vrai si le bouton est utilisable. */
   protected readonly enabled = computed(

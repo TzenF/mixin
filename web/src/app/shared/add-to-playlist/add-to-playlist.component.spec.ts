@@ -15,6 +15,7 @@ describe('AddToPlaylistComponent', () => {
     });
     const fixture = TestBed.createComponent(AddToPlaylistComponent);
     fixture.componentRef.setInput('trackId', 't1');
+    fixture.componentRef.setInput('trackTitle', 'Summer');
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -36,6 +37,7 @@ describe('AddToPlaylistComponent', () => {
     playlist.select('current');
     fixture.detectChanges();
     expect(button(fixture).title).toBe('Ajouter à « Set en cours »');
+    expect(button(fixture).getAttribute('aria-label')).toBe('Ajouter à « Set en cours » : Summer');
 
     button(fixture).click();
     fixture.detectChanges();

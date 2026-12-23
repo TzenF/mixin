@@ -12,6 +12,8 @@ export class FavoriteButtonComponent {
 
   /** Morceau concerné. */
   readonly trackId = input.required<string>();
+  /** Titre du morceau : distingue ce bouton de ses voisins au lecteur d'écran. */
+  readonly trackTitle = input.required<string>();
   /** Valeur reçue de l'API au chargement de la page. */
   readonly favorite = input.required<boolean>();
 

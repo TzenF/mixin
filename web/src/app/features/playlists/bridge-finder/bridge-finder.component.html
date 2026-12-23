@@ -71,6 +71,7 @@
               class="small"
               [disabled]="inserting()"
               (click)="insert(row.bridge)"
+              [attr.aria-label]="'Ajouter ' + row.track.title"
               data-testid="insert-bridge"
             >
               Ajouter

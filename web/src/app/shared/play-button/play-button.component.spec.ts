@@ -15,6 +15,7 @@ describe('PlayButtonComponent', () => {
     });
     const fixture = TestBed.createComponent(PlayButtonComponent);
     fixture.componentRef.setInput('trackId', 't1');
+    fixture.componentRef.setInput('trackTitle', 'Summer');
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -28,6 +29,7 @@ describe('PlayButtonComponent', () => {
   it('lance la lecture et affiche ⏸ avec la progression', async () => {
     const fixture = await render();
     expect(button(fixture).textContent?.trim()).toBe('▶');
+    expect(button(fixture).getAttribute('aria-label')).toBe('Écouter sur YouTube : Summer');
 
     button(fixture).click();
     player.progress.set(0.5);
@@ -56,6 +58,7 @@ describe('PlayButtonComponent', () => {
     player.error.set({ trackId: 't1', message: 'Pas encore de vidéo', needsLink: true });
     fixture.detectChanges();
     expect(button(fixture).title).toBe('Pas encore de vidéo');
+    expect(button(fixture).getAttribute('aria-label')).toBe('Pas encore de vidéo : Summer');
 
     button(fixture).click();
     fixture.detectChanges();

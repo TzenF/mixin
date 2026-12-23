@@ -53,6 +53,7 @@
     class="secondary small"
     (click)="open.set(true)"
     title="Corriger le BPM ou la tonalité (pour toi seulement)"
+    [attr.aria-label]="'Corriger ' + track().title"
     data-testid="correct"
   >
     Corriger

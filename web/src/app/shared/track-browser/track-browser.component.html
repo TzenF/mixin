@@ -171,8 +171,12 @@
               }
               <td>
                 <span class="toolbar">
-                  <app-play-button [trackId]="track.id" />
-                  <app-favorite-button [trackId]="track.id" [favorite]="track.favorite" />
+                  <app-play-button [trackId]="track.id" [trackTitle]="track.title" />
+                  <app-favorite-button
+                    [trackId]="track.id"
+                    [trackTitle]="track.title"
+                    [favorite]="track.favorite"
+                  />
                 </span>
               </td>
               <td>
@@ -220,7 +224,7 @@
                       type="button"
                       class="flip"
                       title="Inverser majeur/mineur (même tonique)"
-                      aria-label="Inverser majeur/mineur"
+                      [attr.aria-label]="'Inverser majeur/mineur : ' + track.title"
                       [disabled]="track.camelot === null || flipping() === track.id"
                       (click)="flipMode(track)"
                       data-testid="flip-mode"
@@ -238,6 +242,7 @@
                       class="secondary small"
                       title="Mesurer son BPM et sa tonalité : il entrera dans le catalogue"
                       (click)="requestAnalysis(track)"
+                      [attr.aria-label]="'Analyser ' + track.title"
                       data-testid="request-analysis"
                     >
                       Analyser
@@ -271,17 +276,19 @@
                     type="button"
                     class="secondary small"
                     (click)="openSuggestions(track)"
+                    [attr.aria-label]="'Suggestions après ' + track.title"
                     data-testid="open-suggestions"
                   >
                     Suggestions
                   </button>
-                  <app-add-to-playlist [trackId]="track.id" />
+                  <app-add-to-playlist [trackId]="track.id" [trackTitle]="track.title" />
                   @if (track.fit_count && currentPlaylist.current() && !limited()) {
                     <button
                       type="button"
                       class="secondary small"
                       [attr.aria-expanded]="placing() === track.id"
                       (click)="togglePlacing(track)"
+                      [attr.aria-label]="'Où le placer ? ' + track.title"
                       data-testid="open-placements"
                     >
                       Où le placer ?

@@ -48,6 +48,7 @@ export const NAV_LINKS: readonly NavLink[] = [
 })
 export class App {
   private readonly access = inject(AccessService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /**
    * Pages du menu ; dans la démo, Explorer montre un aperçu de la version locale. En ligne, aucune avant d'ouvrir la
    * démo : elles n'ont rien à montrer.
@@ -109,6 +110,14 @@ export class App {
       observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  /** Porte le focus sur la page, après le menu. Fait à la main : avec `<base>`, « #contenu » mènerait à l'accueil. */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    const main = this.host.nativeElement.querySelector('main');
+    main?.setAttribute('tabindex', '-1');
+    main?.focus();
   }
 
   /** Place la pastille sous le lien actif (cachée sur l'accueil) ; `slide` : glisser depuis l'ancien lien. */

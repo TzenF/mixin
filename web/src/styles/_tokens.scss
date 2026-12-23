@@ -60,6 +60,7 @@ $eq-bar-width: 3px;
 $eq-bar-gap: 2px;
 
 // --- Superpositions ---
+$z-skip-link: 11; // lien d'évitement, au-dessus du menu
 $z-topbar: 10; // menu collé en haut
 $z-video: 8; // lecteur YouTube, en bas de l'écran (sous le menu, qu'il ne touche pas)
 $z-compact-bar: 9; // barre fine d'une page, juste sous le menu

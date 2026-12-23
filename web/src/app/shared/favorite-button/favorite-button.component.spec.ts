@@ -15,6 +15,7 @@ describe('FavoriteButtonComponent', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(FavoriteButtonComponent);
     fixture.componentRef.setInput('trackId', 't1');
+    fixture.componentRef.setInput('trackTitle', 'Summer');
     fixture.componentRef.setInput('favorite', favorite);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -31,6 +32,7 @@ describe('FavoriteButtonComponent', () => {
   it('ajoute aux favoris : ★ tout de suite, puis PUT', async () => {
     const fixture = await render(false);
     expect(button(fixture).textContent?.trim()).toBe('☆');
+    expect(button(fixture).getAttribute('aria-label')).toBe('Favori : Summer');
 
     button(fixture).click();
     fixture.detectChanges();

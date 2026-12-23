@@ -146,6 +146,6 @@ describe('VideoPlayerComponent', () => {
     player.toggle('a');
     player.slow.set(true);
     fixture.detectChanges();
-    expect(byId('video-slow')!.textContent).toContain('Clique sur la vidéo');
+    expect(byId('video-slow')!.textContent).toContain('clique sur la vidéo');
   });
 });

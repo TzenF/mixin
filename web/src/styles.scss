@@ -24,6 +24,16 @@
   @include t.theme-dark;
 }
 
+// Au clavier, l'élément qui reçoit le focus ne s'arrête ni sous le menu et la barre fine, ni sous la vidéo.
+html {
+  scroll-padding-block: calc(var(--topbar-height, 0px) + #{t.$height-compact-bar})
+    var(--video-height, 0px);
+}
+
+.visually-hidden {
+  @include m.visually-hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -111,6 +121,11 @@ textarea,
 .toggle {
   transition-duration: t.$duration-hover;
   transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+
+// La page reçoit le focus depuis « Aller au contenu » : pas de contour autour de tout l'écran.
+main:focus {
+  outline: none;
 }
 
 // Dessin cliquable (disque, courbe, roue) : contour au clavier seulement, pas après un clic.

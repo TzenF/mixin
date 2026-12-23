@@ -11,7 +11,7 @@ import { AudioPlayerService } from './core/audio-player.service';
 import { FakeAudioPlayerService } from './core/audio-player.service.fake';
 
 /** Page vide pour les routes de test. */
-@Component({ template: '' })
+@Component({ template: '<main>Page</main>' })
 class EmptyPage {}
 
 describe('App (menu)', () => {
@@ -52,6 +52,17 @@ describe('App (menu)', () => {
     );
     expect(hrefs).toEqual(['/', '/playlists', '/catalog', '/explore']);
     expect(root.querySelector('[data-testid="account"]')).not.toBeNull();
+  });
+
+  it('« Aller au contenu » vient en premier et mène à la page, sans changer d’adresse', async () => {
+    const root = await render('/catalog');
+    document.body.append(root); // le focus demande un élément dans la page
+    const skip = root.querySelector<HTMLAnchorElement>('[data-testid="skip-link"]')!;
+    expect(root.querySelector('a, button')).toBe(skip);
+
+    skip.click();
+    expect(document.activeElement).toBe(root.querySelector('main'));
+    expect(TestBed.inject(Router).url).toBe('/catalog');
   });
 
   it('garde Explorer en démo : il y mène à un aperçu de la version locale', async () => {

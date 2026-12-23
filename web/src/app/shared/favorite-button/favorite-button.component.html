@@ -6,7 +6,7 @@
   [title]="
     failed() ? 'Échec : réessaie' : isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'
   "
-  [attr.aria-label]="isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  [attr.aria-label]="'Favori : ' + trackTitle()"
   (click)="toggle()"
   data-testid="favorite"
 >

@@ -115,6 +115,7 @@
               class="small"
               [disabled]="inserting()"
               (click)="insert(pick.track.id)"
+              [attr.aria-label]="'Ajouter ' + pick.track.title"
               data-testid="insert-pick"
             >
               Ajouter

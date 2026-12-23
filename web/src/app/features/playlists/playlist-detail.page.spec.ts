@@ -187,6 +187,24 @@ describe('PlaylistDetailPage', () => {
     expect(all(fixture, 'undo').length).toBe(0); // rien à annuler
   });
 
+  it('au lecteur d’écran : aucun bouton homonyme dans la liste, et un titre par partie', async () => {
+    const page = (await render((req) => req.flush(PLAYLIST))).nativeElement as HTMLElement;
+    const names = [...page.querySelectorAll('.list button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent?.trim(),
+    );
+
+    expect(names).toContain('Retirer Rock That Body');
+    expect(names).toContain('Ajouter ici, en ouverture');
+    expect(names).toContain('Ajouter ici, après Losing It');
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+    expect([...page.querySelectorAll('h1, h2')].map((h) => h.textContent?.trim())).toEqual([
+      'Set du samedi',
+      'BPM morceau par morceau',
+      'Parcours sur la roue de Camelot',
+      'Morceaux du set',
+    ]);
+  });
+
   it('signale une playlist importée, modifiable comme les autres', async () => {
     const undo = { action: 'import' as const, saved_at: '2026-12-12T10:00:00Z' };
     const fixture = await render((req) =>

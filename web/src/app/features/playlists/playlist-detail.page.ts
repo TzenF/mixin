@@ -256,6 +256,12 @@ export class PlaylistDetailPage {
     return adding !== null && adding.after === after;
   }
 
+  /** Nom du bouton « + Ajouter ici » : la place, pour le distinguer des autres au lecteur d'écran. */
+  protected addLabel(after: number | null): string {
+    const before = this.playlist()?.items.find((item) => item.item_id === after);
+    return before ? `Ajouter ici, après ${before.track.title}` : 'Ajouter ici, en ouverture';
+  }
+
   /** Ferme le panneau et rend le focus au bouton qui l'a ouvert. */
   protected closePanel(): void {
     this.adding.set(null);

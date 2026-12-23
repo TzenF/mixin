@@ -16,6 +16,9 @@
   (`aria-disabled`, même opacité qu'un bouton désactivé, curseur d'aide), qui donne au clic la **vraie** raison
   (légale ou « version locale »). Une page entière : `LocalPreviewPage`, avec une capture réelle de la version locale.
   Les petits outils répétés sur chaque ligne (Corriger, ⇄, Où le placer, notes) restent cachés : sinon la liste est grise.
+- **Accessibilité** : un bouton répété sur chaque ligne porte le nom de son morceau (`aria-label="Retirer Summer"`,
+  entrée `trackTitle` de ▶, ★ et « + Ajouter ») ; chaque partie d'une page a un titre (`h2`, `.visually-hidden` s'il
+  n'a rien à dire à l'œil) ; « Aller au contenu » mène au `main` de la page (`App.skipToContent`).
 - Transitions des contrôles (survol, focus, case cochée, `$duration-hover`) et règle « moins d'animations » écrites
   **une seule fois** dans `styles.scss` : un composant n'ajoute pas sa propre règle `prefers-reduced-motion`.
 - Boutons et champs ont la même hauteur (`$control-height`, `$control-height-sm`, mixin `control`) ; les groupes

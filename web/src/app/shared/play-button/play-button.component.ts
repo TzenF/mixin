@@ -11,6 +11,8 @@ export class PlayButtonComponent {
   private readonly player = inject(AudioPlayerService);
 
   readonly trackId = input.required<string>();
+  /** Titre du morceau : distingue ce bouton de ses voisins au lecteur d'écran. */
+  readonly trackTitle = input.required<string>();
 
   /** Ce morceau est celui qui joue (ou se charge, ou est en pause). */
   protected readonly isCurrent = computed(() => this.player.current() === this.trackId());
@@ -37,6 +39,9 @@ export class PlayButtonComponent {
     }
     return this.playing() ? 'Mettre en pause' : 'Écouter sur YouTube';
   });
+
+  /** Nom du bouton : l'action et le morceau. */
+  protected readonly label = computed(() => `${this.hint()} : ${this.trackTitle()}`);
 
   /** Lit, met en pause ou reprend le morceau. */
   protected toggle(): void {
