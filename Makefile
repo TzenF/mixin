@@ -10,7 +10,7 @@ EXEC := $(COMPOSE) exec $(EXEC_FLAGS)
 
 API_SHAPES := web/src/app/demo/api-shapes.json
 
-.PHONY: up down logs test test-back test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static seed-dev
+.PHONY: up down logs test test-back test-worker test-front build-front build-demo api-shapes check-api-shapes lint lint-back lint-front audit backup restore reset-db psql analyze-pending analyze-beats showcase-export showcase-static seed-dev
 
 up:            ## Construit et démarre tout (front, API, worker, base, Redis)
 	$(COMPOSE) up --build -d
@@ -26,6 +26,10 @@ test: test-back check-api-shapes test-front
 
 test-back:     ## Tests backend (unitaires + intégration, sur une base à part : dj_test)
 	$(EXEC) api pytest -q
+
+test-worker:   ## Essentia sur un son fabriqué, dans l'image du worker (hors CI : image lourde)
+	$(COMPOSE) run --rm --no-deps -T -v ./backend/worker_tests:/app/worker_tests:ro worker \
+		python -m unittest discover -s worker_tests
 
 test-front:    ## Tests Angular
 	$(EXEC) web npx ng test --watch=false

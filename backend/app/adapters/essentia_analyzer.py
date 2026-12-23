@@ -1,7 +1,7 @@
 """Analyse audio avec Essentia : BPM et tonalité d'un fichier.
 
 Essentia n'est installé que dans l'image du worker : ce module ne doit être importé que par le worker
-(jamais par l'API ni par les tests, qui tournent dans l'image `api`).
+(jamais par l'API ni par les tests, qui tournent dans l'image `api`). Ses tests à lui : `make test-worker`.
 """
 
 from __future__ import annotations

@@ -10,6 +10,7 @@ make up          # construit et démarre tout — front http://localhost:4200, A
 make test        # tests back (pytest) + front (vitest)
 make lint        # back : ruff (dont docstrings) ; front : ESLint et Prettier (make lint-back, make lint-front)
 make audit       # failles connues des dépendances publiées avec le front
+make test-worker # Essentia sur un son fabriqué, dans l'image du worker ; hors CI, à lancer si l'analyse change
 make seed-dev    # compte d'essai (set de la démo) dans une base neuve ; bouton de connexion avec DEV_LOGIN=true
 make api-shapes  # réponses de l'API pour le test de la démo ; make check-api-shapes vérifie qu'elles sont à jour
 make logs | make down | make psql

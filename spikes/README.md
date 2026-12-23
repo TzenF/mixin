@@ -22,6 +22,11 @@ couverture **19/32 (59 %)** sur une playlist DJ récente ; tonalité juste sur *
   **tonique juste 9/9** — les erreurs sont des inversions majeur/mineur
 - profils `bgate` et `temperley` moins bons → abandonnés
 
+**Limite, écrite le 23/12/2026** : 9 morceaux vérifiés, c'est trop peu pour annoncer un taux de réussite, et la justesse
+n'a pas été mesurée ailleurs. La comparer aux 75 morceaux relevés à la main de la démo demanderait leurs fichiers, que
+l'autrice n'a plus. `make test-worker` montre seulement que l'analyse est bien branchée : sur un son fabriqué, tempo,
+tonalité et temps connus sont retrouvés.
+
 Point d'attention : Beatport (et donc Mixgraph) n'est **pas** une vérité terrain — il s'est trompé de mode
 sur « Von dutch » face à la transcription humaine.
 
