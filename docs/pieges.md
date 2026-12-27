@@ -70,8 +70,12 @@
   lecteur, lui, ne le découvre qu'en essayant de la lire.
 - Pour un titre inconnu, YouTube renvoie des vidéos sans rapport : `rank_videos` exige les mots du titre. Elle ne
   regarde ni l'artiste ni la durée : « Extended Mix » peut donner la version courte.
-- **Non testé** : publicité avant un morceau, Safari, vrai téléphone (lecture automatique peut-être refusée : après
-  4 s, le cadre propose de cliquer sur la vidéo).
+- **Safari refuse le son à la première écoute** (reproduit le 27/12/2026 dans WebKit avec cette règle) : le lecteur se
+  charge après le clic sur ▶, qui ne compte alors plus. YouTube l'annonce par `onAutoplayBlocked` : le morceau passe en
+  pause, et un second clic sur ▶ ou sur la vidéo le lance ; les morceaux suivants partent seuls. Pour l'éviter : Safari,
+  Réglages, Sites web, Lecture automatique, tout autoriser pour `localhost`.
+- Un lecteur jamais prêt (bloqueur, connexion) est abandonné après 10 s ; le clic suivant en crée un neuf.
+- **Non testé** : publicité avant un morceau, vrai téléphone.
 
 ## Deezer
 

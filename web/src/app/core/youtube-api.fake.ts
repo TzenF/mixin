@@ -28,6 +28,11 @@ export class FakeYouTubePlayer implements YouTubePlayer {
     this.options.events.onError({ data });
   }
 
+  /** Annonce que le navigateur refuse de lancer le son sans un clic. */
+  blockAutoplay(): void {
+    this.options.events.onAutoplayBlocked();
+  }
+
   /** Note la vidéo demandée. */
   loadVideoById(videoId: string): void {
     this.calls.push(`load:${videoId}`);

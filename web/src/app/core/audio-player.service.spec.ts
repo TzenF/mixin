@@ -208,6 +208,41 @@ describe('AudioPlayerService', () => {
     expect(player.slow()).toBe(false);
   });
 
+  it('attend un clic quand le navigateur refuse le son (Safari), puis ▶ lance la vidéo', async () => {
+    vi.useFakeTimers();
+    setup();
+    await play('a');
+    const youtube = FakeYouTubePlayer.last;
+    youtube.blockAutoplay();
+    expect(player.needsClick()).toBe(true);
+    expect(player.state()).toBe('paused');
+    vi.advanceTimersByTime(10_000);
+    expect(player.slow()).toBe(false);
+    player.toggle('a');
+    youtube.emit(1);
+    expect(youtube.calls).toEqual(['load:video-a', 'play']);
+    expect(player.needsClick()).toBe(false);
+    expect(player.state()).toBe('playing');
+  });
+
+  it('abandonne un lecteur qui ne se charge jamais, et en crée un neuf au clic suivant', async () => {
+    vi.useFakeTimers();
+    const api = vi
+      .fn<() => Promise<YouTubeApi>>()
+      .mockReturnValueOnce(new Promise<YouTubeApi>(() => undefined))
+      .mockResolvedValue({ Player: FakeYouTubePlayer });
+    setup(api);
+    await play('a');
+    vi.advanceTimersByTime(9_900);
+    await settle();
+    expect(player.state()).toBe('loading');
+    vi.advanceTimersByTime(200);
+    await settle();
+    expect(player.error()?.message).toContain("n'a pas pu se charger");
+    await play('a');
+    expect(FakeYouTubePlayer.last.calls).toEqual(['load:video-a']);
+  });
+
   it('explique que YouTube n’a pas pu se charger, et réessaie au clic suivant', async () => {
     const api = vi
       .fn<() => Promise<YouTubeApi>>()

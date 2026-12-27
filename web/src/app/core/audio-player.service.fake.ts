@@ -12,6 +12,7 @@ export class FakeAudioPlayerService {
   readonly progress = signal(0);
   readonly error = signal<PlayError | null>(null);
   readonly slow = signal(false);
+  readonly needsClick = signal(false);
   /** Appels reçus, dans l'ordre (« toggle:a », « play:a:video »). */
   readonly calls: string[] = [];
 

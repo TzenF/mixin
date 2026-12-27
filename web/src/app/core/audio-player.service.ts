@@ -24,6 +24,8 @@ const NOT_FOUND = [2, 100];
 const PROGRESS_EVERY_MS = 250;
 /** Sans lecture au bout de ce temps, on propose de cliquer sur la vidéo (lecture automatique refusée). */
 const SLOW_START_MS = 4_000;
+/** Au-delà, le lecteur ne se chargera plus (bloqueur, connexion) : on le dit, et le clic suivant en crée un neuf. */
+const READY_MAX_MS = 10_000;
 
 /**
  * Lecteur de toute l'application : un seul son à la fois, par le lecteur YouTube.
@@ -45,10 +47,14 @@ export class AudioPlayerService {
   readonly error = signal<PlayError | null>(null);
   /** Vrai si la vidéo demandée tarde à partir. */
   readonly slow = signal(false);
+  /** Vrai si le navigateur attend un clic pour lancer le son ; ▶ ou la vidéo la font partir. */
+  readonly needsClick = signal(false);
 
   private frame: HTMLElement | null = null;
   private ready: Promise<YouTubePlayer> | null = null;
   private player: YouTubePlayer | null = null;
+  /** Numéro du dernier lecteur créé (un lecteur abandonné ne doit plus rien changer). */
+  private creation = 0;
   private request: Subscription | undefined;
   private progressTimer: ReturnType<typeof setInterval> | undefined;
   private slowTimer: ReturnType<typeof setTimeout> | undefined;
@@ -72,6 +78,7 @@ export class AudioPlayerService {
 
   /** Enlève le lecteur ; la prochaine lecture en créera un neuf. */
   private removePlayer(): void {
+    this.creation += 1;
     this.player?.destroy();
     this.player = null;
     this.ready = null;
@@ -117,6 +124,7 @@ export class AudioPlayerService {
     clearTimeout(this.slowTimer);
     this.progress.set(0);
     this.slow.set(false);
+    this.needsClick.set(false);
     this.error.set(null);
   }
 
@@ -150,12 +158,28 @@ export class AudioPlayerService {
     }
   }
 
-  /** Crée le lecteur dans son cadre, et attend qu'il soit prêt. */
-  private async create(): Promise<YouTubePlayer> {
+  /** Crée le lecteur et attend qu'il soit prêt ; abandonne au bout de READY_MAX_MS. */
+  private create(): Promise<YouTubePlayer> {
+    const creation = ++this.creation;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (creation === this.creation) {
+          this.removePlayer();
+        }
+        reject(new Error('Lecteur YouTube trop long à charger'));
+      }, READY_MAX_MS);
+      this.build(creation)
+        .then(resolve, reject)
+        .finally(() => clearTimeout(timer));
+    });
+  }
+
+  /** Pose le lecteur dans son cadre, une fois l'API de YouTube chargée. */
+  private async build(creation: number): Promise<YouTubePlayer> {
     const api = await this.loadApi();
     const frame = this.frame;
-    if (frame === null) {
-      throw new Error('Pas de cadre pour la vidéo');
+    if (frame === null || creation !== this.creation) {
+      throw new Error('Pas de cadre pour la vidéo, ou lecteur abandonné');
     }
     // YouTube remplace cet élément par son iframe : il ne doit pas appartenir au gabarit.
     const place = document.createElement('div');
@@ -170,6 +194,7 @@ export class AudioPlayerService {
           onReady: () => resolve(player),
           onStateChange: (event) => this.onState(event.data),
           onError: (event) => this.onError(event.data),
+          onAutoplayBlocked: () => this.onAutoplayBlocked(),
         },
       });
       this.player = player;
@@ -184,6 +209,7 @@ export class AudioPlayerService {
     if (state === STATE.playing) {
       clearTimeout(this.slowTimer);
       this.slow.set(false);
+      this.needsClick.set(false);
       this.state.set('playing');
       clearInterval(this.progressTimer);
       this.progressTimer = setInterval(() => this.updateProgress(), PROGRESS_EVERY_MS);
@@ -193,6 +219,17 @@ export class AudioPlayerService {
     } else if (state === STATE.ended) {
       this.stop();
     }
+  }
+
+  /** Le navigateur attend un clic : le morceau passe en pause, et ▶ le relance. */
+  private onAutoplayBlocked(): void {
+    if (this.loadedSession !== this.session) {
+      return; // annonce de la vidéo d'avant
+    }
+    clearTimeout(this.slowTimer);
+    this.slow.set(false);
+    this.needsClick.set(true);
+    this.state.set('paused');
   }
 
   /** Relève où en est la vidéo. */

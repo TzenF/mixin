@@ -142,6 +142,14 @@ describe('VideoPlayerComponent', () => {
     expect(player.current()).toBe('b');
   });
 
+  it('demande un clic quand le navigateur refuse de lancer le son', () => {
+    player.toggle('a');
+    player.needsClick.set(true);
+    fixture.detectChanges();
+    expect(byId('video-blocked')!.textContent).toContain('reclique sur ▶');
+    expect(byId('video-slow')).toBeNull();
+  });
+
   it('propose de cliquer sur la vidéo si rien ne démarre', () => {
     player.toggle('a');
     player.slow.set(true);

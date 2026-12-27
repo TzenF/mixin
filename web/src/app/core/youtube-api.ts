@@ -21,6 +21,8 @@ export interface YouTubePlayerOptions {
     onReady: () => void;
     onStateChange: (event: { data: number }) => void;
     onError: (event: { data: number }) => void;
+    /** Le navigateur a refusé de lancer le son sans un clic (Safari, à la première écoute). */
+    onAutoplayBlocked: () => void;
   };
 }
 
